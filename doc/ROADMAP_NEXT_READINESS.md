@@ -460,3 +460,16 @@ For one station and one distinct hourly cutoff, allow at most one candidate per 
 日本語　CamborneのSYNOP報告履歴と年別ファイル方式を確認した。180暦日で最大4,320件、2023年全体で最大8,760件。既存の70,212件の目標には届かず、視程の測定窓・値の由来・有効日数と支持も未確定のため取得を保留する。
 
 简体中文　已确认Camborne的SYNOP报告历史和按年分档规则。180个日历日最多4,320条，2023年最多8,760条。低于既定的70,212条目标，且测量窗口、数值来源、有效天数和支持仍未确认，暂缓获取。
+
+
+### DWD CDC hourly visibility screen
+
+🟢 [Done] The German DWD CDC index lists station 00003 in one historical ZIP dated 1950-04-01 through 2011-04-01. Counting both dates at one cutoff per hour gives a calendar ceiling of 534,744 before gaps and history or outcome exclusions. The fixed 70,212-arrival target requires at least 2,926 days at hourly cadence. A 180-day window permits at most 4,320 cutoffs. Valid coverage, exact-current recurrence and support for opposing histories and both classes remain unverified. [DWD historical index](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/historical/)
+
+DWD documents metres, the missing marker `-999` and the human (`P`) versus instrument (`I`) provenance field. `QN_8` indicates the quality procedure. The published schema has no per-value flag certifying that visibility was neither corrected nor calculated, and no station-specific measurement window was verified. The historical ZIP covers the full listed period. The recent archive rolls over 500 days and may overlap historical packages. The reviewed inventory supplies no way to obtain a historical development window while isolating a later holdout for this station. [DWD schema and archive maintenance](https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/visibility/DESCRIPTION_obsgermany_climate_hourly_visibility_en.pdf)
+
+⭕️ [Pending] Hold DWD acquisition. Prioritize sources with date-filtered access or disjoint files and enough calendar capacity. Observation payload reads were zero. Existing conditions, negative results and sealed tests are preserved.
+
+日本語　DWD地点00003は暦上の上限が目標を超える。開発期間の分離と視程の測定窓・値の由来が未確認のため取得を保留。
+
+简体中文　DWD站点00003的日历上限超过目标。开发期隔离、能见度测量窗口及数据来源仍待确认，暂缓获取。
