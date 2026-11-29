@@ -490,3 +490,18 @@ The Hong Kong Observatory is a secondary candidate. Its provisional regional pro
 日本語　FMIのHelsinki-Vantaaを優先候補とする。WFSの日付指定と10分間隔での件数上限を確認した。地点別の収録範囲、測定窓、実測・補完・欠測の判定が未確定のため取得は保留。
 
 简体中文　优先核查FMI Helsinki-Vantaa。WFS支持日期筛选，十分钟间隔的理论容量可达目标。站点覆盖、测量窗口及实测、补值与缺测的区分仍待确认，暂缓获取。
+
+
+### Helsinki-Vantaa station evidence and ARM priority
+
+🟢 [Done] FMI-affiliated authors identify Helsinki-Vantaa (100968), the Vaisala FS11P sensor and its horizontal visibility variable `VIS_PT1M_AVG` in their public research deposit. The metadata describes a UTC extraction from 2021-05-01 through 2021-11-30 and a one-minute mean. The extraction bounds cover 214 calendar days. They leave the day-by-day coverage, actual spacing between successive valid records, and alignment of the minute averaging window to the timestamp unverified. A one-minute mean describes aggregation length. The stated lack of additional quality control applies to the authors' extraction and leaves upstream edits or imputation unresolved. The deposit does not specify a visibility missing sentinel or per-value provenance rule for the open WFS series. The 2023–2024 illustrative period remains unverified. [FMI research deposit metadata](https://fmi.b2share.csc.fi/records/g0j7m-15367)
+
+For those 214 days, one distinct cutoff per ten minutes permits at most 30,816 arrivals. A verified native one-minute stream for the same period could permit 308,160 before exclusions. The metadata therefore leaves 180 eligible days and 70,212 usable arrivals unresolved. Retrieval remains held. The deposit files and WFS observation endpoint were left untouched.
+
+🟠 [Next] Prioritize US DOE ARM North Slope of Alaska `nsametC1.b1`, an independent network. The public handbook includes the header of a dated daily file with 1,440 time positions, UTC time coordinates, the one-minute sensor mean `pwd_mean_vis_1min`, a field-specific QC variable and a missing sentinel of −9999. ARM documents date-bounded datastream file selection. A 180-day development window has a ceiling of 259,200 one-minute cutoffs before exclusions. Verify a fixed development and later holdout with public inventory and quality reports, the averaging window's alignment to file time, and whether QC and ingest documentation identify substitution or interpolation. A documented file layout and timestamp count leave valid-day coverage, recurrence and class/history support unresolved. [ARM MET handbook, Appendix A](https://www.arm.gov/publications/tech_reports/doe-sc-arm-tr-136.pdf) · [ARM dated file selection](https://armlive.svcs.arm.gov/)
+
+No observation payload was retrieved. Existing conditions, negative results and test seals are preserved.
+
+日本語　FMIの地点別資料から2021年5〜11月の抽出範囲と視程の1分平均を確認。実際の観測間隔、時刻との対応、実測・補完・欠測の識別は未確定。次は日付別ファイルと欠測コードが文書化された米国ARMを優先する。
+
+简体中文　FMI站点资料确认了2021年5月至11月的提取范围和一分钟平均能见度。实际观测间隔、窗口与时间戳的对应关系及实测、补值和缺测识别仍待确认。下一步优先核查美国ARM。
