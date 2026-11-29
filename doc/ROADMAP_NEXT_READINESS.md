@@ -505,3 +505,20 @@ No observation payload was retrieved. Existing conditions, negative results and 
 日本語　FMIの地点別資料から2021年5〜11月の抽出範囲と視程の1分平均を確認。実際の観測間隔、時刻との対応、実測・補完・欠測の識別は未確定。次は日付別ファイルと欠測コードが文書化された米国ARMを優先する。
 
 简体中文　FMI站点资料确认了2021年5月至11月的提取范围和一分钟平均能见度。实际观测间隔、窗口与时间戳的对应关系及实测、补值和缺测识别仍待确认。下一步优先核查美国ARM。
+
+
+### ARM Barrow visibility audit and Graciosa priority
+
+🟢 [Done] ARM lists Barrow's `nsametC1.b1` in its archive and documents daily UTC filenames and date-bounded file selection. An illustrative January–June 2024 development request can exclude July and a later August holdout by selecting only approved daily filenames. The public handbook identifies the daily file format. The FY2024 Q2 report confirms the stream through March 31 and gives 1,440 expected records per day. A complete public per-day inventory for the proposed development and later holdout was unverified. [ARM archive catalogue](https://adc.arm.gov/discovery/#/results/s::nsametC1.b1) · [Dated file selection](https://armlive.svcs.arm.gov/) · [Barrow completeness report](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2024_Q2/qtr_report_nsa_2024_2_open.html)
+
+The published Barrow sample header assigns UTC timestamps to the end of the averaging interval. For the PWD one-minute mean this places its nominal support in the preceding 60 seconds. This convention is verified for the documented header, with its applicability to the proposed dates still to be confirmed. The field is in metres with missing sentinel `-9999` and a dedicated QC bitmask. The header identifies the instrument source and explains that zero denotes no failed check among those performed. The reviewed metadata supplies no affirmative per-value distinction between direct measurements and any upstream replacements. The public completeness row links D140221.1, D191016.2 and D240124.3, whose bodies could not be retrieved. A published variable-level DQ Explorer example shows `N/A` visibility hours even when other fields have good hours. Stream completeness cannot establish visibility uptime. [ARM sample header](https://www.arm.gov/publications/tech_reports/doe-sc-arm-tr-136.pdf) · [Variable-level DQ Explorer example](https://asr.science.energy.gov/meetings/stm/presentations/2011/kehoe_dq.pdf)
+
+At one cutoff per minute, 180 days allow at most 259,200 positions and January–June 2024 allows at most 262,080, before missingness, history or delayed-outcome losses. The 70,212-arrival threshold fits the calendar capacity. Public evidence did not establish 180 eligible days, 70,212 usable arrivals, exact-current recurrence or both-class and opposing-history support. Hold Barrow acquisition.
+
+🟠 [Next] Prioritize Graciosa, Azores (`enametC1.b1`), a separately observed ARM site. The site-specific handbook lists a one-minute PWD visibility field with dedicated QC. ARM's June 2025 completeness report shows 1,440 expected records per day and monthly stream completeness reported as 1.00 from October 2024 through June 2025. This makes it a candidate for a development-only file roster and later holdout. Verify the daily inventory, visibility-specific DQRs and window and provenance contracts before acquisition. [Graciosa variables](https://www.arm.gov/publications/tech_reports/handbooks/met/azoresvariables.pdf) · [Graciosa completeness report](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q3/qtr_report_ena_2025_3.html)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Barrowの公開ヘッダーで1分視程の時刻が平均窓の終端であることを確認。視程固有の有効日と補完判定が未確定のため取得は保留し、別地点のGraciosaを優先する。
+
+简体中文　Barrow公开文件头说明时间戳对应一分钟平均窗口的末端。能见度有效天数及补值识别仍待确认，暂缓获取并优先核查独立站点Graciosa。
