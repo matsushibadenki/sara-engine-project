@@ -473,3 +473,20 @@ DWD documents metres, the missing marker `-999` and the human (`P`) versus instr
 日本語　DWD地点00003は暦上の上限が目標を超える。開発期間の分離と視程の測定窓・値の由来が未確認のため取得を保留。
 
 简体中文　DWD站点00003的日历上限超过目标。开发期隔离、能见度测量窗口及数据来源仍待确认，暂缓获取。
+
+
+### FMI Helsinki-Vantaa visibility metadata screen
+
+🟢 [Done] Prioritize the Finnish Meteorological Institute (FMI) station Helsinki-Vantaa, FMISID 100968, as a separate network. The WFS documentation and public stored-query source expose station, parameter and UTC start/end filters, with a selectable timestep. The query includes visibility as `vis`. This supports a development-only retrieval design using bounded, disjoint request windows. As a capacity illustration, 2023–2024 could be queried separately from 2025, with the last requested timestamp before the holdout and all history and outcome windows confined to development. These years are illustrative. No observations were requested and the station-specific archive coverage and native cadence for these years are unverified. [FMI station identifier](https://www.ilmatieteenlaitos.fi/1991-2020-auringonpaiste-ja-sateilytilastot) · [WFS timing parameters](https://en.ilmatieteenlaitos.fi/open-data-manual-wfs-examples-and-guidelines?doAsUserLanguageId=en_US) · [Stored query source](https://github.com/fmidev/smartmet-plugin-wfs/blob/master/cnf/opendata_stored_queries_github/fmi%3A%3Adatasets%3A%3Aobservations%3A%3Aweather%3A%3Atimevaluepair.conf)
+
+At one cutoff per ten minutes, 180 days cap at 25,920 arrivals, and 731 days cap at 105,264. The fixed 70,212 target requires at least 488 calendar days at that cadence, with no losses. The two-year scenario can reach the target in principle. Request timestep does not create observations. Valid days, exact-current recurrence, contrasting histories and both-class support remain unknown.
+
+FMI's guidance labels horizontal visibility as instantaneous at the reported time and describes automatic and historical manual observations. FMI maps both `vis` and `vis_pt1m_avg` to observation parameter 54. This suggests a one-minute mean, with the Helsinki-Vantaa sensor's exact integration window and its alignment to report time still unverified. FMI's generic guidance identifies absent observations, and its FAQ documents `NaN` for missing precipitation. The reviewed sources do not establish the visibility-specific missing representation or a field that separates sensor readings from corrected or filled visibility at this station. A dated source-specific mapping is required before accepting delayed outcomes. [Observation guidance](https://en.ilmatieteenlaitos.fi/guidance-to-observations) · [Parameter mapping](https://opendata.fmi.fi/open1.smartmet.fmi.fi/info?what=obsparameters) · [Missing observations FAQ](https://en.ilmatieteenlaitos.fi/open-data-questions)
+
+The Hong Kong Observatory is a secondary candidate. Its provisional regional product documents ten-minute mean visibility, and Chek Lap Kok can substitute a neighboring runway meter. The latest-value API documentation does not establish a bounded historical series or a per-value substitution flag. [HKO API specification](https://data.weather.gov.hk/weatherAPI/doc/HKO_Open_Data_API_Documentation.pdf) · [HKO visibility notes](https://www.hko.gov.hk/en/wxinfo/awsgis/remark_notes.html)
+
+⭕️ [Pending] Hold acquisition until public station-specific evidence resolves coverage, measurement-window alignment and provenance. Observation payload reads were zero. Existing eligibility rules, negative results and sealed tests are preserved.
+
+日本語　FMIのHelsinki-Vantaaを優先候補とする。WFSの日付指定と10分間隔での件数上限を確認した。地点別の収録範囲、測定窓、実測・補完・欠測の判定が未確定のため取得は保留。
+
+简体中文　优先核查FMI Helsinki-Vantaa。WFS支持日期筛选，十分钟间隔的理论容量可达目标。站点覆盖、测量窗口及实测、补值与缺测的区分仍待确认，暂缓获取。
