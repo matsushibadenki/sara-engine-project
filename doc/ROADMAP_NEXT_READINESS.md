@@ -617,3 +617,15 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　館野の地点別公開期間表は1990年まで。2016年以降の時別視程の連続収録と値の由来は未確定のため、別地点のCabauwを優先する。
 
 简体中文　馆野站点要素目录仅覆盖至1990年。2016年后的逐小时能见度覆盖与数值来源仍待确认，优先核查独立观测地点Cabauw。
+
+### Cabauw validated surface visibility audit
+
+🟢 [Done] Screened KNMI's validated surface product `cesar_surface_meteo_lb1_t10/v1.0` at Cabauw (WMO 06348). TR384 identifies the 2 m visibility instrument as a Vaisala FD12P and dates the visibility variable `ZMA` to January 2008. The published NetCDF schema identifies metres, a time mean, UTC coordinates, explicit `time_bnds`, and the `-9999` fill value. Use the coordinate bounds for a future delayed-outcome contract. The document does not show where timestamps fall within those bounds. `valid_dates` indicates any data on a date across the product, so it cannot certify a valid visibility day. The separate gap-filled product is excluded from this screen. An explicit rule for any corrections, substitutions or retained estimates in validated `ZMA` remains unverified. [KNMI technical report](https://cdn.knmi.nl/knmi/pdf/bibliotheek/knmipubTR/TR384.pdf) · [Published header schema](https://ruisdael-observatory.nl/cesar-database/documents/cesar_surface_meteo_lb1_t10_v1.0.pdf)
+
+The catalogue documents monthly publication and individual-file selection through a key-authenticated API. The public metadata probe did not yield a dated file list. The catalogue also records an upload pause from June 2021. For illustration only, 2018–2019 development would allow 105,120 ten-minute positions with a disjoint later 2020 holdout, provided those files exist. The fixed target needs at least 488 calendar days before exclusions. Actual file coverage, 180 eligible days, 70,212 usable arrivals and class and history support remain unverified. [Catalogue](https://data.overheid.nl/dataset/54418-meteo-surface---validated-observations-of-common-atmospheric-variables-at-10-minute-interval-a) · [KNMI file access specification](https://dataplatform.knmi.nl/dataset/access/cesar-surface-meteo-lb1-t10-v1-0)
+
+⭕️ [Pending] Hold acquisition. Verify the bounded monthly inventory and visibility-specific edit provenance using metadata before opening an observation file. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Cabauwの視程変数、時刻境界、欠測コードを確認。月別実収録と検証済み視程の修正・代替規則が未確認のため取得を保留する。
+
+简体中文　已确认Cabauw的能见度变量、时间边界字段和缺测码。实际月度覆盖及质控值的修正和替代规则仍待确认，暂缓获取。
