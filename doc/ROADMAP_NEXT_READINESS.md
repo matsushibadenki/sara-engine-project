@@ -679,3 +679,17 @@ The FY2025 Q3 report lists 1,440 expected positions per file, rounded monthly st
 日本語　E13の公開ヘッダーで1分平均の終端時刻と欠測コードを確認。対象期間の視程有効日数と補完・修正値の識別は未確定のため取得を保留する。
 
 简体中文　E13公开文件头确认一分钟平均窗口终点和缺测码。目标期间能见度有效天数及补值和修正识别仍待确认，暂缓获取。
+
+### E13 dated inventory and visibility DQR follow-up
+
+🟢 [Done] Checked the fixed UTC development dates 2024-10-01 through 2025-03-31 (182 days) and holdout dates 2025-04-01 through 2025-06-30 (91 days). ARM's FY2025 Q3 row reaches June 30, gives 1,440 expected records per file and reports rounded 1.00 stream completeness for all nine months with zero missing days. Exact development and holdout filenames remain unverified. Data Discovery returned HTTP 403 to the metadata client, and the dated ARM Live file-list route requires an ARM ID and token unavailable in this environment. The documented listing route can isolate development dates once its returned filenames and boundaries are verified. [Completeness report](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q3/qtr_report_sgp_2025_3_open.html) · [ARM Live query](https://armlive.svcs.arm.gov/)
+
+The public DQR query for this stream and period returned HTTP 200 for missing, incorrect and suspect assessments. Its three reports were D241031.3 (wind) and D241211.6 and D250122.4 (optical rain gauge). None listed the one-minute visibility field. This result covers the queried reports and does not establish positive visibility uptime, an exhaustive history of earlier-starting incidents, or per-value provenance. [DQR query](https://dqr-web-service.arm.gov/dqr_full/sgpmetE13.b1/20241001/20250630/missing,incorrect,suspect)
+
+The published E13 ingest header identifies `met-b1-7.3` and an end-of-window timestamp for the 60-second average, together with `-9999`, detector alarm and visibility QC fields. It is a 2021 example. The target-period ingest version and a rule that distinguishes measured, corrected and substituted visibility remain unverified. A clear QC result cannot establish that distinction by itself. [E13 ingest header](https://www.arm.gov/publications/tech_reports/doe-sc-arm-tr-128.pdf)
+
+⭕️ [Pending] The development grid permits at most 262,080 cutoffs. The 70,212 target fits that ceiling, with only two calendar days of headroom for the 180 eligible-day gate. The actual eligible dates, arrivals, repeated current states and class/history support remain unverified. Hold acquisition until the filename roster, applicable ingest schema and visibility provenance are confirmed. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　公開品質報告3件は風または雨量が対象で、1分視程への指定はなかった。日別目録と対象期間の取込・値の由来を確認できず、取得は保留する。
+
+简体中文　公开质量报告中的三项涉及风或降水，未列出一分钟能见度。逐日目录、目标日期的处理版本及能见度来源仍待确认，暂缓获取。
