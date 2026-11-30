@@ -82,7 +82,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened JMA Kakioka definitive minute geomagnetic H. The published 0.1 nT resolution, documented averaging window, IAGA missing codes and month-bounded request form support a separate feasibility screen. The 730-day grid allows up to 1,051,200 arrivals. [Kakioka screen](ROADMAP_NEXT_READINESS.md#kakioka-definitive-minute-geomagnetic-screen)
 
-🟠 [Next] Confirm the dated Kakioka averaging regime and partial-window and substitution rules before preregistering a bounded development-only audit. Preserve the original support gates, negative results and all test seals.
+🟢 [Done] Verified Kakioka’s documented minute averaging and found that the definitive distribution can fill gaps. Partial-window acceptance and per-minute fill provenance remain unresolved. Hold acquisition. [Kakioka follow-up](ROADMAP_NEXT_READINESS.md#kakioka-partial-window-follow-up-and-uscrn-tucson-priority)
+
+🟠 [Next] Prioritize USCRN Tucson 11 W five-minute wind. The annual files are separable and the UTC window and QC are documented. Verify dated instrument continuity, field precision and missingness and substitution rules before preregistering development-only acquisition. Preserve the original gates, negative results and all seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
