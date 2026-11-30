@@ -522,3 +522,18 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　Barrowの公開ヘッダーで1分視程の時刻が平均窓の終端であることを確認。視程固有の有効日と補完判定が未確定のため取得は保留し、別地点のGraciosaを優先する。
 
 简体中文　Barrow公开文件头说明时间戳对应一分钟平均窗口的末端。能见度有效天数及补值识别仍待确认，暂缓获取并优先核查独立站点Graciosa。
+
+
+### Graciosa visibility metadata audit
+
+🟢 [Done] For `enametC1.b1`, the public FY2025 Q3 report gives 1,440 expected samples per file, monthly stream completeness rounded to 1.00 from October 2024 through June 2025, and zero reported missing days. This counts stream samples. It leaves valid visibility by day unknown. The archive catalogue returned HTTP 403 during this review, so a complete daily filename roster and its file boundaries could not be checked. ARM supports date-bounded file selection. For this audit an illustrative split places October 2024–May 2025 in development and June 2025 in holdout. The development period has 243 calendar days and at most 349,920 minute cutoffs before visibility, history and delayed-outcome exclusions. The calendar ceiling permits 70,212 arrivals. Whether it contains 180 eligible days and adequate exact-current, history and class support remains unresolved. [ARM completeness report](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q3/qtr_report_ena_2025_3.html) · [ARM date selection](https://armlive.svcs.arm.gov/)
+
+The Graciosa table documents `pwd_avg_vis_1_min` in metres, the one-minute averaging duration and one-minute reporting cadence. It specifies the dedicated `qc_pwd_avg_vis_1_min` with a 0–20,000 m range check. The reviewed sources provide no dated Graciosa header tying the value's averaging window to the file timestamp, no verified visibility-specific missing sentinel, and no data-quality report or ingest rule that identifies substituted or interpolated values in the proposed period. The Barrow header describes a different site and schema. Hold Graciosa acquisition. [Graciosa variable and QC tables](https://www.arm.gov/publications/tech_reports/handbooks/met/azoresvariables.pdf)
+
+🟠 [Next] Prioritize the Hong Kong Observatory's Chek Lap Kok series for a finite archive-metadata check. HKO places its ten-minute visibility average immediately before the reported time and documents possible neighboring-meter substitution. Check whether the historical archive indexes the regional CSV at its native cadence across at least 488 days and whether the published format identifies substitution and unavailable readings. Both archival coverage and the substitution flag remain unverified. [HKO observation notes](https://www.weather.gov.hk/en/vis/vis_index.shtml) · [Hong Kong historical archive API specification](https://data.gov.hk/en/help/api-spec)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Graciosaは243暦日で最大349,920件。視程の有効日数、測定窓と時刻の対応、補完・欠測の識別が未確定のため取得を保留し、次は香港天文台の履歴目録を優先する。
+
+简体中文　Graciosa的243个日历日最多有349,920个分钟位置。能见度有效天数、窗口对齐、补值和缺测识别仍待确认，暂缓获取并优先核查香港天文台历史目录。
