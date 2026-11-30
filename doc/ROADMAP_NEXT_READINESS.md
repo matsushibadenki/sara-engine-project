@@ -693,3 +693,15 @@ The published E13 ingest header identifies `met-b1-7.3` and an end-of-window tim
 日本語　公開品質報告3件は風または雨量が対象で、1分視程への指定はなかった。日別目録と対象期間の取込・値の由来を確認できず、取得は保留する。
 
 简体中文　公开质量报告中的三项涉及风或降水，未列出一分钟能见度。逐日目录、目标日期的处理版本及能见度来源仍待确认，暂缓获取。
+
+### E13 alternate inventory and Météo-France priority
+
+🟢 [Done] Checked alternate E13 references without requesting observations. ARM's ACT documentation identifies an exact daily filename for 2024-04-08 and gives a separate filename example from 2019. The ARM test-data index lists a 2021 sample. All are outside both fixed partitions. The alternate references provide no daily roster for October 2024–June 2025. The published ingest header remains the April 2021 example. ARM's reprocessing documentation describes archive revisions in general and supplies no target-period E13 visibility ingest version or direct/corrected/substituted classification. Keep E13 acquisition held and its holdout sealed. [ARM exact filename example](https://arm-doe.github.io/ACT/blog_posts/2024/2024_Eclipse_SGP.html) · [ARM filename conventions](https://arm-doe.github.io/ACT/auto_examples/utils/plot_parse_filename.html) · [ARM reprocessing](https://asr.science.energy.gov/meetings/stm/posters/pdf/2018/P001887.pdf)
+
+🟠 [Next] Prioritize a long-running Météo-France station using the qualified hourly archive. The official API documents a station inventory and date-bounded requests of at most one year, permitting separate development requests if the station and visibility element qualify. At hourly cadence 180 days permit 4,320 positions. A development period with at least 2,926 calendar days could reach the 70,212 target before exclusions. An illustrative 2010–2019 development grid offers 87,648 positions, with a separate 2020 holdout, subject to station-level evidence. Verify a persistent automatic visibility field, its measurement window, dated coverage and the meaning of quality flags before fixing a split. The advertised six-minute historical base product is precipitation-only. AERIS's real-time network description is insufficient to establish archived six-minute visibility. [Météo-France hourly archive catalogue](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-horaires) · [Dated station API](https://confluence-meteofrance.atlassian.net/wiki/spaces/OpenDataMeteoFrance/pages/854196251/API%2BCibl%2Be%2BClim%2BEN) · [Six-minute product](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-6-minutes) · [AERIS network](https://www.aeris-data.fr/en/projects/observation-data-from-the-meteo-france-ground-based-observation-network/)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　E13の別資料では対象期間の日別目録と値の由来を確認できず取得保留。開発期間だけを指定できるMétéo-Franceの時別資料を次候補とする。
+
+简体中文　E13替代资料未确认目标日期的逐日目录和数值来源，暂缓获取。优先核查支持按日期请求的法国气象局逐小时档案。

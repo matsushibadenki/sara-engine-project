@@ -56,7 +56,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Queried E13's dated quality reports. The three returned reports concern wind or rainfall. Exact daily filenames and visibility-specific provenance remain unresolved. [Dated E13 follow-up](ROADMAP_NEXT_READINESS.md#e13-dated-inventory-and-visibility-dqr-follow-up)
 
-⭕️ [Pending] Hold E13 acquisition pending an authenticated metadata-only file roster and date-specific visibility ingest and provenance evidence. Any weather outcome requires its own preregistered definition. [Outstanding E13 evidence](ROADMAP_NEXT_READINESS.md#e13-dated-inventory-and-visibility-dqr-follow-up)
+⭕️ [Pending] E13's alternate references give filenames outside the fixed splits. The target-period roster and visibility provenance remain unresolved. [E13 alternate review](ROADMAP_NEXT_READINESS.md#e13-alternate-inventory-and-meteo-france-priority)
+
+🟠 [Next] Screen the Météo-France dated hourly archive for a single station with a long instrument visibility record, a development-only split and observation-level provenance. Any weather outcome requires its own preregistered definition. [Météo-France candidate](ROADMAP_NEXT_READINESS.md#e13-alternate-inventory-and-meteo-france-priority)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
