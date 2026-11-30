@@ -1024,3 +1024,17 @@ The product page documents the CMP22 and an observatory-wide calibration interva
 日本語　対象版の全12か月を確認。ファイル別目録、2026版のサンプル数の定義、製造番号別の稼働・交換履歴が未確認のため取得保留。
 
 简体中文　已核实目标版本包含全部12个月。逐文件目录、2026版有效样本计数定义和按序列号记录的部署与更换历史仍待核实，暂缓获取。
+
+### Montréal permanent bicycle counter screen
+
+🟢 [Done] Prioritize Montréal's Eco-Compteur archive as an independent alternative to HARV. The city describes detector counts of cyclist passages at one-minute resolution and lists automated aggregates including 15 minutes. One fixed counter and direction with published integer passage counts could supply naturally repeated current values. A count of one, for example, could follow an empty or active history and could precede either zero passages or at least one in the next complete interval. This is an illustrative delayed outcome. The catalogue supplies no matched history-by-outcome counts. Diurnal variation could explain an apparent history effect, so retain the strong current-state comparator and preregister the task before any data acquisition. [City catalogue mirrored by ARTM](https://donnees.artm.quebec/catalogue/dataset/cyclistes)
+
+The proposed development period is 2022–2024, with 2025 reserved separately. The catalogue lists separate Eco-Compteur files of 95.0, 86.8 and 83.9 MB for the three development years (265.7 MB combined at displayed precision), plus the separate 2025 file. It does not establish single-counter server-side filtering or a transfer budget. The nominal 15-minute grid gives 17,280 slots in 180 days, 70,176 in 2023–2024, and 105,216 in 2022–2024. At least 732 complete-day equivalents are needed for 70,212 arrivals before eligibility exclusions. This calculation assumes one cutoff per quarter hour on a normalized UTC grid. It does not establish that each selected annual file supplies this cadence for the same counter and direction. [Annual catalogue](https://donnees.artm.quebec/catalogue/dataset/cyclistes)
+
+The catalogue attributes gaps to equipment, communications, maintenance and relocation. Verify timestamp start/end semantics and time zone including daylight-saving transitions, completeness of the constituent minutes, true zero versus outage, and any corrected or substituted counts. Counter-specific continuity, 180 eligible days, usable arrivals, repeated-current support and both delayed classes remain unverified. Acquisition stays on hold. No observation files were opened. Existing conditions, negative results and test seals remain in force. [Provider methodology](https://donnees.artm.quebec/catalogue/dataset/cyclistes#methodologie)
+
+Caltrans PeMS remains a secondary candidate. Its raw 30-second detector counts have a favorable cadence, and the public processing specification documents imputation downstream. Historical access via the Clearinghouse is documented, while a dated raw inventory and time bounds for a single lane remain unresolved. [Caltrans data loading](https://cagov.github.io/caldata-mdsa-caltrans-pems/data-loading/) · [Processing specification](https://cagov.github.io/caldata-mdsa-caltrans-pems/data/data-transform/)
+
+日本語　モントリオールの自転車カウンターを優先する。年別に開発ファイルを選べる。単一方向の稼働範囲、測定窓、ゼロと欠測の判別、履歴別の両クラス支持は未確認。
+
+简体中文　优先核查蒙特利尔自行车计数器。开发文件可按年选择，单方向覆盖范围、测量窗口、零值与缺测区分及两类结果支持仍待确认。

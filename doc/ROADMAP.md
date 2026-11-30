@@ -108,6 +108,10 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold HARV acquisition pending a release-specific file manifest and data dictionary plus dated serial-number provenance. Preserve all gates, negative results and seals.
 
+🟢 [Done] Screened Montréal permanent bicycle counters as an independent candidate. The annual catalogue permits development-only selection and the nominal 15-minute grid can meet both capacity gates over three years. [Montréal metadata screen](ROADMAP_NEXT_READINESS.md#montreal-permanent-bicycle-counter-screen)
+
+🟠 [Next] Verify one Montréal counter and direction across the proposed 2022–2024 development years, including time bounds, count provenance and outage handling. Keep the proposed 2025 holdout sealed.
+
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
