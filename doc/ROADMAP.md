@@ -52,7 +52,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Cabauw's alternate public index gives a monthly product count, with the 36 target months, timestamp alignment and surface visibility edit provenance still unresolved. [Alternate index audit](ROADMAP_NEXT_READINESS.md#cabauw-alternate-index-and-sgp-e13-priority)
 
-🟠 [Next] Screen the independently observed ARM SGP E13 site for dated development-only files, visibility-specific coverage and value provenance. Any weather outcome requires its own preregistered definition. [SGP E13 candidate](ROADMAP_NEXT_READINESS.md#cabauw-alternate-index-and-sgp-e13-priority)
+🟢 [Done] Screened ARM SGP E13. The published site header documents the one-minute window end and visibility missing marker. Stream completeness permits the target in principle, with visibility-specific coverage unresolved. [E13 audit](ROADMAP_NEXT_READINESS.md#arm-sgp-e13-visibility-audit)
+
+🟠 [Next] Verify E13's daily file roster and date-specific visibility ingest and quality evidence before acquisition. Any weather outcome requires its own preregistered definition. [Outstanding evidence](ROADMAP_NEXT_READINESS.md#arm-sgp-e13-visibility-audit)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

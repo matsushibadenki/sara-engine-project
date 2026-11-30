@@ -667,3 +667,15 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　旧CESAR索引は月別製品233件の総数のみで、対象36か月は未確定。Cabauwは保留し、別地点のARM SGP E13を優先する。
 
 简体中文　旧CESAR索引仅给出233个月度产品的总数，目标36个月仍待核实。暂缓Cabauw，优先核查ARM SGP E13。
+
+### ARM SGP E13 visibility audit
+
+🟢 [Done] ARM's E13-specific published NetCDF header (TR-128 Appendix A, April 2021) identifies the one-minute PWD visibility mean in metres, missing sentinel `-9999`, dedicated quality bits and a detector alarm field. The header assigns the timestamp to the end of a 60-second average. In that documented version the measurement window is the preceding minute. The applicable ingest and header version for the candidate dates remains unverified. No value-level rule distinguishing direct measurements from corrected or substituted values was verified. [E13 sample header](https://www.arm.gov/publications/tech_reports/doe-sc-arm-tr-128.pdf)
+
+The FY2025 Q3 report lists 1,440 expected positions per file, rounded monthly stream completeness of 1.00 through June 2025 and zero missing days in its summary. An illustrative October 2024–March 2025 development split has 182 calendar days and at most 262,080 minute cutoffs, with April–June 2025 reserved as a separate 91-day holdout. ARM supports date-bounded file selection. The public aggregate does not provide the exact daily filename roster or valid visibility counts. DQR D120928.1 identifies low logger voltage affecting E13 visibility in September 2012 and illustrates why stream completeness alone cannot certify the target field. It falls outside the proposed split. A complete visibility-specific DQR inventory for the proposed dates remains unresolved. [Stream completeness](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q3/qtr_report_sgp_2025_3_open.html) · [Dated file selection](https://armlive.svcs.arm.gov/) · [Visibility DQR example](https://asr.science.energy.gov/meetings/stm/presentations/2016/131.pdf)
+
+⭕️ [Pending] The grid permits the fixed 70,212 target, with 180 eligible days, actual arrivals and history/class support unverified. Prioritize the date-specific filename roster and field-level ingest and quality evidence before acquisition. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　E13の公開ヘッダーで1分平均の終端時刻と欠測コードを確認。対象期間の視程有効日数と補完・修正値の識別は未確定のため取得を保留する。
+
+简体中文　E13公开文件头确认一分钟平均窗口终点和缺测码。目标期间能见度有效天数及补值和修正识别仍待确认，暂缓获取。
