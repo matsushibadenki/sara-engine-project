@@ -561,3 +561,17 @@ The parameter metadata establishes averaging duration and cadence. Exact alignme
 日本語　SMHIの3地点では1分視程の公開期間は直近1時間と直近1日。過去の開発期間は確保できず、次は気象庁の航空観測の公開目録を確認する。
 
 简体中文　SMHI三个站点的分钟能见度仅提供最近一小时和最近一天。继续核查日本气象厅航空观测的公开目录。
+
+### JMA aeronautical visibility and CARATS screen
+
+🟢 [Done] JMA distinguishes fully automated METAR/SPECI, which uses a one-minute mean of instrument meteorological optical range (MOR), from conventional human prevailing visibility. Automated routine METAR is hourly or half-hourly. SPECI is event-triggered. The legacy ten-minute METAR AUTO reports the lesser of the one- and ten-minute means. Keep these report types distinct and use the report cadence for capacity. The reviewed public material establishes the averaging duration for automated METAR. Airport-specific timestamp alignment, sensor changes and a complete per-record missing or substituted-value contract for the historical CSV remain unverified. [JMA automated reporting specification](https://www.jma.go.jp/jma/kishou/know/kouku/2_kannsoku/27_jidoka/jidoka_gaiyo.pdf)
+
+MLIT CARATS supplies observation-level METAR/SPECI and SCAN, with airport/date CSV naming documented and access through application and credentialed storage. Its 2023 and 2024 fiscal-year notices each list twelve seven-day blocks with some missing hours. One release supplies at most 84 dates and the two releases together at most 168 dates before any holdout or valid-visibility exclusions. The best-case half-hourly scheduled METAR counts are 4,032 and 8,064 respectively. Those counts apply to scheduled METAR only. SPECI can add irregular records, with the date ceiling unchanged. At the faster regular half-hour cadence, 180 days permit 8,640 records and the fixed 70,212 target requires at least 1,463 days before exclusions. File naming permits a development-only roster in principle, conditional on access and file-level selection. Current project use and access conditions would require review before requesting data. [CARATS file layout](https://www.mlit.go.jp/koku/content/001580956.pdf) · [Release calendar and application](https://www.mlit.go.jp/koku/carats/get-open-data/)
+
+⭕️ [Pending] Hold the evaluated CARATS split. No credential request or observation download was made. Existing conditions, negative results and test seals are preserved.
+
+🟠 [Next] Check the IEM historical METAR index for a bounded Japanese-airport development split. IEM documents station and date filtering. Confirm airport-specific historical coverage, availability of unmodified report text and sufficient instrument-only cadence before considering any acquisition. Treat JMA reports mirrored by IEM as the same observation source as the corresponding CARATS records. [IEM archive interface documentation](https://mesonet.agron.iastate.edu/request/download.phtml?network=IO__ASOS)
+
+日本語　CARATSの2023・2024年度版は合計最大168日で、180日基準に届かない。次はIEMの日時指定と日本の空港の収録範囲を確認する。
+
+简体中文　CARATS两个年度版本合计最多168天，低于180天门槛。下一步核查IEM的日期筛选能力及日本机场覆盖范围。

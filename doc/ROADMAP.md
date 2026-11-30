@@ -38,7 +38,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened three SMHI minute-visibility station inventories. Their disclosed periods cover only the latest hour or day. [SMHI metadata audit](ROADMAP_NEXT_READINESS.md#smhi-minute-visibility-period-inventory)
 
-🟠 [Next] Screen JMA aeronautical observations for a dated historical inventory, development-only retrieval, enough calendar capacity and per-value observation method. Any weather outcome requires its own preregistered definition. [JMA candidate](ROADMAP_NEXT_READINESS.md#smhi-minute-visibility-period-inventory)
+🟢 [Done] Screened JMA aeronautical reports and CARATS. The two evaluated CARATS releases offer at most 168 dates before any split. [JMA audit](ROADMAP_NEXT_READINESS.md#jma-aeronautical-visibility-and-carats-screen)
+
+🟠 [Next] Check the IEM historical METAR inventory for a Japanese airport with sufficient instrument-only visibility coverage and development-only retrieval. Any weather outcome requires its own preregistered definition. [IEM candidate](ROADMAP_NEXT_READINESS.md#jma-aeronautical-visibility-and-carats-screen)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
