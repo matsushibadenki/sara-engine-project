@@ -575,3 +575,17 @@ MLIT CARATS supplies observation-level METAR/SPECI and SCAN, with airport/date C
 日本語　CARATSの2023・2024年度版は合計最大168日で、180日基準に届かない。次はIEMの日時指定と日本の空港の収録範囲を確認する。
 
 简体中文　CARATS两个年度版本合计最多168天，低于180天门槛。下一步核查IEM的日期筛选能力及日本机场覆盖范围。
+
+### IEM Kansai METAR archive screen
+
+🟢 [Done] The IEM station inventory lists Kansai (RJBB, JP__ASOS) with an archive start of 1995-08-26 and no end date. IEM documents half-open date selection in a chosen timezone, routine and special report filters, and a raw reported `metar` field. A development-only UTC query is supported in principle. Station inventory dates leave visibility coverage and historic report provenance unresolved, and the decoded missing token can represent an omitted value, a missing report field or quality-control rejection. [IEM RJBB inventory](https://mesonet.agron.iastate.edu/sites/site.php?station=RJBB&network=JP__ASOS) · [IEM retrieval and schema](https://mesonet.agron.iastate.edu/request/download.phtml?network=JP__ASOS)
+
+JMA lists Kansai as partly automated. Its local schedule places human observations from 06:00 through 22:59 JST. Using the documented seven-hour automatic interval and the fastest 30-minute automatic routine cadence yields at most 14 scheduled instrument reports per day under that schedule. At this rate 180 days allow 2,520 reports and at least 5,016 days are needed for 70,212 before exclusions. This ceiling applies to scheduled reports under the stated regime. Event-triggered SPECI has a different sampling process. The inventory start cannot be used as the date that this automatic regime began. Earlier ten-minute METAR AUTO and human prevailing visibility have different definitions. Public metadata leaves the applicable historical intervals, visibility availability and per-value substitution unresolved. Hold acquisition. IEM and CARATS reports with the same JMA observation identity remain one source. [JMA station automation list](https://www.jma.go.jp/jma/kishou/know/kouku/2_kannsoku/27_jidoka/27_jidoka.html) · [Kansai observation schedule](https://www.data.jma.go.jp/kansai-airport/works/kansoku/shurui/shurui.html)
+
+🟠 [Next] Screen a JMA ground station's hourly visibility inventory for a long uniform instrument regime before considering acquisition. JMA documents dated access and hourly visibility availability since April 1989 at the product level. Verify station-specific coverage, the change from visual to automatic observation and quality fields that identify supplemented values. At hourly cadence the target requires at least 2,926 days. [JMA historical availability](https://www.data.jma.go.jp/stats/data/mdrr/man/kikan.html) · [JMA ground observation practice](https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　IEMの関西空港は日付指定が可能。現行の自動定時観測枠では最大14件/日で、過去の同一方式による視程の有効範囲は未確定。
+
+简体中文　IEM关西机场支持日期筛选。按现行自动定时观测时段每天最多14条，采用同一方式的历史有效覆盖仍待确认。
