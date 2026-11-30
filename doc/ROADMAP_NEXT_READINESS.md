@@ -653,3 +653,17 @@ TR384 §5 documents original logger output at level la1, manual and logbook-base
 日本語　公開APIは429を返し、対象36か月の照合は保留。検証済み版の除外手順と補完版の分離を確認したが、値別の修正・代替フラグと時刻の位置は未確認。
 
 简体中文　公开API返回429，目标36个月仍待核对。已确认质控剔除和独立补值产品，逐值修正与替代标识和时间戳位置仍待确认。
+
+### Cabauw alternate index and SGP E13 priority
+
+🟢 [Done] The legacy CESAR statistics index lists 233 published monthly products for the exact validated surface dataset and version. It provides an aggregate rather than month labels. The legacy KDC documentation gives a dated directory layout, and KNMI's alternate catalogue view provided no dated roster. The 24 development months and 12 holdout months remain individually unconfirmed. The legacy count and previous API count come from different inventories and cannot establish which months are present. [CESAR published-product index](https://ruisdael-observatory.nl/cesar-database/pages/stats_datasets.html) · [Legacy directory layout](https://ruisdael-observatory.nl/cesar-database/pages/introduction.html) · [KNMI catalogue](https://dataplatform.knmi.nl/dataset/access/cesar-surface-meteo-lb1-t10-v1-0)
+
+Cabauw remains on hold. The public header specifies UTC interval bounds and a missing sentinel, with no numerical timestamp offset. TR384 describes manual and logbook-based rejection at level lb1 and separate gap filling at level lc1. The reviewed sources still leave surface visibility corrections and substitutions unresolved at value level. The illustrative development ceiling remains 105,120, with 180 eligible days and 70,212 usable arrivals unverified. [Surface schema](https://ruisdael-observatory.nl/cesar-database/documents/cesar_surface_meteo_lb1_t10_v1.0.pdf) · [TR384](https://cdn.knmi.nl/knmi/pdf/bibliotheek/knmipubTR/TR384.pdf)
+
+🟠 [Next] Prioritize the independently observed ARM Southern Great Plains E13 station (`sgpmetE13.b1`). ARM identifies E13 as the SGP extended facility equipped with a Vaisala PWD22 visibility detector. Its MET documentation describes minute collection into daily quality-flagged files, and the December 2024 completeness report lists 1,440 expected records per file. At one cutoff per minute, 180 days have a calendar ceiling of 259,200. Verify a dated development and holdout inventory, visibility-specific quality reports and coverage, and the timestamp and correction contract for E13 before considering acquisition. Stream completeness alone leaves usable visibility unknown. [ARM MET handbook](https://www.arm.gov/publications/tech_reports/handbooks/met_handbook.pdf?id=74) · [SGP completeness report](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q1/qtr_report_sgp_2025_1.html)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　旧CESAR索引は月別製品233件の総数のみで、対象36か月は未確定。Cabauwは保留し、別地点のARM SGP E13を優先する。
+
+简体中文　旧CESAR索引仅给出233个月度产品的总数，目标36个月仍待核实。暂缓Cabauw，优先核查ARM SGP E13。

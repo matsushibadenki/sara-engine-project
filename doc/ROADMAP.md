@@ -50,7 +50,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Checked Cabauw's public file-list route and surface visibility schema. The target 36 monthly files, exact averaging-window alignment and direct/corrected/substituted value provenance remain unresolved. [Cabauw follow-up](ROADMAP_NEXT_READINESS.md#cabauw-monthly-inventory-and-validation-follow-up)
 
-⭕️ [Pending] Cabauw month-by-month matching remains blocked by HTTP 429. Literature specifies the validation and gap-filling stages, while the surface visibility edit flags and time alignment remain unresolved. Hold acquisition pending those facts and the dated roster. [Cabauw recheck](ROADMAP_NEXT_READINESS.md#cabauw-filename-and-quality-rule-recheck)
+⭕️ [Pending] Cabauw's alternate public index gives a monthly product count, with the 36 target months, timestamp alignment and surface visibility edit provenance still unresolved. [Alternate index audit](ROADMAP_NEXT_READINESS.md#cabauw-alternate-index-and-sgp-e13-priority)
+
+🟠 [Next] Screen the independently observed ARM SGP E13 site for dated development-only files, visibility-specific coverage and value provenance. Any weather outcome requires its own preregistered definition. [SGP E13 candidate](ROADMAP_NEXT_READINESS.md#cabauw-alternate-index-and-sgp-e13-priority)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
