@@ -879,3 +879,17 @@ The listed 2022 and 2023 annual files remain separately selectable. At 288 slots
 日本語　TucsonのUTC終了時刻とQCは確認済み。対象年の機器履歴、風速欄の精度、部分欠測・代替の識別が未確認のため取得を保留し、ARM中央施設のタワー風速を次候補とする。
 
 简体中文　已核实Tucson的UTC窗口结束时间及质控标志。目标年份的仪器履历、风速字段精度及部分缺测与替代规则仍未确认，暂缓获取并优先核查ARM中央设施塔架风速。
+
+### ARM SGP TOWERMET wind channel audit
+
+🟢 [Done] Correct the prior assumption that `sgptowermetC1.b1` supplies wind. ARM's published 2021-04-14 header (DOE/SC-ARM-TR-128 Appendix A, pp. A.29–A.41) lists temperature, relative humidity and vapor pressure at 25 and 60 m on the southeast and west sides, plus logger and location fields. It lists no wind variable. The tower handbook's SGP elevator description also identifies temperature and humidity instruments. A 2026 study cites TOWERMET for temperature and the separate CO2FLXWIND product for wind. No target-period source establishes a wind variable in the requested datastream, so no single-height wind series can be selected from it. [Published TOWERMET header](https://www.osti.gov/servlets/purl/1804448) · [Tower handbook, §7.1.2](https://arm.gov/publications/tech_reports/handbooks/twr_handbook.pdf) · [Study data availability](https://doi.org/10.1029/2026JD047976)
+
+For 2024-10-01 through 2025-03-31, the public FY2025 Q1 and Q2 reports list 1,440 expected daily samples, monthly completeness rounded to 1.00 and zero missing stream days. They do not enumerate filenames. The dated ARM Live metadata query without credentials returned HTTP 400. The documented filename service requires a user ID and token, and ARM provides separate ordering for historical files. No complete 182-day filename roster was verified. [FY2025 Q1](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q1/qtr_report_sgp_2025_1.html) · [FY2025 Q2](https://site-completeness-ui.svcs.arm.gov/Metrics/FY2025_Q2/qtr_report_sgp_2025_2_open.html) · [ARM Live file queries](https://armlive.svcs.arm.gov/)
+
+The published TOWERMET example declares a UTC time axis and bounds of 0 and +60 seconds relative to its time coordinate. Its temperature and humidity QC and missing-value declarations apply to those named variables. No wind-specific measurement window, instrument continuity, precision, QC, partial-sample handling or substitution rules can be verified for this stream. The 182-day calendar permits 262,080 one-minute positions before exclusions, with just two calendar days above the 180-day gate. That ceiling applies to the time grid and provides no evidence of eligible wind days or 70,212 wind arrivals. Close this wind candidate. [Published header](https://www.osti.gov/servlets/purl/1804448)
+
+🟠 [Next] Screen the separate ARM CO2FLXWIND product (DOI 10.5439/1365398) for a single-height wind-speed channel. The published study cites 60 m wind from this product; verify its native cadence, dated file roster, UTC bounds, instrument and processing provenance, quality and precision before making a capacity decision. No observation payload requests were made in this audit. Keep existing conditions, negative results and all test seals. [CO2FLXWIND dataset citation](https://doi.org/10.5439/1365398) · [Study data availability](https://doi.org/10.1029/2026JD047976)
+
+日本語　指定ストリームの公開ヘッダーに風速欄がなく、期間集計から風速の有効日数や件数は判断できない。風速は別製品CO2FLXWINDを次候補とする。
+
+简体中文　指定数据流的公开文件头未列风速，完整率汇总无法确定风速的有效天数或条数。后续核查独立产品CO2FLXWIND。

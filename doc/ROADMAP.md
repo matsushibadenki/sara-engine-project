@@ -86,7 +86,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Reviewed Tucson 11 W station metadata and five-minute wind specifications. The UTC window end and QC meanings are documented. Dated wind instrument continuity, exact export precision, and partial-window and replacement provenance remain unresolved. Hold acquisition. [Tucson follow-up](ROADMAP_NEXT_READINESS.md#tucson-wind-provenance-follow-up-and-arm-tower-priority)
 
-🟠 [Next] Screen the independent ARM SGP Central Facility tower wind stream for a single-channel, bounded development-only audit. Verify dated coverage, UTC windows and sample provenance before acquisition. Preserve the original gates, negative results and all seals.
+🟢 [Done] Reviewed the ARM SGP C1 TOWERMET schema and development-period completeness. The published schema does not list wind and the reports give stream-level totals. Close this wind candidate. [TOWERMET audit](ROADMAP_NEXT_READINESS.md#arm-sgp-towermet-wind-channel-audit)
+
+🟠 [Next] Screen the separate ARM CO2FLXWIND product at one height for cadence, dated coverage, UTC windows and measurement provenance before considering a development-only audit. Preserve the existing gates, negative results and all test seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
