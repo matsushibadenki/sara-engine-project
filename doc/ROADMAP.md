@@ -80,7 +80,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Reviewed Seattle historical sensor evidence and NOAA window and verification rules. Public documentation establishes centered averaging and a separate inference flag. The applicable 2022–2023 window, primary/backup switches and present-missing height encoding remain unresolved. Hold acquisition and keep 2024 sealed. [Seattle follow-up](ROADMAP_NEXT_READINESS.md#seattle-historical-sensor-and-provenance-follow-up)
 
-🟠 [Next] Prioritize a separate independent source with native discrete observations, a dated measurement regime and explicit missingness and provenance. Keep all existing support gates, negative results and test seals.
+🟢 [Done] Screened JMA Kakioka definitive minute geomagnetic H. The published 0.1 nT resolution, documented averaging window, IAGA missing codes and month-bounded request form support a separate feasibility screen. The 730-day grid allows up to 1,051,200 arrivals. [Kakioka screen](ROADMAP_NEXT_READINESS.md#kakioka-definitive-minute-geomagnetic-screen)
+
+🟠 [Next] Confirm the dated Kakioka averaging regime and partial-window and substitution rules before preregistering a bounded development-only audit. Preserve the original support gates, negative results and all test seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
