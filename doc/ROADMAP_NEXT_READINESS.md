@@ -966,3 +966,18 @@ At one minute, 180 calendar days offer at most 259,200 slots. The 70,212 target 
 日本語　Hamburgの1分値のUTC窓と欠測形式は確認できた。単一機器の対象日と区間別の補間・部分欠測を確認できず、取得は保留。
 
 简体中文　已确认Hamburg原始分钟值的UTC窗口与缺测编码。尚无单仪器覆盖日期以及逐窗口插值和部分缺测证据，暂缓获取。
+
+
+### SURFRAD and BSRN alternatives to Hamburg
+
+🟢 [Done] Screened two archives using public documentation and catalogue pages. NOAA SURFRAD Table Mountain lists an RM Young tower wind monitor. NOAA documents UTC daily release files and one-minute means of one-second meteorological samples since 2009. The 2019 station directory did not resolve through the public routes checked, so daily coverage was not established. The station description and NOAA issue log do not establish dated wind-monitor serial continuity, wind-window timestamp alignment, or wind-specific identification of partial sampling and filled values. The issue log documents a historical time correction, underscoring the need for window evidence specific to the proposed development interval. [Station](https://gml.noaa.gov/grad/surfrad/tablemt.html) · [NOAA acquisition and sampling metadata](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC00540) · [Issue log](https://gml.noaa.gov/grad/surfrad/problems.html)
+
+Prioritize the independent NASA Langley Research Center BSRN station in Hampton, Virginia. Restrict the candidate to the published short-wave downward irradiance (SWD) channel of the physical pyranometer. The PANGAEA series lists separate objects for all 12 months of 2019 and all 12 months of 2020. Use 2019 as the proposed development window and keep 2020 closed. Month-specific objects make development-only retrieval possible at month granularity. January and April metadata both identify Kipp & Zonen CM22 serial 040100. Two matching months do not establish deployment continuity or exchange dates for the full year. [Series catalogue](https://doi.pangaea.de/10.1594/PANGAEA.971610) · [January](https://doi.pangaea.de/10.1594/PANGAEA.898660) · [April](https://doi.pangaea.de/10.1594/PANGAEA.901325)
+
+BSRN specifies 1 Hz sampling and one-minute radiation statistics. The LR0100 format documents missing-value codes and reported precision, but its minute radiation fields do not include a contributing sample count or an explicit per-window interpolation/source flag. The catalogue timestamps do not by themselves establish the exact UTC interval alignment of the Langley instrument. Verify station-specific alignment, dated deployment and maintenance, and a rule to exclude incomplete, corrected or substituted windows before authorizing acquisition. Keep the physical-pyranometer channel distinct from any component-sum irradiance. [Sampling standard](https://epic.awi.de/id/eprint/45991/1/McArthur.pdf#page=20) · [LR0100 format](https://bsrn.awi.de/fileadmin/user_upload/bsrn.awi.de/Publications/gcos-174.pdf#page=22)
+
+The proposed 365-day development grid contains at most 525,600 one-minute slots, and 180 calendar days contain at most 259,200. The 70,212 arrival target needs at least 49 complete-date equivalents at one minute before exclusions. The cadence is feasible, but 180 eligible days and 70,212 eligible arrivals are unverified. Exact-current recurrence, differing histories and support for both delayed-outcome classes remain open. No thresholds or current-state conditions were changed. No observation payload was retrieved and all existing negative results and test seals remain in force.
+
+日本語　Langleyは2019年の12か月を個別取得できる目録と一部月の機器番号を確認。UTC窓の端点、機器の連続性、部分欠測・補間の識別が未確認のため取得保留。
+
+简体中文　Langley目录可按月选择2019年开发文件，部分月份公布仪器序列号。UTC窗口端点、仪器连续运行和部分缺测或插值的识别仍待核实，暂缓获取。

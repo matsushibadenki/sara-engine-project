@@ -98,7 +98,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened Hamburg Weather Mast minute wind using public documentation. Confirmed the nominal UTC window and missing-value format. Hold acquisition because the public route does not provide dated single-instrument coverage or per-window provenance. [Hamburg follow-up](ROADMAP_NEXT_READINESS.md#hamburg-weather-mast-minute-wind-provenance)
 
-🟠 [Next] Prioritize an independent archive with public date-selectable development files, a dated single-device inventory and per-window measurement provenance. Maintain existing gates, negative results and seals.
+🟢 [Done] Screened NOAA SURFRAD Table Mountain wind and BSRN NASA Langley shortwave irradiance as independent alternatives. Langley has a verified 12-month development catalogue and published serial numbers in sampled months. Acquisition remains on hold pending UTC window and per-minute provenance evidence. [Candidate screening](ROADMAP_NEXT_READINESS.md#surfrad-and-bsrn-alternatives-to-hamburg)
+
+🟠 [Next] Prioritize NASA Langley BSRN 2019 direct-instrument SWD for a metadata-only check of serial continuity, exact UTC window alignment and partial-sample or replacement flags. Keep the 2020 observation files sealed and preserve prior gates and results.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
