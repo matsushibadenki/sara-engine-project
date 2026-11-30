@@ -17,3 +17,34 @@ The first chronological response reached 40,960 bytes. Zero files passed validat
 ## Preregistered transport correction V2
 
 Run once with the same dates, projection, scientific contract, concurrency, timeout and deadline. Set the daily body cap to 49,152 bytes and the V2 total cap to 35,880,960 bytes. Across the stopped V1 batch and V2, allow at most 738 requests and 36,208,640 body bytes. No retries within V2. The only change to eligibility for execution is the corrected transport budget. Preserve the V1 stop and all test seals.
+
+## V2 execution result
+
+🟢 [Done] The V1 contract (`b1bcbd1`) and V2 transport correction (`f7149a9`) were committed before their respective observation requests. V2 validated all 730 daily projections, 1,051,200 UTC minute slots and their QC codes. It consumed 30,762,930 body bytes within the 35,880,960-byte V2 budget. SHA-256 of the concatenated binary per-response SHA-256 digests, in date order, is `50f33430513ecaf3ab003b1e75bff630e0fd21d13c97c6ad87ac45bf67383636`. Responses were held in memory. The 2024 payload remained sealed.
+
+| Measure | 2022 fit | 2023 confirmation |
+| --- | ---: | ---: |
+| Minute slots | 525,600 | 525,600 |
+| QC 1 | 487,444 | 525,272 |
+| QC 7 | 38,156 | 328 |
+| Fill sentinel / invalid QC 1 values | 0 / 2 | 0 / 2 |
+| Accepted measured minutes | 487,442 | 525,270 |
+| Measured dates | 341 | 365 |
+| Eligible cutoff dates | 341 | 365 |
+| Eligible arrivals | 487,346 | 525,222 |
+| Positive arrivals / dates | 13,584 / 119 | 13,530 / 135 |
+| Negative arrivals / dates | 473,762 / 341 | 511,692 / 365 |
+| Exact current keys | 478,901 | 514,123 |
+| Repeated exact keys | 3,306 | 3,685 |
+| Keys with both classes | 36 | 41 |
+| Keys with rising and falling histories | 1,186 | 1,333 |
+| Keys with opposing direction/class cells | 16 | 11 |
+| Keys with at least four per opposing cell | 0 | 0 |
+| Opposing-outcome keys with at least 80 per direction | 0 | 0 |
+| Arrivals with flat histories | 4,381 | 6,758 |
+
+The coverage and both-class gates pass, including 341 eligible fit dates and 1,012,568 eligible development arrivals. The opposing-history gate fails in both splits. Exact current states recur, but the registered direction/class cells lack support. The audit establishes a support shortfall for this task and leaves predictive or causal effects undetermined. Stop before comparison and prioritize an independent task whose native current values can recur with adequate opposing outcomes. All prior conditions, failures and seals remain in force. Twenty-three targeted regression and roadmap tests passed.
+
+日本語　UTC区間と品質フラグは730日分で検証済み。適合341日と開発1,012,568件、両クラスの条件は通過したが、反対方向の履歴と異なる結果が各4件以上ある現在状態キーは両年とも0件。比較を保留し、2024年を封印した。
+
+简体中文　已核查730天的UTC区间和质量标志。拟合期341个有效日、开发期1,012,568个有效样本和双类别门槛均通过，但两个阶段均无满足每个相反方向与类别单元至少四例的当前状态键。暂停比较，2024年继续封存。
