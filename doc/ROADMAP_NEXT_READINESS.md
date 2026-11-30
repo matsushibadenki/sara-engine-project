@@ -549,3 +549,15 @@ The public HKO observation notes place the mean in the ten minutes ending at the
 日本語　Chek Lap Kokの測定窓を確認。履歴目録とセンサー代替の識別が未確認のため取得は保留する。
 
 简体中文　已确认Chek Lap Kok的测量窗口。历史目录及替代传感器识别仍待确认，暂缓获取。
+
+### SMHI minute visibility period inventory
+
+🟢 [Done] Queried the public SMHI parameter 51 metadata and a finite roster of three listed stations: Abisko Aut (188790), Arvidsjaur A (159880) and Falsterbo A (52240). Parameter 51 specifies a one-minute mean each minute. Each station's period inventory listed only `latest-hour` and `latest-day`, with neither a historical archive period nor a date selector. Even one complete day offers only 1,440 slots. These public routes cannot supply 180 historical development days, 70,212 arrivals or a separately retrievable historical holdout for the screened stations. A finite roster leaves other products and stations outside this conclusion. [Parameter metadata](https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/51.json) · [Abisko](https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/51/station/188790.json) · [Arvidsjaur](https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/51/station/159880.json) · [Falsterbo](https://opendata-download-metobs.smhi.se/api/version/1.0/parameter/51/station/52240.json)
+
+The parameter metadata establishes averaging duration and cadence. Exact alignment to the timestamp and per-value provenance for corrections, supplementation and missingness remain unresolved. Only inventory JSON was read. Observation payloads, prior results and test seals were preserved.
+
+🟠 [Next] Screen JMA's aeronautical observations for a historical record-level product. The published commentary documents instrument one-minute means and visually determined prevailing visibility. Verify the availability of dated development-only files, native reporting cadence and a field-level observation method before considering acquisition. [JMA aeronautical climatology commentary](https://www.jma.go.jp/jma/kishou/know/kouku/2_kannsoku/28_kikohyo/commentary_e.pdf)
+
+日本語　SMHIの3地点では1分視程の公開期間は直近1時間と直近1日。過去の開発期間は確保できず、次は気象庁の航空観測の公開目録を確認する。
+
+简体中文　SMHI三个站点的分钟能见度仅提供最近一小时和最近一天。继续核查日本气象厅航空观测的公开目录。
