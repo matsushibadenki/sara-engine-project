@@ -90,7 +90,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened ARM C1 CO2FLXWIND at 60 m. The half-hour scalar series caps at 8,736 development arrivals. The separate nominal 10 Hz stream has a documented outage and unresolved dated inventory and measurement provenance. Hold acquisition. [CO2FLXWIND audit](ROADMAP_NEXT_READINESS.md#arm-c1-60-m-co2flxwind-timing-and-coverage-audit)
 
-🟠 [Next] Verify a dated high-frequency manifest and stream-specific timing and QC, or prioritize an independent source with public measurement provenance and native recurrence. Preserve all existing gates, negative results and test seals.
+🟢 [Done] Reviewed alternate ARM 60 m inventory routes. The dated a1 roster and UTC, missingness and replacement contract remain unresolved. The known outage leaves at most 181 candidate dates. Hold acquisition. [ARM follow-up](ROADMAP_NEXT_READINESS.md#arm-10-hz-alternate-inventory-and-kloten-priority)
+
+🟠 [Next] Prioritize MeteoSwiss Zürich/Kloten ten-minute scalar wind. Separate decade assets enable development-only selection in principle. Verify instrument continuity and value provenance before preregistering acquisition. Preserve the original gates, negative results and all test seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
