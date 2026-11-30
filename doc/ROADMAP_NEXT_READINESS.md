@@ -589,3 +589,17 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　IEMの関西空港は日付指定が可能。現行の自動定時観測枠では最大14件/日で、過去の同一方式による視程の有効範囲は未確定。
 
 简体中文　IEM关西机场支持日期筛选。按现行自动定时观测时段每天最多14条，采用同一方式的历史有效覆盖仍待确认。
+
+### JMA ground-station hourly visibility audit
+
+🟢 [Done] Screen Tateno (47646) as the long-duration candidate and Sapporo as a recent-change comparison. JMA's normals documentation (Table 7) dates the start of visibility-meter observations at Tateno to 2016-04-01. The observatory describes its JMA-10 system and visibility meter. These records support screening a post-transition interval. They leave the installed meter's continuity, visibility-specific gaps, and hourly publication coverage across that interval unverified. The station-specific element inventory could not be confirmed in this review. Sapporo's public announcement places the switch from visual reports to a new visibility meter on 2024-03-26 (scheduled). Even assuming complete hourly coverage through 2026-11-29, that recent regime falls short of 70,212. [JMA normals guide](https://www.data.jma.go.jp/stats/data/mdrr/normal/2020/doc/kaisetsu.pdf) · [Tateno instrumentation](https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html) · [Sapporo transition notice](https://www.data.jma.go.jp/sapporo/oshirase/2023/sp_press240209_kansoku.pdf)
+
+JMA documents hourly visibility publication at the product level from April 1989. Its historical download interface supports station, element and dates, permitting a development-only CSV request in principle once station/element availability is confirmed. For a capacity check only, Tateno development from 2017-01-01 through 2025-12-31 and a later 2026 holdout yield 3,287 development dates and at most 78,888 hourly cutoffs before exclusions. A 180-day window permits 4,320 cutoffs. The 70,212 target requires at least 2,926 days at full hourly cadence and would consume nearly 89% of the illustrative nine-year grid. Valid dates, same-current recurrence, contrasting histories and both-class support remain unknown. [JMA publication coverage](https://www.data.jma.go.jp/stats/data/mdrr/man/kikan.html) · [Date selection](https://www.data.jma.go.jp/risk/obsdl/top/help1.html)
+
+The hourly format identifies visibility and its reference hour. The reviewed station and format documentation does not specify the meter's integration duration and its alignment to that timestamp. The historical download's numeric format exposes a quality field, documents null for missing values, and can expose a homogeneity identifier. The latter identifies comparability breaks. No visibility-specific mapping was verified that certifies an instrument value separately from a supplemented or corrected value. The dated monthly distribution from JMBSC is a distinct access path that groups all stations per delivery period. It requires its own coverage and access review. [Hourly format](https://www.data.jma.go.jp/suishin/jyouhou/pdf/596.pdf) · [Historical CSV specification](https://www.data.jma.go.jp/risk/obsdl/top/help3.html) · [JMBSC dated package description](https://jmbsc.or.jp/jp/online/cloud/x-online30001.html)
+
+⭕️ [Pending] Hold acquisition. Prioritize station-level inventory, visibility-meter history and timing/provenance metadata for Tateno. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　館野の視程計開始は2016年4月。9年間の時別上限は78,888件だが、地点別収録・測定窓・補完判定が未確定のため取得を保留。
+
+简体中文　馆野于2016年4月开始使用能见度仪。九年逐小时上限为78,888条，站点覆盖、测量窗口与补值识别仍待确认，暂缓获取。
