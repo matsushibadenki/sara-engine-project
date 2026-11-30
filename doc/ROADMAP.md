@@ -62,7 +62,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Roissy's station chart covers the illustrative years. Hourly visibility availability, instrument provenance and window alignment remain unresolved. [Roissy follow-up](ROADMAP_NEXT_READINESS.md#roissy-station-inventory-follow-up-and-sirta-priority)
 
-🟠 [Next] Screen SIRTA Palaiseau's one-minute PWD22 horizontal visibility for dated coverage, development-only retrieval and measurement provenance. Any weather outcome requires its own preregistered definition. [SIRTA candidate](ROADMAP_NEXT_READINESS.md#roissy-station-inventory-follow-up-and-sirta-priority)
+⭕️ [Pending] SIRTA's PWD22 deployment and nominal one-minute cadence are documented. The dated observation roster and measurement provenance remain unresolved. [SIRTA audit](ROADMAP_NEXT_READINESS.md#sirta-pwd22-archive-screen-and-hartheim-priority)
+
+🟠 [Next] Screen Hartheim's separately listed ten-minute visibility releases for an adequately long development span, independent holdout and interval-level fill provenance. Any weather outcome requires its own preregistered definition. [Hartheim candidate](ROADMAP_NEXT_READINESS.md#sirta-pwd22-archive-screen-and-hartheim-priority)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

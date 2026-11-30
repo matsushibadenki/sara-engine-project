@@ -733,3 +733,15 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　Roissyの地点票で対象年を含むVVの掲載図を確認。視程計との対応、有効日数、値の由来が未確定のため、別観測地点SIRTAを優先する。
 
 简体中文　Roissy站点图表覆盖目标年份。仪器对应关系、有效天数及数值来源仍待确认，优先核查独立观测站SIRTA。
+
+### SIRTA PWD22 archive screen and Hartheim priority
+
+🟢 [Done] SIRTA's instrument inventory lists a Vaisala PWD22 for 20 m horizontal visibility in zone Z1 from January 2013. Its quicklook index lists a one-minute series, including on the dated 2024-02-27 index. These establish deployment and nominal cadence. The dated index is for quicklooks, and SIRTA's general public download guidance gives no dated observation-file roster for this exact sensor. The download-tools page timed out during the review. Development-only selection, the sensor's averaging window relative to the stored timestamp, and measured, filled and missing-value semantics are unverified. At one position per minute 180 days would permit 259,200 positions. No public evidence established 180 eligible days, 70,212 valid arrivals or the history/class support. Hold acquisition. [SIRTA instruments](https://sirta.ipsl.fr/wp-content/uploads/2024/01/Instruments-SIRTA.pdf) · [Dated quicklook index](https://sirta.ipsl.polytechnique.fr/sirta/data/quicklooks/2024/02/27/) · [Public data access](https://sirta.ipsl.fr/data-overview/)
+
+🟠 [Next] Prioritize Freiburg University's Hartheim Forest Research Site (DE-Har), a separate CS125 observation site. Its independent 2024 and 2025 deposits list individual ten-minute CSVs and companion metadata, document UTC intervals, and explicitly describe the series as gap-filled. Review the companion documentation for per-interval fill provenance and check earlier or later same-station ten-minute files before choosing a split. One complete leap year allows 52,704 positions and the two documented years together allow 105,264, before any split or exclusions. Taking 2024 alone for development with all of 2025 held out falls short of 70,212. A longer development roster and a disjoint holdout are required. [2024 deposit and file inventory](https://zenodo.org/records/18474650) · [2025 deposit and file inventory](https://zenodo.org/records/18473838)
+
+Observation file reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　SIRTAの測器と1分索引を確認したが、日別観測目録、測定窓、品質規則が未確定。年別ファイルと補完資料があるHartheimを次候補とする。
+
+简体中文　已确认SIRTA仪器及一分钟速览目录，逐日观测文件、测量窗口及质量规则仍待确认。优先核查具有年度文件和补值说明的Hartheim。
