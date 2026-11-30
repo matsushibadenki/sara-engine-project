@@ -757,3 +757,5 @@ The companion specifications describe 10-minute mean visibility in kilometres, U
 日本語　2023・2024年の開発ファイルと2025年のテストファイルを分離でき、区間別の補完率と欠測率を確認した。実際の有効日数と件数は未確認。
 
 简体中文　已确认可分离2023–2024年开发文件和2025年测试文件，并核实区间补值率和缺测率。实际有效天数及条数仍待验证。
+
+🟢 [Done] The [registered Hartheim format and support audit](R2_HARTHEIM_SUPPORT_AUDIT.md#execution-result) verified the 2023 CSV's size and identity, then stopped at the UTC interval structure check before requesting 2024. Measured-only coverage and support remain inconclusive. The 2025 test remains sealed. Prioritize a separate candidate with explicit interval semantics while Hartheim is held.
