@@ -745,3 +745,15 @@ Observation file reads were zero. Existing conditions, negative results and test
 日本語　SIRTAの測器と1分索引を確認したが、日別観測目録、測定窓、品質規則が未確定。年別ファイルと補完資料があるHartheimを次候補とする。
 
 简体中文　已确认SIRTA仪器及一分钟速览目录，逐日观测文件、测量窗口及质量规则仍待确认。优先核查具有年度文件和补值说明的Hartheim。
+
+### Hartheim annual split and visibility provenance
+
+🟢 [Done] Zenodo's metadata API resolves the earlier Hartheim DOI to record 18474615 v1.1 for 2023. Its file inventory lists `HARTHM_2023_Visibility_10min_UTC.csv`, separate from the 2024 v1.2 and 2025 v1.0 annual CSVs. The accompanying specifications identify the same DE-Har site and CS125 at 20 m. Use 2023–2024 as the candidate development roster and 2025 as a sealed holdout. The two development files can be selected individually. Use the corrected 2024 version because the publisher documents a time-axis overflow in an earlier release. [2023 record metadata](https://zenodo.org/api/records/13905125) · [2024 inventory and revision](https://zenodo.org/records/18474650) · [2025 inventory](https://zenodo.org/records/18473838)
+
+The companion specifications describe 10-minute mean visibility in kilometres, UTC, and per-interval percentages for gap filling and missing data, with error value `-9999`. The 2024 revision explicitly labels the interval endpoints From and To. Verify equivalent bound columns in the 2023 development file under a separately registered preflight before accepting any outcome. The processing logs distinguish linear interpolation from substitution by Freiburg-Chemiehochhaus (FRCHEM). For a future measured-only screen require both percentages to be zero and a valid value. Exclude any interval with a positive percentage, unknown provenance or an error value. The percentages describe aggregate composition. They do not identify which individual minute contributed or how it was filled. [2023 companion specification](https://zenodo.org/records/18474615/files/HARTHM_2023_Visibility_MetaData.txt) · [2024 companion specification](https://zenodo.org/records/18474650/files/HARTHM_2024_Visibility_MetaData.txt) · [2025 companion specification](https://zenodo.org/records/18473838/files/HARTHM_2025_Visibility_MetaData.txt)
+
+⭕️ [Pending] The 731 development days allow at most 105,264 ten-minute positions. The 70,212 target would require about 66.7% of that grid to remain eligible. File separation, the calendar ceiling and documented interval-level quality fields justify retaining Hartheim as the priority candidate. The metadata leaves 180 eligible days, 70,212 usable arrivals, recurrence, history contrast and both-class support unverified. Preregister a separately authorized development-only format and support audit before opening observation files. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　2023・2024年の開発ファイルと2025年のテストファイルを分離でき、区間別の補完率と欠測率を確認した。実際の有効日数と件数は未確認。
+
+简体中文　已确认可分离2023–2024年开发文件和2025年测试文件，并核实区间补值率和缺测率。实际有效天数及条数仍待验证。
