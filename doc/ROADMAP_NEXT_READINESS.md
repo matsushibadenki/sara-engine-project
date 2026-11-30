@@ -981,3 +981,18 @@ The proposed 365-day development grid contains at most 525,600 one-minute slots,
 日本語　Langleyは2019年の12か月を個別取得できる目録と一部月の機器番号を確認。UTC窓の端点、機器の連続性、部分欠測・補間の識別が未確認のため取得保留。
 
 简体中文　Langley目录可按月选择2019年开发文件，部分月份公布仪器序列号。UTC窗口端点、仪器连续运行和部分缺测或插值的识别仍待核实，暂缓获取。
+
+
+### Langley 2019 SWD follow-up and NEON priority
+
+🟢 [Done] Checked the 12 monthly entries in the Langley collection and attempted each public DOI landing page. Available landing-page metadata or indexed copies independently identify the SWD sensor as Kipp & Zonen CM22 serial 040100 (WRMC 39039) for January, March, April, June and August. February, May, July and September through December were verified at catalogue level only. These records identify the nominated sensor but do not establish installation and removal dates, a dated exchange history, uninterrupted operation, or the source of individual windows. [Collection](https://doi.pangaea.de/10.1594/PANGAEA.971610) · [January](https://doi.pangaea.de/10.1594/PANGAEA.898660) · [March](https://doi.pangaea.de/10.1594/PANGAEA.900596) · [April](https://doi.pangaea.de/10.1594/PANGAEA.901325) · [June](https://doi.pangaea.de/10.1594/PANGAEA.903899) · [August](https://doi.pangaea.de/10.1594/PANGAEA.905735)
+
+BSRN confirms the published timestamps are UTC and specifies one-minute statistics from 1 Hz sampling. The Langley metadata and reviewed specifications do not establish whether the 2019 SWD timestamp denotes the start or end of the actual one-minute interval. LR0100 encodes full-value missingness and publishes summary statistics. It contains neither a valid-sample count nor a minute-level fill or source field for SWD. Month-level instrument attribution cannot establish absence of partial windows, interpolation or component-sum substitution. [BSRN FAQ](https://bsrn.awi.de/faq/) · [LR0100 specification](https://bsrn.awi.de/fileadmin/user_upload/bsrn.awi.de/Publications/gcos-174.pdf#page=22)
+
+The year offers at most 525,600 minute positions and 180 calendar days offer at most 259,200. The 70,212 arrival threshold requires at least 49 complete-date equivalents at this cadence before exclusions. These ceilings establish cadence feasibility only. Neither 180 eligible days nor 70,212 usable arrivals, exact-current recurrence, differing histories or support for both delayed classes is established. Hold acquisition. No observation payload was retrieved. Preserve current-state and support requirements, prior negative results and all test seals including Langley 2020.
+
+🟠 [Next] Prioritize independent NSF NEON Harvard Forest (HARV), primary pyranometer Level 1 product DP1.00022.001. The public product lists HARV, provides 1-minute means of 1 Hz observations, and documents that Level 1 values are not gap filled. Its API supports site and month selection. Check a dated development-only month inventory, beginning and ending timestamps, per-window valid sample counts or equivalent flags, and device exchange and calibration history before any acquisition. Keep the Level 2 interpolated product outside this candidate. [Product](https://data.neonscience.org/data-products/DP1.00022.001) · [Level 1 guide](https://data.neonscience.org/api/v0/documents/quick-start-guides/NEON.QSG.DP1.00022.001v2?fallback=html&inline=true) · [Date-bounded API](https://data.neonscience.org/data-api/endpoints/data-query/)
+
+日本語　Langleyの5か月で日射計番号が一致し、時刻はUTC。測定窓の端点、交換履歴、部分欠測・補間・代替の識別が未確認のため取得を保留し、NEON Harvard Forestを優先する。
+
+简体中文　Langley五个月的日射计序列号一致，时间使用UTC。窗口端点、仪器更换以及部分缺测、插值和替代值的标记仍待核实，暂缓获取并优先核查NEON Harvard Forest。
