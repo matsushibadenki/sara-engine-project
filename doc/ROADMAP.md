@@ -92,7 +92,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Reviewed alternate ARM 60 m inventory routes. The dated a1 roster and UTC, missingness and replacement contract remain unresolved. The known outage leaves at most 181 candidate dates. Hold acquisition. [ARM follow-up](ROADMAP_NEXT_READINESS.md#arm-10-hz-alternate-inventory-and-kloten-priority)
 
-🟠 [Next] Prioritize MeteoSwiss Zürich/Kloten ten-minute scalar wind. Separate decade assets enable development-only selection in principle. Verify instrument continuity and value provenance before preregistering acquisition. Preserve the original gates, negative results and all test seals.
+🟢 [Done] Reviewed Kloten wind provenance. The UTC window end and missing-field encoding are documented, with instrument continuity and correction or substitution provenance unresolved. Hold acquisition. [Kloten follow-up](ROADMAP_NEXT_READINESS.md#kloten-provenance-follow-up-and-falkenberg-priority)
+
+🟠 [Next] Prioritize DWD Falkenberg 10 m tower wind. Public daily catalogues and wind-specific missing and interpolation flags support a separate feasibility screen. Verify boom provenance, dated instrument continuity, native precision and partial-window rules before acquisition. Preserve all existing gates, negative results and seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
