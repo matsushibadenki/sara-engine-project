@@ -537,3 +537,15 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　Graciosaは243暦日で最大349,920件。視程の有効日数、測定窓と時刻の対応、補完・欠測の識別が未確定のため取得を保留し、次は香港天文台の履歴目録を優先する。
 
 简体中文　Graciosa的243个日历日最多有349,920个分钟位置。能见度有效天数、窗口对齐、补值和缺测识别仍待确认，暂缓获取并优先核查香港天文台历史目录。
+
+### Chek Lap Kok historical archive screen
+
+🟢 [Done] The English HKO LTMV resource is a provisional snapshot updated every ten minutes. The portal's date-filtered version-list API returns archive timestamps and sizes, with a 10,000-version response limit. The one-day metadata request for 2025-01-01 could not be opened in this review. Resource membership, archived snapshot cadence and the distinction between archive capture times and actual observation times remain unverified. A full-cadence archive would require bounded date batches for listing and a separate development-only version roster before any acquisition. [HKO resource](https://data.gov.hk/en-data/dataset/hk-hko-rss-regional-weather-latest-10-min-mean-visibility/resource/12f67366-39df-4bf7-a366-8c4fa512f42b) · [Archive API](https://data.gov.hk/en/help/api-spec)
+
+The public HKO observation notes place the mean in the ten minutes ending at the stated observation time. They also allow neighboring-meter substitution. No per-value substitution marker or historical CSV missing-value contract was verified. The metadata-only calendar helper gives 25,920 slots per 180 days. An illustrative 2024-01-01 through 2025-05-02 inclusive gives 70,272 slots, only 60 above the fixed 70,212 target before eligibility losses. The preceding 487-day window gives 70,128. These are grid ceilings. The 180 eligible days, repeated exact current states and sufficient opposing-history and class support remain unverified. [HKO observation notes](https://www.weather.gov.hk/en/vis/vis_index.shtml) · [Calendar helper](../src/sara_engine/evaluation/calendar_slot_ceiling.py)
+
+⭕️ [Pending] Hold HKO acquisition. Prioritize a source with a published historical inventory and documented observation-level provenance. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Chek Lap Kokの測定窓を確認。履歴目録とセンサー代替の識別が未確認のため取得は保留する。
+
+简体中文　已确认Chek Lap Kok的测量窗口。历史目录及替代传感器识别仍待确认，暂缓获取。
