@@ -641,3 +641,15 @@ The published header specifies `ZMA` as a time mean, `time` in UTC, and `time_bn
 日本語　目録の総数は取得できたが対象36か月の対応は未確定。測定区間フィールドと欠測コードを確認し、修正・代替の識別と有効件数は保留する。
 
 简体中文　取得文件目录总数，目标36个月的对应文件仍待核实。已确认时间边界字段及缺测码，修正与替代标识和有效数量仍待确认。
+
+### Cabauw filename and quality-rule recheck
+
+🟢 [Done] The KNMI v1.0 file-list endpoint returned HTTP 429 on both bounded metadata requests. The later response supplied no Retry-After header. The previous audit's 305 total entries remain the only successful API count. The CESAR documentation identifies a dated directory convention derived from the first valid record, but this describes the legacy archive, and the current API filename syntax and all 36 month-to-file mappings remain unconfirmed. Status for 2018, 2019 and 2020 remains unknown for each of the twelve months in each year. [KNMI listing specification](https://developer.dataplatform.knmi.nl/open-data-api) · [CESAR legacy archive convention](https://ruisdael-observatory.nl/cesar-database/pages/introduction.html)
+
+TR384 §5 documents original logger output at level la1, manual and logbook-based rejection at lb1, and a separate gap-filling stage at lc1. This identifies rejection and gap filling at product level. The surface ZMA schema documents a time mean and a -9999 fill value, but supplies no value-level status distinguishing an untouched observation from a correction or a sensor substitution. The UTC time coordinate explicitly references time_bnds. The published header supplies no numerical offsets establishing start, centre or end alignment. Retain the interval endpoints as the basis for a future delayed-outcome definition. [TR384, §§5 and 6.3](https://cdn.knmi.nl/knmi/pdf/bibliotheek/knmipubTR/TR384.pdf) · [Surface header documentation](https://ruisdael-observatory.nl/cesar-database/documents/cesar_surface_meteo_lb1_t10_v1.0.pdf)
+
+⭕️ [Pending] The 2018–2019 calendar ceiling of 105,120 includes the 70,212 target in principle. It leaves 180 eligible days, usable arrivals and class and history support unestablished. Keep the 2020 holdout sealed and hold acquisition. A successful metadata response must be retained before matching filenames. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　公開APIは429を返し、対象36か月の照合は保留。検証済み版の除外手順と補完版の分離を確認したが、値別の修正・代替フラグと時刻の位置は未確認。
+
+简体中文　公开API返回429，目标36个月仍待核对。已确认质控剔除和独立补值产品，逐值修正与替代标识和时间戳位置仍待确认。
