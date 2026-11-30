@@ -719,3 +719,17 @@ The official API documents one-station UTC requests of up to one year, so develo
 日本語　Roissyを優先候補に選定。視程の性能分類の長期履歴は確認したが、時別収録、測定窓と補完・欠測判定が未確定のため取得は保留。
 
 简体中文　优先核查Roissy。已确认能见度性能等级的长期记录，逐时覆盖、测量窗口及补值和缺测判定仍待确认，暂缓获取。
+
+### Roissy station inventory follow-up and SIRTA priority
+
+🟢 [Done] Roissy's official station sheet (95527001, edition 2025-06-27) includes a principal-measurements chart with a long VV availability bar spanning the illustrative 2011–2019 development and 2020 holdout years. The chart gives coarse period evidence. It supplies no hourly uptime or gap counts. The visibility class-B entries document performance classification from November 2007, with a reference change in March 2010. The instrument table provides no traceable mapping from a dated visibility meter or replacement to hourly VV. The reviewed sources still leave the window alignment and record-level identification of measured, supplemented and missing VV unverified. The aviation METAR averaging rule remains scoped to that product. [Roissy station sheet](https://donneespubliques.meteofrance.fr/metadonnees_publiques/fiches/fiche_95527001.pdf) · [Hourly schema](https://www.data.gouv.fr/api/1/datasets/r/c7da02fc-bc66-412b-a2fb-0b9b7920e794)
+
+The dated station API permits development-only requests in principle. The 2011–2019 calendar ceiling remains 78,888 hourly positions before exclusions. Actual 180-day eligibility, 70,212 usable arrivals and class/history support remain unverified. Hold Roissy acquisition. [Station API](https://confluence-meteofrance.atlassian.net/wiki/spaces/OpenDataMeteoFrance/pages/854196251/API%2BCibl%2Be%2BClim%2BEN)
+
+🟠 [Next] Prioritize the separately observed SIRTA site at Palaiseau. The observatory lists PWD22 horizontal visibility at 20 m with one-minute resolution and documents a public data selection tool. Check whether that exact instrument series has a dated file roster supporting separate development and holdout, sufficient coverage, and documented averaging and quality rules. At one cutoff per minute, 180 days permit at most 259,200 positions. The instrument listing establishes no eligible day count. Determine the native series coverage before considering acquisition. [SIRTA instrument index](https://sirta.ipsl.polytechnique.fr/sirta/data/quicklooks/) · [SIRTA public data access](https://sirta.ipsl.fr/data-overview/)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Roissyの地点票で対象年を含むVVの掲載図を確認。視程計との対応、有効日数、値の由来が未確定のため、別観測地点SIRTAを優先する。
+
+简体中文　Roissy站点图表覆盖目标年份。仪器对应关系、有效天数及数值来源仍待确认，优先核查独立观测站SIRTA。
