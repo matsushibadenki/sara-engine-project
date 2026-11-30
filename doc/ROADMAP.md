@@ -96,7 +96,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Reviewed Falkenberg 10 m selection and development endpoint schemas. UTC window alignment and interpolation flags are documented. Dated sensor continuity, boom-level provenance, native precision and partial-window acceptance remain unresolved. Hold acquisition and keep 2017 sealed. [Falkenberg follow-up](ROADMAP_NEXT_READINESS.md#falkenberg-10-m-provenance-follow-up-and-hamburg-priority)
 
-🟠 [Next] Screen a device-specific Hamburg Weather Mast minute wind export for dated coverage, availability and interpolation provenance. Maintain existing gates, negative results and seals.
+🟢 [Done] Screened Hamburg Weather Mast minute wind using public documentation. Confirmed the nominal UTC window and missing-value format. Hold acquisition because the public route does not provide dated single-instrument coverage or per-window provenance. [Hamburg follow-up](ROADMAP_NEXT_READINESS.md#hamburg-weather-mast-minute-wind-provenance)
+
+🟠 [Next] Prioritize an independent archive with public date-selectable development files, a dated single-device inventory and per-window measurement provenance. Maintain existing gates, negative results and seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

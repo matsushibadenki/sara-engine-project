@@ -951,3 +951,18 @@ The previous listing check establishes 730 selectable daily files. At 144 positi
 日本語　Falkenbergの代表値選択と補間フラグを確認。対象年の機器履歴、区間内の部分欠測、配信分解能が未確認のため取得保留。次候補は機器別Hamburg 1分風速。
 
 简体中文　已核实Falkenberg代表值选择原则与插值标志。仪器历史、区间部分缺测及发布分辨率仍待核实，暂缓获取。优先核查Hamburg单仪器一分钟风速。
+
+
+### Hamburg Weather Mast minute wind provenance
+
+🟢 [Done] Screened the Billwerder 10 m mast using provider documents only. The archive describes recording since March 1995. The April 2015 field list identifies `MIN_FF010` as 10 m cup-anemometer speed. The generic `FF010` combines old and new sonics. The same list describes the `SONIC010` turbulence group at five-minute cadence, so the generic one-minute archive description does not establish the cadence of every 10 m field. No public date-by-device inventory, serial/replacement log or dated outage ledger was identified for a nominated series. [Field list](https://wettermast.uni-hamburg.de/Downloads/Kurzelliste_Wettermast.pdf) · [Archive description](https://wettermast.uni-hamburg.de/frame.php?doc=Daten.htm)
+
+For an original one-minute value, the timestamp labels window end and is fixed UTC+01:00 year-round. Subtract one hour to obtain UTC end and another minute to obtain UTC start. Standard ASCII missing readings use `99999`, with blank fields or lines in some formats. Database export preserves available decimal places but does not establish the native step for the selected field. The wind cleaning specification includes deletion, interpolation of isolated gaps and clipping. A missing sentinel does not identify an already filled or corrected value. Device-specific daily formats are described, but the public documents do not establish a dated export with per-window source, correction and sample completeness for the selected speed. [Export specification, §§1.1–1.2 and 2.1](https://wettermast.uni-hamburg.de/Downloads/Wettermast_Datenbeschreibung.pdf)
+
+At one minute, 180 calendar days offer at most 259,200 slots. The 70,212 target alone requires at least 49 full date equivalents and about 27.1% of the 180-day grid before exclusions. This is a ceiling only. Neither 180 eligible days nor arrival, repeated-current, history or two-class support is established. Minute data require a provider request, and the ICDC route describes hourly and daily summaries. The documented export format supports date bounds in principle, but public evidence does not confirm availability of a single-instrument, development-only slice with the required provenance. [Provider access conditions](https://wettermast.uni-hamburg.de/frame.php?doc=Daten.htm) · [ICDC access and resolution](https://www.cen.uni-hamburg.de/icdc/data/atmosphere/weathermast-hamburg.html)
+
+⭕️ [Pending] Hold Hamburg acquisition. No provider contact, observation payload, learning or scoring was used. Preserve all gates, prior negative results and existing test seals, including Falkenberg 2017. Prioritize another independent archive with date-selectable development files and dated instrument and window quality metadata.
+
+日本語　Hamburgの1分値のUTC窓と欠測形式は確認できた。単一機器の対象日と区間別の補間・部分欠測を確認できず、取得は保留。
+
+简体中文　已确认Hamburg原始分钟值的UTC窗口与缺测编码。尚无单仪器覆盖日期以及逐窗口插值和部分缺测证据，暂缓获取。
