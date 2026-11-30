@@ -102,7 +102,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Audited NASA Langley BSRN 2019 SWD public metadata. Five months independently identify CM22 serial 040100. Exact window alignment, deployment continuity and per-minute sample provenance remain unresolved. Hold acquisition and preserve the 2020 seal. [Langley follow-up](ROADMAP_NEXT_READINESS.md#langley-2019-swd-follow-up-and-neon-priority)
 
-🟠 [Next] Prioritize NEON Harvard Forest primary-pyranometer Level 1 minute data for a metadata-only check of month coverage, device deployment, UTC bounds and per-window sample completeness. Preserve existing gates, results and seals.
+🟢 [Done] Audited NEON Harvard Forest Level 1 primary-pyranometer metadata. The product API lists all 12 proposed 2022 development months and the specification defines UTC minute windows. Release-specific file metadata and dated device history remain unresolved. [NEON HARV audit](ROADMAP_NEXT_READINESS.md#neon-harv-primary-pyranometer-metadata)
+
+🟠 [Next] Verify the HARV 2022 RELEASE-2026 one-minute schema and physical-device deployment history from metadata only before registering acquisition. Preserve all gates, negative results and seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
