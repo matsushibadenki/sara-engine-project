@@ -629,3 +629,15 @@ The catalogue documents monthly publication and individual-file selection throug
 日本語　Cabauwの視程変数、時刻境界、欠測コードを確認。月別実収録と検証済み視程の修正・代替規則が未確認のため取得を保留する。
 
 简体中文　已确认Cabauw的能见度变量、时间边界字段和缺测码。实际月度覆盖及质控值的修正和替代规则仍待确认，暂缓获取。
+
+### Cabauw monthly inventory and validation follow-up
+
+🟢 [Done] Queried only the KNMI file-list endpoint for `cesar_surface_meteo_lb1_t10/v1.0` using the published anonymous access route. One response listed 305 entries with no truncation flag set. A search for eight-digit date strings did not confirm any target months, and HTTP 429 prevented verification using the unfiltered names. The 24 development months (2018–2019) and 12 holdout months (2020) thus remain unresolved individually. The listing count and filename search provide insufficient evidence of either presence or absence. KNMI documents individual-file retrieval, so the split is feasible in principle once actual month boundaries and filenames are verified. [KNMI API](https://developer.dataplatform.knmi.nl/open-data-api) · [Dataset access](https://dataplatform.knmi.nl/dataset/access/cesar-surface-meteo-lb1-t10-v1-0)
+
+The published header specifies `ZMA` as a time mean, `time` in UTC, and `time_bnds` as the coordinate bounds. It provides no actual bound offsets, so timestamp position within the measurement window remains unconfirmed. Use both bounds to check overlap in any future preregistered protocol. TR384 §6.3 identifies the surface 2 m Vaisala FD12P and XZ4-SIAM logger. Its §7 describes a separate tower visibility system, including a different 2 m instrument. For surface `ZMA`, `-9999` marks missing and `valid_dates` applies across the file. The validated and gap-filled products are separate. The reviewed surface schema and sensor description give no per-value rule distinguishing direct, corrected and substituted `ZMA`. [Published header](https://ruisdael-observatory.nl/cesar-database/documents/cesar_surface_meteo_lb1_t10_v1.0.pdf) · [TR384](https://cdn.knmi.nl/knmi/pdf/bibliotheek/knmipubTR/TR384.pdf)
+
+⭕️ [Pending] The 730-day development grid has at most 105,120 cutoffs. The 2020 holdout grid has at most 52,704. The 70,212-arrival target fits the development ceiling, with 180 eligible days, usable arrivals and class/history support still unverified. Hold acquisition pending a month-by-month roster and visibility-specific provenance and timing evidence. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　目録の総数は取得できたが対象36か月の対応は未確定。測定区間フィールドと欠測コードを確認し、修正・代替の識別と有効件数は保留する。
+
+简体中文　取得文件目录总数，目标36个月的对应文件仍待核实。已确认时间边界字段及缺测码，修正与替代标识和有效数量仍待确认。

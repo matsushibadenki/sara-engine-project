@@ -48,7 +48,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened Cabauw validated surface visibility. The published schema identifies the sensor variable, UTC interval bounds and missing marker. The dated file roster and edit provenance remain unresolved. [Cabauw audit](ROADMAP_NEXT_READINESS.md#cabauw-validated-surface-visibility-audit)
 
-🟠 [Next] Verify Cabauw's monthly development and holdout inventory and the visibility validation rules before proposing acquisition. Any weather outcome requires its own preregistered definition. [Outstanding Cabauw evidence](ROADMAP_NEXT_READINESS.md#cabauw-validated-surface-visibility-audit)
+🟢 [Done] Checked Cabauw's public file-list route and surface visibility schema. The target 36 monthly files, exact averaging-window alignment and direct/corrected/substituted value provenance remain unresolved. [Cabauw follow-up](ROADMAP_NEXT_READINESS.md#cabauw-monthly-inventory-and-validation-follow-up)
+
+🟠 [Next] Resolve the Cabauw month-by-month roster and surface visibility provenance before proposing acquisition. Any weather outcome requires its own preregistered definition. [Outstanding evidence](ROADMAP_NEXT_READINESS.md#cabauw-monthly-inventory-and-validation-follow-up)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
