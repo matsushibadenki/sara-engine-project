@@ -705,3 +705,17 @@ Observation payload reads were zero. Existing conditions, negative results and t
 日本語　E13の別資料では対象期間の日別目録と値の由来を確認できず取得保留。開発期間だけを指定できるMétéo-Franceの時別資料を次候補とする。
 
 简体中文　E13替代资料未确认目标日期的逐日目录和数值来源，暂缓获取。优先核查支持按日期请求的法国气象局逐小时档案。
+
+### Météo-France Roissy hourly visibility screen
+
+🟢 [Done] Select Roissy–Charles de Gaulle (95527001) for further metadata review. Its station sheet records opening on 1974-01-01 at the same listed airport site and visibility performance class B from 2007-11-02 through 2010-02-28 (NS/162/07), followed by class B from 2010-03-01 with no end date listed (NR37). These entries describe measurement performance under different classification references. The sheet leaves the visibility instrument assignment and its replacement and outage history unverified. No complete station-level hourly VV coverage was established. [Roissy station sheet](https://donneespubliques.meteofrance.fr/metadonnees_publiques/fiches/fiche_95527001.pdf)
+
+The hourly dictionary includes `VV` as integer metres. Its general quality codes describe first-level filtering (9), final protection (0), validation (1) and doubt under review (2) for fields with associated quality codes. These definitions yield no separate observed-versus-filled distinction for VV. The aviation guide gives a ten-minute instrument mean for METAR prevailing visibility. The reviewed documents leave the hourly archive VV measurement window and timestamp alignment at Roissy unverified, as well as its missing and replacement rules. [Hourly dictionary](https://www.data.gouv.fr/api/1/datasets/r/c7da02fc-bc66-412b-a2fb-0b9b7920e794) · [Aviation guide](https://aviation-pro.meteo.fr/documentation/pochette_vol.pdf)
+
+The official API documents one-station UTC requests of up to one year, so development-only batches are possible in principle. For capacity only, 2011–2019 development and a separate 2020 holdout stay within the newer performance-class period. The 3,287 development days allow at most 78,888 hourly positions. The fixed 70,212 target fits the calendar ceiling, but actual valid coverage, 180 eligible days, arrival count and class/history support remain unverified. [Dated station API](https://portail-api.meteofrance.fr/api/am/devportal/v3/apis/a5935def-80ae-4e7e-83bc-3ef622f0438d/documents/dfb294f0-1870-450b-9c94-255f6aa7edb8/content)
+
+⭕️ [Pending] Hold acquisition until station-level VV period and instrumentation, measurement timing and value provenance are established. Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　Roissyを優先候補に選定。視程の性能分類の長期履歴は確認したが、時別収録、測定窓と補完・欠測判定が未確定のため取得は保留。
+
+简体中文　优先核查Roissy。已确认能见度性能等级的长期记录，逐时覆盖、测量窗口及补值和缺测判定仍待确认，暂缓获取。
