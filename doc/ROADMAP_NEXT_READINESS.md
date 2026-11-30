@@ -603,3 +603,17 @@ The hourly format identifies visibility and its reference hour. The reviewed sta
 日本語　館野の視程計開始は2016年4月。9年間の時別上限は78,888件だが、地点別収録・測定窓・補完判定が未確定のため取得を保留。
 
 简体中文　馆野于2016年4月开始使用能见度仪。九年逐小时上限为78,888条，站点覆盖、测量窗口与补值识别仍待确认，暂缓获取。
+
+### Tateno station inventory follow-up
+
+🟢 [Done] Opened the actual element inventory linked from the Tateno (47646) station page. Its scope ends in 1990 and it contains no visibility column. The table cannot establish post-2016 hourly visibility coverage. The observatory's centenary history independently confirms that it commissioned a visibility meter and automated visibility in April 2016. Its current instrumentation page lists a visibility meter. The reviewed records leave intermediate sensor replacements, outage dates and continuous publication under one method unresolved. [Tateno element inventory](https://www.data.jma.go.jp/stats/etrn/view/available_table.php?prec_no=40&block_no=47646&year=&month=&day=&view=) · [Observatory history](https://www.data.jma.go.jp/kousou/information/journal/2021/pdf/1_3_1.pdf) · [Current instrumentation](https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html)
+
+The hourly format supplies a reference hour, and the historical CSV specification describes missing-value handling and homogeneity identifiers. No Tateno-specific document established the visibility integration window or its relation to the reference hour, or a record-level way to distinguish direct sensor values from replacements or corrections. Date filtering remains available in principle. The illustrative 2017–2025 ceiling stays at 78,888 hourly positions. The actual 180 eligible days, 70,212 usable arrivals and history and class support remain unverified. Hold Tateno acquisition. [Hourly format](https://www.data.jma.go.jp/suishin/jyouhou/pdf/596.pdf) · [Historical CSV specification](https://www.data.jma.go.jp/risk/obsdl/top/help3.html)
+
+🟠 [Next] Prioritize the independently observed Cabauw site, distinct from Schiphol. KNMI's catalogue dates ten-minute visibility to January 2008 and lists validated and gap-filled products separately. The validated product's catalogue notes an upload pause from June 2021, so verify the actual dated file roster before assigning splits. At ten-minute cadence, the target needs at least 488 calendar days before exclusions. Check the validated product's sensor and window metadata, missingness and edit provenance, and confirm development-only file selection. [Validated Cabauw catalogue](https://data.overheid.nl/dataset/54418-meteo-surface---validated-observations-of-common-atmospheric-variables-at-10-minute-interval-a) · [Gap-filled product catalogue](https://data.overheid.nl/dataset/43839-meteo-surface---validated-and-gapfilled-observations-of-common-atmospheric-variables-at-10-min)
+
+Observation payload reads were zero. Existing conditions, negative results and test seals are preserved.
+
+日本語　館野の地点別公開期間表は1990年まで。2016年以降の時別視程の連続収録と値の由来は未確定のため、別地点のCabauwを優先する。
+
+简体中文　馆野站点要素目录仅覆盖至1990年。2016年后的逐小时能见度覆盖与数值来源仍待确认，优先核查独立观测地点Cabauw。
