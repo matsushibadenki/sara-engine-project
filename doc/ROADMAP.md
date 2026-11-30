@@ -104,7 +104,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Audited NEON Harvard Forest Level 1 primary-pyranometer metadata. The product API lists all 12 proposed 2022 development months and the specification defines UTC minute windows. Release-specific file metadata and dated device history remain unresolved. [NEON HARV audit](ROADMAP_NEXT_READINESS.md#neon-harv-primary-pyranometer-metadata)
 
-🟠 [Next] Verify the HARV 2022 RELEASE-2026 one-minute schema and physical-device deployment history from metadata only before registering acquisition. Preserve all gates, negative results and seals.
+🟢 [Done] Confirmed all 12 HARV 2022 months in the RELEASE-2026 product catalogue. File-level inventory, the released minute-count definition and serial-specific deployment history remain unresolved. [Release follow-up](ROADMAP_NEXT_READINESS.md#harv-release-2026-catalogue-and-count-follow-up)
+
+⭕️ [Pending] Hold HARV acquisition pending a release-specific file manifest and data dictionary plus dated serial-number provenance. Preserve all gates, negative results and seals.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
