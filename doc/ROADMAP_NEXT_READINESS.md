@@ -1479,3 +1479,37 @@ unzip -p workspace/ch2_xsmdas_20210628_v1.2.zip xsmdas/src/xsmgtigen/xsmgtigen.c
 日本語　XSMの1秒整数カウントを調査した。合成時刻で公開コードの欠測判定を検証すると、同じ4秒の時刻差でも途中なら区切られ、末尾なら一続きになった。積算終了時刻・短い積算・再送の競合を判別する根拠がそろうまで、年間目録と取得を保留する。
 
 简体中文　核查了XSM的一秒整数计数。用合成时间戳验证公开代码后发现，同样相差四秒，位于中间时会切分区间，位于末尾时则会连成一个区间。在明确积分结束时刻、短积分和冲突重传的识别规则之前，暂缓核查全年目录和获取观测数据。
+
+### Swift/BAT survey integrations and GOES-16 GLM
+
+🟢 [Done] Screened two independent instruments using producer documentation only. Kept the illustrative split at January–September 2022 for fit, October–December 2022 for confirmation and 2023 for sealed testing.
+
+**GOES-16 GLM.** NOAA distributes filtered lightning events grouped into flashes in 20-second products, selectable by date. Its guide describes approximate product boundaries and about 20.5 seconds of input telemetry. Flash/group quality and the fraction of events navigated refer to detected items. Level 0 error statistics cover transmission losses. The performance guide also documents skipping a second under event overload and reports historical duplicate events. The reviewed guides provide no 2022 per-frame accounting that resolves both conditions. A file with no events cannot establish twenty fully observed seconds with zero detections. Close the Level 2 event-count screen before an inventory. [NOAA archive description](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01527) · [Product guide, §§4.6 and 5.32](https://www.ospo.noaa.gov/resources/documents/PUG/GS%20Series%20416-R-PUG-L2%20Plus-0349%20Vol%205%20v3.0%20final.pdf#page=694) · [Performance guide, §§3.3.5 and 3.4.8](https://www.ncei.noaa.gov/sites/default/files/2021-08/GOES16_GLM_FullValidation_ProductPerformanceGuide.pdf)
+
+**Swift/BAT.** Prioritize one physical detector and one native energy channel from the onboard survey histogram at Level 1. A row has an exposure, a data-quality flag, gain and offset indices, block mask and telemetry product identifiers. Slews and entry into the South Atlantic Anomaly can end an integration early. The documented legacy reader constructs a stop from the row start plus its exposure. Check that convention in the applicable Level 1 converter and apply the Swift clock correction before assigning a UTC cutoff. An observation-ID file may contain several intervals. Development selection requires checking its full bounds. [Level 1 archive layout](https://swift.gsfc.nasa.gov/archive/archiveguide1/node5.html) · [BAT guide, §§3.3.1 and A.4](https://swift.gsfc.nasa.gov/analysis/bat_swguide_v6_3.pdf#page=84) · [Row timing convention](https://heasarc.gsfc.nasa.gov/docs/software/lheasoft/help/batsumdph.html) · [Swift timing FAQ](https://swift.gsfc.nasa.gov/help/swiftfaq.html)
+
+A zero in the detector image may mark a physical gap. The enable map can also be missing for a snapshot. BAT's survey screening checks for missing histogram bins. To accept a zero count, first establish that the physical detector was enabled and its native bin was delivered throughout the row. The early ground software manual lists integer histogram storage and the later guide describes a double-valued count array. Energy rebinning can produce fractional values or redistribute whole counts. Establish native count provenance from the dated converter before selecting a detector/bin. The roles of the LDP identifier, file revision and block flags in resolving retransmissions and conflicting copies also remain open. [Original format, §3](https://swift.gsfc.nasa.gov/analysis/BAT_GSW_Manual_v2.pdf#page=7) · [Detector enable maps](https://swift.gsfc.nasa.gov/analysis/threads/batqualmapthread.html) · [Survey quality screening](https://heasarc.gsfc.nasa.gov/docs/software/lheasoft/help/batsurvey.html) · [Energy rebinning](https://heasarc.gsfc.nasa.gov/docs/software/lheasoft/help/baterebin.html)
+
+**Capacity.** For a series restricted to complete, nonoverlapping 300-second integrations, continuous operation permits at most 78,624 fit and 26,496 confirmation rows. Reaching 70,212 arrivals requires at least 21,063,600 seconds of eligible exposure, or 66.79% of the development year, even before history and delayed-outcome exclusions. This calculation applies only to that fixed-duration proposal. BAT also produces shorter and longer histograms. The number of complete rows and eligible dates is unknown.
+
+The offline bound clips coverage to one split, unions touching or overlapping spans and divides the length of each connected span by the required duration, rounding down separately. Two 299-second runs separated by one second admit no full 300-second integration. Replaying a span adds no capacity. Use only coverage known to enclose all possible integrations when ruling a candidate out. An incomplete catalogue may understate capacity. [Implementation](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Regression cases](../tests/test_calendar_slot_ceiling.py)
+
+Reproduce the two calendar ceilings offline, substituting documented coverage spans when available.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3.10 - <<'PYTHON'
+from sara_engine.evaluation.calendar_slot_ceiling import complete_interval_ceiling
+
+year_end = 365 * 86400
+confirmation_start = 273 * 86400
+coverage = [(0, year_end)]
+for start, stop in [(0, confirmation_start), (confirmation_start, year_end)]:
+    print(complete_interval_ceiling(coverage, start, stop, 300))
+PYTHON
+```
+
+⭕️ [Pending] Prioritize the BAT converter and archive revision specifications. Reopen the development inventory only after the row clock, physical detector/bin, complete telemetry, identity across copies and split-safe retrieval are established. No annual inventory or observation bodies were retrieved. The 180 eligible fit days, 70,212 arrivals, exact-state recurrence, contrasting histories and support for both delayed classes remain unverified. Prior negative results, controls and test seals stand.
+
+日本語　GOES-16 GLMの20秒配信だけでは全区間の観測を保証できない。次は積算ごとの露出と品質欄があるSwift/BATを優先する。300秒の積算で70,212件に届くには、開発年の66.79%以上の有効露出が必要。短い区間や重複を除いた上限を計算できるようにした。実測の支持は未確認で、取得は保留する。
+
+简体中文　GOES-16 GLM每20秒发布一个文件，无法据此确认整段观测完整。下一步优先核查Swift/BAT逐次积分的曝光时间与质量字段。若只采用完整的300秒积分，达到70,212条至少需要开发年份66.79%的有效曝光。已实现分段去重的容量上限计算。实际支持度仍待验证，暂缓获取观测数据。
