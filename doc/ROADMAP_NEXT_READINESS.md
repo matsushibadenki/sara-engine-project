@@ -1324,3 +1324,27 @@ The ceiling remains 105,120 development slots, with at most 273 calendar days fo
 日本語　2022年の月別12件、UTCの計数終了時刻、粒子数ゼロと欠測値−1の区別を確認した。製造番号450542は2024年の設定で確認できる。2022年の機器の継続性と重複・部分区間の扱いが未確定のため取得を保留する。
 
 简体中文　已核实2022年12个月的文件目录、UTC计数结束时间，以及零计数和缺测值−1的区别。序列号450542见于2024年的配置。2022年的仪器连续性及重复或不完整时间窗的处理仍待核实，暂缓获取。
+
+### Cabauw commissioning and short polls
+
+⭕️ [Pending] The instrument registry ties PAR001 to serial **450542** and gives a commissioning date of **2020-06-22**. The public record supplies no dated history of swaps or outages during 2022. The registry log endpoint required authentication (HTTP 401). The Cabauw study describes two units with separate clocks. Its comparisons cannot identify which serial supplied every archived minute. [Instrument PID record](https://hdl.handle.net/api/handles/21.12132/3.c55b141f99424547) · [Cabauw study](https://amt.copernicus.org/articles/17/4789/2024/index.html)
+
+The logger documentation gives a Cabauw example with serial 450542, **59 seconds** in sample-interval field 09 and **OK** in error field 25. This is a format example from 2024. It establishes that OK can accompany a short poll. Its frequency in the 2022 release is unknown. The April v1 dictionary omits the interval and serial fields. The release README explains gap filling but gives no rule for short polls or collisions at a rounded timestamp. Acquisition remains on hold. [Documented telegram](https://github.com/ruisdael-observatory/disdroDL/wiki/Parsivel) · [April v1 dictionary](https://opendap.4tu.nl/thredds/dodsC/data2/djht/7f3cbf43-c2a2-4db4-8a55-d5ca0ee3abec/1/PAR001_Cabauw_202204.nc.html) · [v1 export description](https://data.4tu.nl/file/7f3cbf43-c2a2-4db4-8a55-d5ca0ee3abec/4b717408-92a0-4b42-9526-c3f890b94979)
+
+### Palaiseau Parsivel minute file inventory
+
+🟢 [Done] Queried Cloudnet's raw-file **metadata** for Palaiseau, instrument type `parsivel`, from 2022-01-01 through 2022-12-31. All 373 entries name IPSL's instrument **450058**. Restricted the screen to the 348 filenames containing `_Lz1LpnF60secPrainratePsize_v01_` to avoid pooling different logger formats. These cover 346 distinct measurement dates. Nine files have status `invalid`. On February 23 and March 4 the directory also lists a processed file for the same date. On January 19–25 only invalid files occur in this family. The remaining 339 files total 83,571,703 listed bytes and each has a different date. The catalogue supports development-only file selection. File status does not certify individual minutes. [Bounded file inventory](https://cloudnet.fmi.fi/api/raw-files?site=palaiseau&instrument=parsivel&dateFrom=2022-01-01&dateTo=2022-12-31) · [Instrument identity](https://hdl.handle.net/21.12132/3.7e13f3f243854ae8)
+
+| 2022 development partition | Distinct dates with a processed file | Calendar ceiling at 1,440 minutes per listed date |
+| --- | ---: | ---: |
+| January–September fit | 248 | 357,120 |
+| October–December confirmation | 91 | 131,040 |
+| Total | 339 | 488,160 |
+
+The inventory leaves room for 180 eligible fit days and 70,212 development arrivals. Missing polls, incomplete exposures and windows without valid history or delayed outcomes reduce usable support. Repeated exact counts, contrasting histories and both delayed classes remain unmeasured. The 2023 holdout stays sealed.
+
+🟠 [Next] Identify the 2022 site configuration or column dictionary for this filename family. The November 2022 SIRTA workshop specifies one-minute UTC sampling and illustrates a telegram containing interval (09), particle count (11), serial (13) and error (25). It describes several acquisition methods. Cloudnet accepts multiple formats and can obtain a headerless file's field order from a separate configuration. The reviewed workshop and directory metadata do not establish which fields the Palaiseau logger retained or whether its timestamp marks the start or end of the measured interval. Resolve those points and missing/duplicate handling before registering any acquisition. This screen used public documentation and catalogue metadata only. Existing negative results and comparison conditions stand. [ACTRIS acquisition guidance, pp. 4–14](https://actris.eu/sites/default/files/inline-files/Sess05-2022_CCRES_Dupont-DCRCC-DD-monitoring.pdf#page=4) · [Cloudnet format guidance](https://docs.cloudnet.fmi.fi/upload-file-types/parsivel.html)
+
+日本語　Cabauwの450542号機は2020年に使用を開始した。公開電文例には正常コードの59秒計測があり、2022年の月別版で短い計測や重複を識別できるかは未確認。代替候補Palaiseauの同一形式・同一製造番号では、無効ファイルを除くと訓練248日、確認91日が目録に載る。次に現地ロガーの列定義とUTC時刻の意味を確認する。
+
+简体中文　Cabauw的450542号仪器于2020年启用。公开报文示例中有一次59秒的采样带有正常状态码。仍需核实2022年月文件如何处理短采样和重复记录。Palaiseau目录中，同一格式和序列号的文件排除无效项后，覆盖训练期248天、确认期91天。下一步核实当地记录器的字段和UTC时间戳的含义。
