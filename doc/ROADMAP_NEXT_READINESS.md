@@ -1419,3 +1419,31 @@ The site-specific Kolsass reader recognizes both an outer timestamp and sensor t
 日本語　Jülichの設定台帳で2022年に適用される電文定義を確認した。現地で時刻を付けるタイミングは確定せず、公開変換器は同一時刻の先頭行だけを残すため取得を保留する。Kolsassは2年分を合わせても目録上限163日。次はHyytiäläの365日分について、ロガー時刻とセンサー電文の対応を確認する。
 
 简体中文　Jülich的配置历史确认了适用于2022年的报文字段。当地记录器加时间戳的时点仍待核实，公开转换器仅保留相同时间戳的第一行，因此暂缓获取。Kolsass两年目录合计最多163天。下一步核查Hyytiälä全年365天的记录器时间与传感器报文之间的对应关系。
+
+### Hyytiälä Parsivel23 catalogue and timing audit
+
+🟢 [Done] Added an offline check of the Cloudnet raw-file catalogue for site `hyytiala`, instrument PID `21.12132/3.69dddc0004b64b32`, serial 291923 and the 2022 development dates. Each accepted row must identify a processed `YYYYMMDDparsi23.txt` file for its measurement date, with a distinct UUID, positive byte size and published MD5. Repeated dates or UUIDs, a different instrument and dates outside development fail the check. Missing dates reduce the reported ceiling and make the inventory incomplete. A SHA-256 digest covers the sorted date, filename, UUID, byte size and published checksum tuples. It detects catalogue revisions even when the number of files stays constant. The checker takes JSON on stdin and never follows the file URLs. [Inventory checker](../scripts/eval/hyytiala_inventory.py) · [Recorded result](../data/processed/benchmark_fixtures/hyytiala_inventory_result_v1.json)
+
+| 2022 development split | Distinct listed dates | Listed bytes | Nominal windows at 60 s |
+| --- | ---: | ---: | ---: |
+| January–September fit | 273 | 2,021,417,898 | 393,120 |
+| October–December confirmation | 92 | 681,201,876 | 132,480 |
+
+Reproduce the receipt from the repository root using the development-only metadata endpoint. Verification exits unsuccessfully if the catalogue differs from the recorded result. [Cloudnet catalogue](https://cloudnet.fmi.fi/api/raw-files?site=hyytiala&instrument=parsivel&dateFrom=2022-01-01&dateTo=2022-12-31)
+
+```sh
+curl -fsSL --max-filesize 2097152 'https://cloudnet.fmi.fi/api/raw-files?site=hyytiala&instrument=parsivel&dateFrom=2022-01-01&dateTo=2022-12-31' |
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3.10 scripts/eval/hyytiala_inventory.py --verify
+```
+
+**Cadence and timing.** Aldana et al. cite this exact instrument PID and describe one-minute counts in summer observations from 2014–2019. That supports the nominal cadence used above. Their rainfall filter removes low counts, so their analysed sample cannot establish both classes or dry-minute support here. The FMI record also identifies another instrument, Parsivel60, at the site. The Parsivel23 calibration-history request returned HTTP 404. The reviewed evidence does not date a 2022 logger configuration or identify whether its outer time marks the start, completion or receipt of a measurement. [Study, section 2.1](https://amt.copernicus.org/articles/18/793/2025/) · [FMI instrument record](https://hdl.handle.net/api/handles/21.12132/3.69dddc0004b64b32) · [Calibration query](https://cloudnet.fmi.fi/api/calibration?instrumentPid=https://hdl.handle.net/21.12132/3.69dddc0004b64b32)
+
+**Missing and duplicate evidence.** The site reader takes the outer bracket timestamp to whole seconds with no explicit offset. The embedded OP4A parser assigns values by tag ID; a later occurrence overwrites the earlier value. A missing tag can become absent in the aligned array, and frames with parse errors can be skipped. The downstream converter keeps the first row for equal timestamps. This distinguishes an explicit zero count from a missing field in the raw format, but the conversion loses evidence needed to audit replayed or conflicting polls. Field definitions in the instrument manual cannot establish which tags appeared in the 2022 logs or the time at which any one count became available. [OP4A parser and site reader](https://github.com/actris-cloudnet/cloudnetpy/blob/3ddb45fedf33362a4ec143c28a0c7d62776c9e6d/cloudnetpy/disdronator/parsivel.py#L349-L370) · [Outer timestamp and missing fields](https://github.com/actris-cloudnet/cloudnetpy/blob/3ddb45fedf33362a4ec143c28a0c7d62776c9e6d/cloudnetpy/disdronator/parsivel.py#L439-L470) · [Duplicate handling](https://github.com/actris-cloudnet/cloudnetpy/blob/3ddb45fedf33362a4ec143c28a0c7d62776c9e6d/cloudnetpy/instruments/disdrometer.py#L195-L222)
+
+⭕️ [Pending] Hold acquisition. The 525,600 nominal slots do not establish 180 eligible fit days, 70,212 usable arrivals, repeated exact current states, contrasting histories or support for both delayed classes. Reopen on a dated Parsivel23 logger specification tying the outer timestamp to a completed count and documenting restart/duplicate behavior. No observation files, training runs or test-period records were accessed.
+
+🟠 [Next] Screen the next independent count series for a producer-defined UTC interval end and a per-record way to identify partial, missing and repeated measurements **before** auditing a full file inventory. If these are documented, apply the existing development split and support gates and register a bounded development audit. Historical failures, scalar controls and test seals stand.
+
+日本語　2022年のFMI Parsivel23目録を機械照合し、訓練273日・確認92日の掲載を確認した。目録にない日付、日付・UUIDの重複、別機器、期間外、件数が同じままの版変更を検出する。ロガー時刻と計測終了の対応は未確認で、取得は保留。次候補では計測終了と欠測の根拠を目録の網羅性より先に確認する。
+
+简体中文　机器核查确认2022年FMI Parsivel23目录覆盖训练期273天和确认期92天。检查器可发现目录缺日、日期或UUID重复、仪器或时段不符，以及文件数不变的版本变化。记录器时间戳与采样结束的关系仍未核实，暂缓获取。对下一候选源，先查采样结束时刻和缺测规则，再审查全年目录。

@@ -1,0 +1,20 @@
+{
+  "inventory_complete": true,
+  "object_metadata_sha256": "4f7945ee675b0dbd8f0a752cf6b90f2432f30c6364c2c0a67b2faf445ba326a2",
+  "observation_support_verified": false,
+  "partitions": {
+    "confirmation": {
+      "listed_bytes": 681201876,
+      "listed_dates": 92,
+      "missing_dates": 0,
+      "nominal_slots_at_60_seconds": 132480
+    },
+    "fit": {
+      "listed_bytes": 2021417898,
+      "listed_dates": 273,
+      "missing_dates": 0,
+      "nominal_slots_at_60_seconds": 393120
+    }
+  },
+  "schema": "sara-hyytiala-2022-inventory-v1"
+}
