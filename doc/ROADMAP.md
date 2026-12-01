@@ -116,7 +116,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened Oregon PORTAL and Victoria TIRTL for an independent integer-count task. PORTAL documents date-bounded 20-second lane exports and date-filtered detector metadata. [Traffic archive screen](ROADMAP_NEXT_READINESS.md#portal-and-tirtl-count-archive-screen)
 
-🟠 [Next] Prioritize a PORTAL detector metadata audit for one ODOT lane. Verify dated continuity, 20-second timestamp alignment and raw zero versus missing or replaced observations before any acquisition.
+🟢 [Done] Audited PORTAL detector metadata and the archived raw schema. The 2022 catalogue returns detector and lane identifiers with activation ranges. The archived format defines interval starts and quality flags. Their applicability to current exports remains open. [PORTAL follow-up](ROADMAP_NEXT_READINESS.md#portal-detector-inventory-and-quality-follow-up)
+
+🟠 [Next] Verify current PORTAL export quality-field semantics and obtain dated physical-detector provenance for a single ODOT lane before preregistering acquisition.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

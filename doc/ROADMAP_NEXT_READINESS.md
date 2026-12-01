@@ -1078,3 +1078,15 @@ No observation payloads were retrieved. Preserve existing conditions, negative r
 日本語　日付指定と車線別20秒値の手順が公開されているPORTALを優先する。検出器履歴、窓の境界、欠測判定は追加確認が必要。
 
 简体中文　优先核查PORTAL按日期和车道提供的20秒计数。仍需核实检测器连续性、窗口边界和缺测规则。
+
+### PORTAL detector inventory and quality follow-up
+
+🟢 [Done] Queried the public detector metadata API for 2022-01-01 alone and for 2022-01-01 through 2022-12-31 as a proposed development year. Each response contained 1,555 records. The year response included detector 101763 at station 10347, lane index 5 and agency lane 2, with a half-open activation range starting 2015-09-16 and no recorded upper bound. This is a configuration record. Physical device continuity, ODOT attribution for this example and observation availability remain unverified. The matching response sizes alone provide no per-day coverage evidence. [Dated inventory](https://new.portal.its.pdx.edu/highways/api/detectormetadata/?start_date=2022-01-01&end_date=2022-12-31) · [API contract](https://adus.github.io/portal-documentation/documents/detectormetadata/)
+
+The historical freeway loop export defines its offset-aware timestamp as the start of the 20-second window and includes count and quality fields. The ODOT research report documents absent records, invalid values and upstream faults. The current download dictionary shows offset-aware bin timestamps, with no verified mapping from its current export to the historic quality flags. The status of reported zero, missing and replaced volume therefore still requires confirmation for the selected export. [Historical dictionary](https://new.portal.its.pdx.edu/static/files/fhwa/Freeway%20Data%20Documentation.pdf#page=9) · [ODOT report](https://rosap.ntl.bts.gov/view/dot/17196/dot_17196_DS1.pdf#page=26) · [Current dictionary](https://adus.github.io/portal-documentation/documents/downloads/)
+
+⭕️ [Pending] Hold acquisition. The proposed 2022 grid has at most 1,576,800 positions, and 180 UTC dates permit 777,600 positions. These bounds leave the fixed 70,212 target possible. Actual eligible days, arrivals and matched history-by-outcome support remain unverified. Only detector metadata and documentation were retrieved. Existing gates, negative results and holdout seals are preserved.
+
+日本語　2022年の検出器目録と旧形式の窓開始・品質欄を確認。現行出力と物理機器の連続性は未確認のため取得保留。
+
+简体中文　已核实2022年检测器目录和旧格式窗口起点及质量字段。现行导出语义和物理设备连续性仍待确认，暂缓获取。
