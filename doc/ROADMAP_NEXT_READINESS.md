@@ -1290,3 +1290,21 @@ The manufacturer's telegram specification identifies the date and time from the 
 日本語　バルバドスの日別配布と時刻の端点は確認できなかった。マリオ・ズッケッリ基地ではUTCの区間終了時刻と開発用12か月の個別配布を確認した。5分値は3分の観測でも成立するため、元の5分すべてが揃った区間を特定するまでは取得を保留する。
 
 简体中文　巴巴多斯的逐日公开下载途径和时间戳所指的区间端点仍未确认。马里奥·祖凯利站明确标注UTC区间结束时间，2018年的12个月文件可分别获取。五分钟计数只需三个有效分钟即可生成，因此在能够逐窗识别五分钟完整观测之前，暂缓获取数据。
+
+### Mario Zucchelli minute provenance follow-up
+
+⭕️ [Pending] The reviewed sources establish that the OTT Parsivel measured minute spectra. They do not identify which 2018 five-minute sums contain five distinct, valid minutes from the same instrument.
+
+| Public record | What it establishes for 2018 |
+| --- | --- |
+| CNR distribution metadata | The national catalogue's ISO record supplies one distribution URL, the Zenodo collection DOI. In release 1.0.2 every listed object matches the monthly five-minute filename pattern. There are 12 such objects for 2018 and no separately listed minute archive or completeness mask. The published variable definitions give no per-window count of contributing minutes. [CNR distribution record](https://antarcticdatacenter.cnr.it/geonetwork/srv/api/records/ed6ea5bf-3f59-467b-9914-f4db387bb55d/formatters/xml) · [Release inventory](https://zenodo.org/api/records/22922844/files) · [Variable definitions](https://zenodo.org/records/22922844) |
+| Deployment and incident reports | The field team records a levelled Parsivel on the PAT roof acquiring data from November 11, 2017. It describes stream interruptions requiring PC restarts during backups. The following expedition reports operation at the same site. The joint radar–Parsivel study also cites time synchronization, maintenance and power issues in its period selection. These reports document deployment and real interruptions without identifying serial, status and UTC coverage for each 2018 minute. The study's exclusions cannot assign specific gaps to the Parsivel. [Installation and backup incidents, pp. 54–56](https://mzs.rm.ingv.it/rapporti_campagna/CA_2017-2018.pdf#page=54) · [Following expedition, APP](https://www.pnra.aq/sites/default/files/report%20spedizioni/Report_2019_XXXIV%20spedizione.pdf#page=52) · [Joint study, §2](https://www.mdpi.com/2072-4292/14/1/82) |
+| MALOX one-minute spectra and quality | The publisher identifies a Thies LPM. Its event files sample one minute's particle spectrum every five minutes and attach a quality score to that instrument. Even a perfect score leaves the other minutes and the OTT instrument's status unknown. [PANGAEA product dictionary](https://doi.pangaea.de/10.1594/PANGAEA.921490) · [Observatory instrument register](https://www.climantartide.it/strumenti/disdrometri/index.php?lang=en) |
+
+The ceiling remains 105,120 development slots, with at most 273 calendar days for fit. Neither 180 eligible fit days nor 70,212 usable arrivals can be certified. Reopen only on publication of date-isolated, attributable native minutes or a producer record of complete windows. No observation files, test-period values or model scores were accessed. Existing negative results and seals stand.
+
+🟠 [Next] Prioritize the single TU Delft PAR001 disdrometer at Cabauw for a 2022 metadata check. The provider describes one-minute counts, UTC times and laser status. The 4TU catalogue lists individually named monthly files, and the April file's published schema identifies the logger project. This permits a direct check of how a missing telegram differs from an observed zero. At one minute the annual ceiling is 525,600 before exclusions. Verify the full inventory, endpoint convention, handling of repaired records and dated hardware identity before budgeting retrieval. No Cabauw data were retrieved. [Instrument specification](https://research.tudelft.nl/en/datasets/tu-delft-optical-disdrometer-data-par001-at-cabauw-2/) · [4TU monthly catalogue](https://opendap.4tu.nl/thredds/catalog/data2/djht/7f3cbf43-c2a2-4db4-8a55-d5ca0ee3abec/1/catalog.html) · [April metadata and logger reference](https://opendap.4tu.nl/thredds/dodsC/data2/djht/7f3cbf43-c2a2-4db4-8a55-d5ca0ee3abec/1/PAR001_Cabauw_202204.nc.html)
+
+日本語　CNRの配布記録には、2018年のParsivelについて5分すべての実測を識別できる資料が見当たらなかった。同じ基地のMALOX品質値は別機種のThies LPMに対応する。取得を保留し、次はCabauwのPAR001で粒子数・欠測・機器履歴の対応を確認する。
+
+简体中文　CNR公开目录未提供可逐窗确认五个实测分钟的2018年Parsivel记录。同站MALOX质量评分来自另一台Thies LPM。暂缓获取，下一步核查Cabauw的PAR001粒子计数、缺测处理和仪器历史。
