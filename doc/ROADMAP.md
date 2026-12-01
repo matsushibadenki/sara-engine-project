@@ -228,6 +228,24 @@ The specification defines allocation, prior mass, probability and the receipt-ti
 
 简体中文　仅依据简短规格重建局部计算，并用固定记录核对数值与缺失状态。
 
+## Reproducibility for independent review
+
+The independent-task qualification remains the highest research priority. Give reviewers a single local command for checking the registered arithmetic and roadmap gates. From the repository root with the project test environment active, run:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider tests/test_route_arithmetic_reconstruction.py tests/test_roadmap_gate_check.py
+```
+
+This verifies the frozen arithmetic against the existing fixtures and reference and checks roadmap gate status. Full experiment replay and promotion require their own registered evidence. [Arithmetic specification](LOCAL_ARITHMETIC_RECONSTRUCTION.md) · [Roadmap gate checker](ROADMAP_GATE_CHECK.md)
+
+🟠 [Next] For the next authorized experiment, start with one machine-readable receipt using the existing runner and artifact layout. Record the effective configuration, seeds, source commit and dirty-tree status, protocol identifier and digest, input split and fixture digests, and runtime versions. Link the receipt to the result and recorded gate verdict. Add a CI check against an existing permitted fixture once the receipt format is stable. State the replay scope explicitly and require bitwise agreement only where the numerical contract guarantees it. Use the existing evidence gates for promotion.
+
+🔴 [Later] Add benchmark stages when a task isolates a specific claim. Static or event-based image benchmarks can assess sparse representation separately from delayed credit assignment. A tiny synthetic traffic fixture can exercise order sensitivity and the reporting path if an independent task needs it. The completed negative CartPole V2 and Backblaze results remain historical evidence. [CartPole gate](#selected-execution-gates) · [Backblaze cross-year result](R2_BACKBLAZE_2014_CROSS_YEAR.md)
+
+日本語　既存の固定記録とゲートの確認を1コマンド化し、次の承認済み実験で実行条件と判定を機械可読に記録する。
+
+简体中文　用一条命令检查既有固定记录和门槛，并在下一项获准实验中以机器可读形式记录运行条件和判定。
+
 ## Selected execution gates
 
 - 🟢 [Done] Fixed CartPole comparison completed with a negative V2 gate; no retry. <!-- gate:cartpole-fixed-comparison -->
