@@ -1038,3 +1038,15 @@ Caltrans PeMS remains a secondary candidate. Its raw 30-second detector counts h
 日本語　モントリオールの自転車カウンターを優先する。年別に開発ファイルを選べる。単一方向の稼働範囲、測定窓、ゼロと欠測の判別、履歴別の両クラス支持は未確認。
 
 简体中文　优先核查蒙特利尔自行车计数器。开发文件可按年选择，单方向覆盖范围、测量窗口、零值与缺测区分及两类结果支持仍待确认。
+
+### Montréal counter schema follow-up
+
+🟢 [Done] The Données Québec public dictionary identifies a counter ID and describes the hour field as the measurement period. It also describes unidirectional counters and gaps caused by processing removals, including in an archive that retains retired sites. The public schema listings for the 2023 and 2024 Eco-Compteur resources list date, time, counter ID, coordinates and passage count, without a separate direction, valid-minute count or quality field. These listings identify fields and do not establish that the same ID refers to one unchanged physical device and direction across 2022–2024. The 2022 file is listed in the annual catalogue. Comparable field-level evidence for 2022 and a dated device-to-direction mapping remain unverified. [Données Québec dictionary](https://www.donneesquebec.ca/recherche/fr/dataset/vmtl-cyclistes) · [Annual catalogue](https://donnees.artm.quebec/catalogue/dataset/cyclistes) · [2023 schema index](https://canquery.com/resources/ckan-montreal-open-data-resource-7215a1e9-a532-44ac-903f-f505ffc2b48b) · [2024 schema index](https://canquery.com/resources/ckan-montreal-open-data-resource-d27ba191-1c4d-4600-97d0-cce568732a91)
+
+The period description does not identify the start or end of the 15-minute window, its UTC conversion or the treatment of repeated local times. Documented gaps can reflect outages or processing removal. The public definitions do not resolve whether explicit zero proves a complete monitored window or whether a published aggregate can contain missing minutes or replacements. The nominal 105,216 slots over three years leave the 70,212 target possible, with at least 732 full-day equivalents needed before exclusions. Neither 180 eligible days nor matched support for both delayed classes is established. Hold Montréal acquisition. No observation payload was retrieved. Preserve all existing thresholds, negative results and seals, including the proposed Montréal 2025 holdout.
+
+🟠 [Next] Prioritize Caltrans PeMS field-reported 30-second passage counts. Its public documentation describes raw per-lane samples and downstream 5-minute imputation. At one cutoff per 30 seconds, a normalized 180-day UTC grid has 518,400 nominal slots. Before acquisition, verify a date-bounded raw file inventory, a single lane's mapping continuity, timestamp alignment and whether missing samples, reported zero and field-side replacements can be distinguished. [Caltrans feed specification](https://pems.dot.ca.gov/) · [Caltrans transformations](https://cagov.github.io/caldata-mdsa-caltrans-pems/data/data-transform/)
+
+日本語　モントリオールの公開辞書で計測期間欄と処理による欠落を確認した。同一機器・方向、窓の境界、完全な実測ゼロを確認できず、取得を保留する。
+
+简体中文　公开字典确认了测量时段字段及处理造成的缺口。仪器和方向连续性、窗口边界与完整实测零值仍待核实，暂缓获取。
