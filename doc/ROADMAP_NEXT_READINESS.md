@@ -1050,3 +1050,17 @@ The period description does not identify the start or end of the 15-minute windo
 日本語　モントリオールの公開辞書で計測期間欄と処理による欠落を確認した。同一機器・方向、窓の境界、完全な実測ゼロを確認できず、取得を保留する。
 
 简体中文　公开字典确认了测量时段字段及处理造成的缺口。仪器和方向连续性、窗口边界与完整实测零值仍待核实，暂缓获取。
+
+### PeMS raw lane count audit
+
+🟢 [Done] Caltrans specifies a field-reported timestamp, a station identifier and repeating per-lane flow, occupancy and speed fields. Flow counts vehicles that passed the detector during the sample period. The timestamp format has no UTC offset and the field description does not specify which window boundary it labels. The station identifier and lane position do not establish a stable physical-detector mapping across configuration changes. [Public feed specification](https://pems.dot.ca.gov/)
+
+The public upgrade page describes 30-second raw data and leaves its download links pending. Its live downloads are five-minute aggregates. The historical Clearinghouse is documented and an earlier Caltrans report describes daily district-wide raw exports, which would allow date selection if the relevant files are still available. Historical access requires a PeMS account. A dated raw file list, development-only retrieval at the proposed cadence and continuity for one physical lane remain unverified. [Historical feed](https://cagov.github.io/caldata-mdsa-caltrans-pems/data-loading/) · [Daily export report](https://dot.ca.gov/-/media/dot-media/programs/research-innovation-system-information/documents/2011-12-task-1215-tsm-a11y.pdf#page=14) · [Access requirements](https://dot.ca.gov/programs/traffic-operations/mpr/pems-source)
+
+Caltrans documents missing-sample and detector-health diagnostics and downstream five-minute imputation. A reported zero can arise under detector faults, so a complete raw window with zero passages requires an availability and health check. The public field list supplies no per-window provenance field establishing that distinction or ruling out field-side replacement. UTC conversion, including repeated local timestamps, remains unresolved. [Detector diagnostics](https://cagov.github.io/caldata-mdsa-caltrans-pems/data/detector-health/) · [Processing specifications](https://cagov.github.io/caldata-mdsa-caltrans-pems/data/data-transform/)
+
+The nominal UTC grid permits 518,400 positions over 180 dates, with 70,212 requiring at least 25 complete-date equivalents before exclusions. Fixed-lane integer counts can naturally repeat. Opposing histories and both delayed outcomes within the same current state still require development evidence. Neither 180 eligible days nor 70,212 eligible arrivals is established. Acquisition stays on hold. No observation payloads were retrieved and existing conditions, negative results and test seals remain in force.
+
+日本語　PeMSの30秒車線別計数仕様を確認した。公開の日別目録、測定窓のUTC対応、機器の継続性と実測ゼロの判定が未確認のため取得保留。
+
+简体中文　已核实PeMS按车道发布的30秒计数格式。公开逐日目录、UTC窗口、设备连续性与有效零值判定仍待核实，暂缓获取。
