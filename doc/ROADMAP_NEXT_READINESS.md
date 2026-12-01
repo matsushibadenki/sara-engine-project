@@ -1447,3 +1447,35 @@ curl -fsSL --max-filesize 2097152 'https://cloudnet.fmi.fi/api/raw-files?site=hy
 日本語　2022年のFMI Parsivel23目録を機械照合し、訓練273日・確認92日の掲載を確認した。目録にない日付、日付・UUIDの重複、別機器、期間外、件数が同じままの版変更を検出する。ロガー時刻と計測終了の対応は未確認で、取得は保留。次候補では計測終了と欠測の根拠を目録の網羅性より先に確認する。
 
 简体中文　机器核查确认2022年FMI Parsivel23目录覆盖训练期273天和确认期92天。检查器可发现目录缺日、日期或UUID重复、仪器或时段不符，以及文件数不变的版本变化。记录器时间戳与采样结束的关系仍未核实，暂缓获取。对下一候选源，先查采样结束时刻和缺测规则，再审查全年目录。
+
+### Chandrayaan-2 XSM frame timing
+
+🟢 [Done] Screened the single onboard detector's Level 1 housekeeping field `EventDetected`. It stores an integer number of detected events. The separate trigger counter can include events for which no energy was digitized. A candidate series would use one stable open-filter configuration during valid solar viewing. Daily Level 1 packaging allows a development-only request in principle. The analysis guide shows selection by date. [Archive specification, §§3.2–3.4 and housekeeping dictionary](https://www.prl.res.in/ch2xsm/static/ch2_xsm_dp_archive_sis.pdf) · [Ground calibration](https://arxiv.org/abs/2007.07326) · [Producer's daily archive guide](https://www.prl.res.in/ch2xsm/data_analysis)
+
+**When is a count available?** The FPGA accumulates a one-second spectrum in one memory bank while sending the previous bank to the spacecraft. The spacecraft tags each packet with its clock, which ground processing correlates with UTC. XSMDAS v1.2 puts the last science row inside a light-curve range extending to its timestamp plus 0.999 seconds. These facts establish the sampling cadence and the software bin convention. They leave the offset between the Level 1 timestamp and the physical end of that bank's integration unresolved. Assigning the count to the wrong second would change the information available at a prediction cutoff. [Instrument design](https://arxiv.org/abs/1910.09231) · [Archive specification, §3.3](https://www.prl.res.in/ch2xsm/static/ch2_xsm_dp_archive_sis.pdf) · [XSMDAS v1.2 source distribution](https://www.prl.res.in/ch2xsm/static/ch2_xsmdas_20210628_v1.2.zip)
+
+**Which records are complete and unique?** The producer reports that Level 1 processing removes duplicate packets from overlapping downlinks and skips corrupt packets. Frame number, FPGA time and packet time are available. The reviewed specifications leave the identity rule across resets and the disposition of conflicting copies open. A missing frame carries no count. A present frame with zero detected events can be valid. The discard flag identifies movement of the filter wheel. Neither a clear flag nor adjacent packet timestamps certify a full integration during startup or shutdown. [Processing paper, §3.1](https://arxiv.org/pdf/2007.11371) · [Level 1 schema and flag definitions](https://www.prl.res.in/ch2xsm/static/ch2_xsm_dp_archive_sis.pdf)
+
+**Offline gap check.** The checker verifies the SHA-256 of the released `xsmgtigen.cpp` and compiles lines 232–255 of its frame-gap pass. The loop checks adjacent timestamps up to the penultimate row. It then closes the interval using the final row. These synthetic results cover that pass alone, before intersection with the other good-time intervals (GTIs). They establish neither an error in a delivered daily product nor behavior in a later release. [Checker](../scripts/eval/xsm_frame_gap_audit.py) · [Software releases](https://www.prl.res.in/ch2xsm/data_analysis)
+
+| Input frame times (seconds) | Returned intervals (seconds) |
+| --- | --- |
+| 0, 1, 2, 3 | −0.01 to 3.99 |
+| 0, 1, 5, 6 | −0.01 to 1.99 and 4.99 to 6.99 |
+| 0, 1, 2, 6 | −0.01 to 6.99 |
+| 0, 1, 1, 2, 3 | −0.01 to 3.99 |
+
+Reproduce with a C++11 compiler and the producer's v1.2 software ZIP in `workspace/`. The command reads one source member and uses only the synthetic timestamps above.
+
+```sh
+unzip -p workspace/ch2_xsmdas_20210628_v1.2.zip xsmdas/src/xsmgtigen/xsmgtigen.cpp |
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src python3.10 scripts/eval/xsm_frame_gap_audit.py
+```
+
+⭕️ [Pending] For the illustrative 2022 split, continuous one-second sampling gives ceilings of 23,587,200 frames over 273 January–September fit days and 7,948,800 over 92 October–December confirmation days. Solar viewing, filter position, missing frames and incomplete histories can reduce usable support. The calendar permits 180 fit days and 70,212 development arrivals in principle. Effective days, arrivals, repeated exact counts, contrasting histories and both delayed classes remain unverified. The audit stopped before an annual inventory or acquisition. The 2023 holdout and all previous seals, comparison conditions and negative results stand.
+
+🟠 [Next] Give priority to an independent count archive with explicit acquisition start and stop times, per-record completeness and a documented replay policy. Revisit XSM if the producer's packet and merge specification identifies the completed bank in UTC, short boundary frames and conflicting copies. Only then inventory development dates and register a bounded support audit.
+
+日本語　XSMの1秒整数カウントを調査した。合成時刻で公開コードの欠測判定を検証すると、同じ4秒の時刻差でも途中なら区切られ、末尾なら一続きになった。積算終了時刻・短い積算・再送の競合を判別する根拠がそろうまで、年間目録と取得を保留する。
+
+简体中文　核查了XSM的一秒整数计数。用合成时间戳验证公开代码后发现，同样相差四秒，位于中间时会切分区间，位于末尾时则会连成一个区间。在明确积分结束时刻、短积分和冲突重传的识别规则之前，暂缓核查全年目录和获取观测数据。

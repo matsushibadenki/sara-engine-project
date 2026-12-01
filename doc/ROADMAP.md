@@ -170,7 +170,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hyytiälä's reader uses an outer clock and can discard evidence of conflicting tags and duplicate timestamps. One-minute counts are documented for earlier summers. The time at which a 2022 count became available remains unresolved. Hold acquisition and keep 2023 sealed.
 
-🟠 [Next] Prioritize an independent count source with a producer-defined UTC interval end and identifiable short, missing and repeated measurements. Verify that specification before another annual inventory. [Research decision](ROADMAP_NEXT_READINESS.md#hyytiälä-parsivel23-catalogue-and-timing-audit)
+🟢 [Done] Screened Chandrayaan-2 XSM Level 1 detected-event counts. An offline check of XSMDAS v1.2 on four synthetic timestamp sequences shows that its first frame-gap pass splits an interior gap but spans the same gap at the end of a file. [Timing evidence and reproduction](ROADMAP_NEXT_READINESS.md#chandrayaan-2-xsm-frame-timing)
+
+⭕️ [Pending] Hold the XSM inventory and acquisition. The spacecraft packet has a UTC timestamp. Its offset from the completed integration, identification of shortened frames and treatment of conflicting retransmissions remain unresolved.
+
+🟠 [Next] Prioritize a source whose raw format records both integration boundaries and a completeness indicator per count. For XSM, reopen on a dated packet/Level 1 merge specification that resolves the three outstanding questions. Check these before an annual inventory. [Selection criteria](ROADMAP_NEXT_READINESS.md#chandrayaan-2-xsm-frame-timing)
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
