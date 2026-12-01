@@ -130,7 +130,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened Oulu neutron-monitor minute counts as an independent alternative. The provider publishes dated configuration changes and a gap/reconstruction ledger. Complete minute-level provenance and unscaled integer-count semantics remain unresolved. [Oulu screen](ROADMAP_NEXT_READINESS.md#oulu-neutron-monitor-minute-count-screen)
 
-🟠 [Next] Check Oulu's 2022 minute-count timing, raw column definition and full gap/reconstruction provenance using documentation only. Hold acquisition and reserve 2023 as the proposed holdout.
+⭕️ [Pending] Hold Oulu acquisition. Its historical RECORD schema gives a start time and a count rate. The station ledger omits short outages, and the 2022 export cannot yet identify every complete, directly counted minute. The proposed 2023 holdout stays sealed. [Oulu follow-up](ROADMAP_NEXT_READINESS.md#oulu-minute-export-provenance)
+
+🟢 [Done] Verified all 365 development dates in NASA's 2022 Fermi/GBM processing catalogue. Daily CTIME provides integer counts and interval boundaries for one detector and channel. A documented October incident shows why catalogue dates alone cannot establish eligible intervals. [GBM metadata audit](ROADMAP_NEXT_READINESS.md#fermi-gbm-daily-integer-counts)
+
+🟠 [Next] Verify the 2022 NaI 0 CTIME channel 4 configuration and the producer's rule for flagging incomplete or reconstructed bins. Use development-only file listings to bound transfer size if those checks pass. Keep acquisition pending and the proposed 2024 holdout sealed.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

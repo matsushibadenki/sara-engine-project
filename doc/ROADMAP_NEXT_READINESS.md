@@ -1139,3 +1139,27 @@ Use calendar 2022 as the illustrative development period and reserve 2023 as the
 日本語　Ouluの1分中性子計数を独立候補とした。機器変更と欠測・再構成の公開記録はあるが、各分の実測整数と完全性の識別は未確認。
 
 简体中文　选择Oulu中子监测分钟计数作为独立候选。已找到设备变更及缺测重建记录，逐分钟原始整数和完整性仍待核实。
+
+### Oulu minute export provenance
+
+🟢 [Done] The 2003 RECORD paper includes Oulu and defines the minute timestamp as the start of accumulation. Its uncorrected field is a floating-point count rate. The station's own illustrated export uses five-minute averages of minute data and labels the output in counts per minute. Neither document connects the 2022 public field to an unscaled pulse total for a complete minute or confirms that the later exporter retained the RECORD timestamp convention. [RECORD schema, §2](https://cc.oulu.fi/~usoskin/personal/ICRC03_record.pdf#page=3) · [Station export, fig. 4](https://cosmicrays.oulu.fi/ICRC_NMdb.pdf#page=4)
+
+⭕️ [Pending] The Oulu ledger omits periods under two hours and documents recovery from subsets of counters or a separate ten-second channel. The NMDB original table also permits station-side repair before submission. Absence of a ledger entry therefore cannot certify any given minute as complete. The 2022 ceiling remains 525,600 minute slots, with 180 eligible days and 70,212 eligible arrivals unverified. Reopen only with a 2022-applicable field and provenance specification. [Station gap ledger](https://cosmicrays.oulu.fi/bad_data.html) · [NMDB table definitions](https://www.nmdb.eu/nest/help.php)
+
+日本語　旧仕様では分の開始時刻が分かる。2022年の未補正列の由来と、2時間未満の欠測・再構成を各分で識別する方法は未確認のため、取得を保留した。
+
+简体中文　旧规范明确了分钟起点。2022年未校正列的来源以及逐分钟识别短时缺测和重建的方法仍待核实，暂缓获取。
+
+### Fermi GBM daily integer counts
+
+🟢 [Done] Selected Fermi/GBM daily CTIME, NaI detector 0, native channel 4, for a metadata screen. The FITS spectrum stores eight unsigned integer channel counts per accumulation. Each row carries start and stop times relative to the mission epoch, detector livetime and a spectrum quality flag. Use native counts for an exact current value. Rates divided by exposure would change that key. Convert the declared TT time reference to UTC before assigning dates. [NASA daily CTIME format, GS-001](https://fermi.gsfc.nasa.gov/ssc/library/support/Science_DP_FFD_RevA.pdf#page=43) · [GBM products](https://fermi.gsfc.nasa.gov/ssc/data/access/gbm/gbm_data_products.html)
+
+The development-only catalogue query `SELECT DISTINCT day_number FROM fermigdays WHERE day_number >= 59580 AND day_number < 59945 ORDER BY day_number` returned exactly the 365 consecutive MJD integers for 2022. Two directory checks found `glg_ctime_n0_220101_v00.pha` and `glg_ctime_n0_221009_v00.pha`, each listed as 11M. The catalogue counts days processed for the mission. Only those two detector filenames were checked. Daily files can overlap adjacent UTC dates and be reprocessed. A future acquisition budget needs pinned versions, exact sizes and complete file coverage. Screen January–September as fit (273 dates), October–December as confirmation (92), leave 2023 as a buffer and reserve 2024 as the sealed holdout. [Catalogue and overlap rules](https://heasarc.gsfc.nasa.gov/W3Browse/all/fermigdays.html) · [January directory](https://heasarc.gsfc.nasa.gov/FTP/fermi/data/gbm/daily/2022/01/01/current/) · [October directory](https://heasarc.gsfc.nasa.gov/FTP/fermi/data/gbm/daily/2022/10/09/current/)
+
+At the nominal 0.256-second width there is room for 337,500 non-overlapping full bins per day, 60,750,000 over 180 days and 123,187,500 over 2022. This ceiling counts only nominal-width intervals. Trigger-mode 0.064-second bins, gaps, partial intervals, cross-split windows and duplicate intervals cannot increase it. Both planning thresholds fit. Actual eligible fit dates, usable arrivals and opposing histories with both delayed outcomes at identical current keys remain open. A discrete channel count makes recurrence possible. The much shorter counting windows could also be dominated by counting noise. [NASA cadence and mode boundaries](https://fermi.gsfc.nasa.gov/ssc/data/analysis/GBM_caveats.html)
+
+⭕️ [Pending] NASA identifies two bad intervals for the 9 October 2022 burst, at 219–277 and 508–514 seconds after the trigger, and cautions about adjacent bins. Both intervals fall on a date with a published detector file. The team records bad intervals as needed and separately lists prolonged shutdowns, including dated NaI 0 thermal shutdowns. Livetime reflects detector dead time even in normal operation. The reviewed sources do not establish which combination of flags, good-time intervals and packet checks certifies every nominal count as directly observed. Verify the 2022 channel mapping, threshold history and producer treatment of lost or replaced bins before budgeting any files. No observation file, holdout listing, training or scoring was used. All previous failures, negative results, comparison conditions and test seals remain in force. [October incident](https://fermi.gsfc.nasa.gov/ssc/data/analysis/grb221009a.html) · [GBM quality procedure](https://fermi.gsfc.nasa.gov/ssc/data/analysis/documentation/Cicerone/Cicerone_BTI/) · [Detector gap ledger](https://fermi.gsfc.nasa.gov/ssc/data/access/gbm/gbm_data_gaps.html) · [Calibration products](https://fermi.gsfc.nasa.gov/ssc/data/access/data_products.html)
+
+日本語　Fermi/GBMは2022年の365日すべてが処理目録に載り、同一検出器の整数計数と測定区間が仕様にある。欠測・再構成の判定と機器設定の連続性を確認するまで取得を保留する。
+
+简体中文　Fermi/GBM处理目录覆盖2022年全部365天，规范给出了单个探测器的整数计数和测量区间。确认缺测与重建的判定规则及设备设置的连续性后，再决定是否获取。
