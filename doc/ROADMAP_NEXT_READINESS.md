@@ -1103,3 +1103,15 @@ The current highway API accepts 20-second resolution and documents offset-bearin
 日本語　Barnes南行の候補IDと両端日の登録を確認。現行20秒出力の実測カウントと品質情報、機器の交換履歴は未確認のため取得を保留する。
 
 简体中文　已核实Barnes南向候选检测器及开发年份首尾登记。现行20秒观测计数、质量字段和设备更换历史仍待核实，暂缓获取。
+
+### WebTRIS site 5688 quality metadata screen
+
+🟢 [Done] Selected National Highways WebTRIS as an independent candidate with site- and date-selectable reports. The site endpoint identifies 5688 as active MIDAS site M602/6051A eastbound, priority 1 on link 115042101. This establishes the published site ID and direction. A dated hardware, lane coverage and source-priority history remains unverified. The illustrative split uses 2022–2024 for development and reserves 2025 separately. [Site metadata](https://webtris.nationalhighways.co.uk/api/v1/sites/5688) · [Public API](https://webtris.nationalhighways.co.uk/api/swagger/ui/index)
+
+A daily-quality query for those development dates returned 1,096 records for 1,096 distinct dates. The score was exactly 100 on 878 dates and 101 on 13 dates. The FAQ describes a ratio of reported minutes to nominal minutes. The scores are useful for coverage screening, with no established interpretation of 101 for this site or guarantee that a score of 100 certifies every individual observed interval. The report API accepts site and date filters and documents interval-ending and total-volume fields. Exact UTC alignment, daylight-saving handling and interval-level raw, missing, corrected and substituted value semantics remain open. [Daily quality metadata](https://webtris.nationalhighways.co.uk/api/v1/quality/daily?siteId=5688&start_date=01012022&end_date=31122024) · [Quality FAQ](https://webtris.highwaysengland.co.uk/Home/Faqs)
+
+The proposed normalized quarter-hour grid has 105,216 positions. The 70,212 target requires 732 complete-day equivalents before exclusions. The 878 dates scoring exactly 100 correspond to 84,288 nominal positions, a capacity calculation without interval-level validation. Actual 180 eligible days, 70,212 eligible arrivals and matched history-by-outcome support remain unverified. Integer site counts can recur naturally. Test differing histories and both outcomes within the same current-state key only under a preregistered development contract. Acquisition stays on hold. No traffic observation payload or proposed holdout metadata was retrieved. Existing conditions, negative results and test seals are preserved.
+
+日本語　WebTRISの5688地点で開発候補3年の日別品質目録を確認。100を超える値もあり、完全な実測窓の証明にはならないため取得保留。
+
+简体中文　已核实WebTRIS站点5688三年开发期的逐日质量目录。部分分数超过100，仍需核实完整实测窗口，暂缓获取。

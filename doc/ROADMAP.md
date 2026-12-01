@@ -122,6 +122,10 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold PORTAL acquisition until a dated lane/device history and a current raw export contract establish 20-second counts, window boundaries and validity. Continue independent candidate screening using those same evidence requirements.
 
+🟢 [Done] Screened National Highways WebTRIS site 5688. Public daily quality metadata covers all proposed 2022–2024 dates. Reported quality includes values above 100, so the scores do not certify complete 15-minute windows. [WebTRIS screen](ROADMAP_NEXT_READINESS.md#webtris-site-5688-quality-metadata-screen)
+
+🟠 [Next] Verify WebTRIS site 5688 instrument continuity, UTC window semantics and observed-count provenance before considering a development-only acquisition contract. Keep the proposed 2025 holdout sealed.
+
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
