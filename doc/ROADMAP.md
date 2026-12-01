@@ -128,7 +128,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold WebTRIS acquisition pending an authoritative interval timestamp and value-provenance contract plus dated site configuration. Keep the proposed 2025 holdout sealed.
 
-🟠 [Next] Screen independent integer-count sources with published interval-level validity and dated detector configuration.
+🟢 [Done] Screened Oulu neutron-monitor minute counts as an independent alternative. The provider publishes dated configuration changes and a gap/reconstruction ledger. Complete minute-level provenance and unscaled integer-count semantics remain unresolved. [Oulu screen](ROADMAP_NEXT_READINESS.md#oulu-neutron-monitor-minute-count-screen)
+
+🟠 [Next] Check Oulu's 2022 minute-count timing, raw column definition and full gap/reconstruction provenance using documentation only. Hold acquisition and reserve 2023 as the proposed holdout.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

@@ -1127,3 +1127,15 @@ The official report schema identifies report date, period ending, time interval 
 日本語　秋の時刻切替3日はすべて104で、切替日以外にも100超が32日あった。窓単位の時刻・値の由来と機器履歴が未確認のため取得保留。
 
 简体中文　三次秋季时钟切换日的质量分数均为104，另有32个非切换日超过100。逐窗口时刻、数值来源和设备履历仍待核实，暂缓获取。
+
+### Oulu neutron monitor minute count screen
+
+🟢 [Done] Prioritize the University of Oulu / Sodankylä Geophysical Observatory OULU 9-NM-64 station as a candidate independent of the traffic archives. The station documents online minute data since 1996 and date-bounded requests. A published format example identifies an integer uncorrected column alongside a pressure-corrected column. The station also documents efficiency normalization, so confirm the exact export column semantics and whether the value is the original integer pulse count before using it. The archive's publication terms permit research use with acknowledgement. [Station documentation](https://cosmicrays.oulu.fi/readme.html) · [Format description](https://cosmicrays.oulu.fi/ICRC_NMdb.pdf#page=4) · [Detector description](https://www.nmdb.eu/station_information/OULU_1964-04-01.html)
+
+The public configuration history lists dated changes to the data registration system and section A high-voltage equipment. The operator's ledger gives UT intervals of known gaps and reconstructions from a subset of counters or the separate 10-second channel. The OULU ledger cautions about short gaps and does not establish uninterrupted full-counter coverage. NMDB likewise warns that its original table can contain station-side corrections. Neither source reviewed establishes a complete per-minute validity or provenance flag for the nominated channel or whether a timestamp denotes window start or end. The dated history is useful for screening and leaves device continuity in the proposed year unverified. [Configuration history](https://cosmicrays.oulu.fi/readme.html) · [Gap ledger](https://cosmicrays.oulu.fi/bad_data.html) · [NMDB table semantics](https://www.nmdb.eu/nest/help.php)
+
+Use calendar 2022 as the illustrative development period and reserve 2023 as the proposed holdout. At one cutoff per minute, 365 days allow at most 525,600 positions and 180 days allow 259,200. The 70,212 threshold requires 49 complete-day equivalents before exclusions. These bounds support cadence feasibility. Actual eligible days, arrivals and matched history-by-outcome support remain unknown. Exact pulse counts could recur without binning. A later preregistration can test whether identical current counts with different prior trajectories support both directions of a subsequent count change, using an explicit rule for ties. Hold acquisition until timing and value provenance are resolved. No observation payload or holdout series was retrieved. Preserve prior thresholds, negative results and test seals.
+
+日本語　Ouluの1分中性子計数を独立候補とした。機器変更と欠測・再構成の公開記録はあるが、各分の実測整数と完全性の識別は未確認。
+
+简体中文　选择Oulu中子监测分钟计数作为独立候选。已找到设备变更及缺测重建记录，逐分钟原始整数和完整性仍待核实。
