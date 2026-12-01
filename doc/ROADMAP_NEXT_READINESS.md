@@ -1201,3 +1201,19 @@ The inventory left the TH producer's sequence and loss rules, timing correction,
 日本語　較正表から第2帯域の公称範囲を確認した。元の1秒ごとの受信フラグが公開版の8区間にどう伝わるか、電圧移行時のゼロをどこまで除外できるかが未確定のため、取得を保留する。
 
 简体中文　已核实第二能段的标称范围。每秒接收标志如何传递到公开版的八个时间窗，以及如何排除高压切换期间的零值，仍待确认。暂缓获取观测数据。
+
+### GOES-16 SEISS calibration count and validity audit
+
+🟢 [Done] Excluded the GOES-16 SEISS instrument calibration product (NOAA collection C01531) at the registered count-and-validity gate. The catalogue describes raw digital counts transmitted to the ground. The archived hourly calibration file contains derived parameters on three reporting clocks. PUG Volume 3, revision 2.3, §5.4.6 and Table 5.4.6.2-2 identify the quantity, units and dimensions of each exported field. [NOAA collection](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01531) · [Calibration file and reporting clocks](https://www.ospo.noaa.gov/resources/documents/PUG/GS%20Series%20416-R-PUG-L1B-0347%20Vol%203%20Rev%202.3.pdf#page=301)
+
+| Sensor | Published count-related quantity | Scope of validity evidence |
+| --- | --- | --- |
+| EHIS | `ehis_hcr_priority_count_rate` is a floating-point hardware coincidence rate in counts per three seconds, with six entries for three priorities under prime and non-prime conditions. The relative HCR field is a difference of rates. | `ehis_relative_pec_counts` is the valid share of pulse-height-analysis events in each of three priorities, reported once per minute. Its documented range is 0–1 and its units label is percent. Its denominator is the pulse-height event population. The fraction has neither the HCR condition dimension nor its three-second clock. Even a full validity fraction cannot certify an individual HCR interval. [EHIS field definitions](https://www.ospo.noaa.gov/resources/documents/PUG/GS%20Series%20416-R-PUG-L1B-0347%20Vol%203%20Rev%202.3.pdf#page=304) |
+| MPS-HI and SGPS | The MPS-HI electron and proton singles fields and both SGPS orientations report floating-point counts per second for telescope/detector combinations. | Their one-second dead-time factors describe corrections. The table defines no paired native integer accumulation and channel-validity fraction. [MPS-HI and SGPS fields](https://www.ospo.noaa.gov/resources/documents/PUG/GS%20Series%20416-R-PUG-L1B-0347%20Vol%203%20Rev%202.3.pdf#page=305) |
+| MPS-LO | The electron and ion background fields report average count rates per sensor head on the one-second clock. | The dead-time factors are indexed by angular zone and energy step. They cannot certify a complete integer count for one head and interval. [MPS-LO fields](https://www.ospo.noaa.gov/resources/documents/PUG/GS%20Series%20416-R-PUG-L1B-0347%20Vol%203%20Rev%202.3.pdf#page=305) |
+
+The exclusion applies to this calibration product. The 180 eligible fit days and 70,212 usable arrivals were not evaluated because the required input pair is absent. No inferred counts, resampling, observation downloads or holdout queries were used. All existing gates, negative results and test seals remain in force.
+
+日本語　EHISの有効割合は優先度別のパルス波高解析イベントを分母とする1分値で、3秒ごとのハードウェア同時計数率とは対応しない。単一チャネルの実測整数カウントと同一区間の品質情報が揃わないため、較正製品を候補から除外した。
+
+简体中文　EHIS按优先级每分钟报告有效脉冲高度分析事件的比例，硬件符合计数率则每三秒报告一次。该校准产品缺少同一通道、同一时间窗的实测整数计数与完整性信息，因此已排除。
