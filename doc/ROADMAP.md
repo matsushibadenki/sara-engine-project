@@ -114,7 +114,9 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Verified the Caltrans PeMS field-reported 30-second count schema and diagnostic limits. Historical raw files are documented, with no dated public raw inventory or verified lane continuity for a development split. [PeMS audit](ROADMAP_NEXT_READINESS.md#pems-raw-lane-count-audit)
 
-🟠 [Next] Screen independent integer-count archives with a public dated inventory, traceable detector mapping and documented missing-window semantics. Keep PeMS acquisition on hold and preserve existing gates and test seals.
+🟢 [Done] Screened Oregon PORTAL and Victoria TIRTL for an independent integer-count task. PORTAL documents date-bounded 20-second lane exports and date-filtered detector metadata. [Traffic archive screen](ROADMAP_NEXT_READINESS.md#portal-and-tirtl-count-archive-screen)
+
+🟠 [Next] Prioritize a PORTAL detector metadata audit for one ODOT lane. Verify dated continuity, 20-second timestamp alignment and raw zero versus missing or replaced observations before any acquisition.
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 

@@ -1064,3 +1064,17 @@ The nominal UTC grid permits 518,400 positions over 180 dates, with 70,212 requi
 日本語　PeMSの30秒車線別計数仕様を確認した。公開の日別目録、測定窓のUTC対応、機器の継続性と実測ゼロの判定が未確認のため取得保留。
 
 简体中文　已核实PeMS按车道发布的30秒计数格式。公开逐日目录、UTC窗口、设备连续性与有效零值判定仍待核实，暂缓获取。
+
+### PORTAL and TIRTL count archive screen
+
+🟢 [Done] Prioritize the Portland State University PORTAL archive for a single ODOT lane. Station documentation describes native 20-second samples, date selection and individual lane export. Detector metadata can be queried for a date or range and maps identifiers to locations. The download dictionary shows offset-bearing timestamps. A range query establishes activity within the range and cannot prove continuous service across it. A dated inventory for one unchanged detector, exact bin-boundary semantics and the rules for missing, invalid or replaced volume remain unresolved. Keep the acquisition decision pending. [Station exports](https://adus.github.io/portal-documentation/documents/stations/) · [Detector metadata](https://adus.github.io/portal-documentation/documents/detectormetadata/) · [Data dictionary](https://adus.github.io/portal-documentation/documents/downloads/)
+
+At one cutoff per 20 seconds, 180 UTC days permit 777,600 nominal positions. The 70,212 target requires at least 17 complete-day equivalents before exclusions. Native integer counts can repeat and the next complete interval can in principle distinguish zero passages from one or more. The same-current history-by-outcome support, actual eligible days and arrivals require development evidence. Preregister the detector, dates, controls, delayed outcome and transfer limit after the metadata checks pass.
+
+Victoria TIRTL publishes a site-key mapping and monthly files of 15-minute vehicle counts by heading, vehicle class and speed bin. Its published reporting span of 1 November 2025 through 23 November 2026 covers 388 dates inclusive, with 37,248 nominal quarter-hour cutoffs on a normalized UTC grid even before a holdout. This is below 70,212 for one fixed series. The provider also reports site-specific outages and retirements. [TIRTL catalogue](https://opendata.transport.vic.gov.au/dataset/tirtl-traffic-counts)
+
+No observation payloads were retrieved. Preserve existing conditions, negative results and test seals.
+
+日本語　日付指定と車線別20秒値の手順が公開されているPORTALを優先する。検出器履歴、窓の境界、欠測判定は追加確認が必要。
+
+简体中文　优先核查PORTAL按日期和车道提供的20秒计数。仍需核实检测器连续性、窗口边界和缺测规则。
