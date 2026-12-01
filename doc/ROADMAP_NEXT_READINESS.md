@@ -1115,3 +1115,15 @@ The proposed normalized quarter-hour grid has 105,216 positions. The 70,212 targ
 日本語　WebTRISの5688地点で開発候補3年の日別品質目録を確認。100を超える値もあり、完全な実測窓の証明にはならないため取得保留。
 
 简体中文　已核实WebTRIS站点5688三年开发期的逐日质量目录。部分分数超过100，仍需核实完整实测窗口，暂缓获取。
+
+### WebTRIS clock change and provenance follow-up
+
+🟢 [Done] Compared site 5688's 2022–2024 daily quality metadata with Europe/London clock changes. Spring transition scores were 93, 92 and 94. Each autumn transition scored 104, consistent with a 25-hour local day divided by the FAQ's 1,440-minute denominator. Another 32 dates exceeded 100, all in April–June 2022. Clock changes alone therefore cannot explain all above-100 scores. Daily scores cannot establish row-level UTC alignment, duplicate handling or completeness. [Daily metadata](https://webtris.nationalhighways.co.uk/api/v1/quality/daily?siteId=5688&start_date=01012022&end_date=31122024) · [Quality calculation](https://webtris.highwaysengland.co.uk/Home/Faqs)
+
+The official report schema identifies report date, period ending, time interval and total volume. It supplies no explicit per-row UTC offset or observed, corrected and substituted classification. The current site record identifies M602/6051A eastbound, priority 1. The public specification supplies no dated device, lane configuration or priority history for 5688. Site type and active status leave the physical sensor and its continuity unverified. [Report and site schemas](https://webtris.nationalhighways.co.uk/api/swagger/ui/index) · [Site record](https://webtris.nationalhighways.co.uk/api/v1/sites/5688)
+
+⭕️ [Pending] Hold acquisition. The previous normalized grid bound of 105,216 and the 84,288 nominal positions on exactly-100 dates establish possible capacity before exclusions. They leave 180 eligible days, 70,212 usable arrivals and matched history/outcome support unresolved. No observation file, report payload or 2025 holdout metadata was requested. Preserve existing test seals, thresholds and negative results.
+
+日本語　秋の時刻切替3日はすべて104で、切替日以外にも100超が32日あった。窓単位の時刻・値の由来と機器履歴が未確認のため取得保留。
+
+简体中文　三次秋季时钟切换日的质量分数均为104，另有32个非切换日超过100。逐窗口时刻、数值来源和设备履历仍待核实，暂缓获取。
