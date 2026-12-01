@@ -1234,3 +1234,21 @@ A reported zero could represent a fully observed dry interval. To use it, the si
 日本語　Sugar Pineでは粒子数と同じ区間の品質情報を対応付けられるが、各設置期間の上限は175日と167日だった。次はSan Joseの2019年について、乾燥時も含む記録間隔、区間ごとの予定サンプル数、欠落・重複時の処理、同一機器の継続を公開資料で確認する。
 
 简体中文　Sugar Pine 的粒子计数与质量信息对应同一时间窗，但两次部署分别最多覆盖175天和167天。下一步核查圣何塞站2019年的记录间隔、干燥时段覆盖、每个时间窗的预期样本数、缺失或重复样本的处理，以及仪器连续性。
+
+### San Jose 2019 Parsivel configuration
+
+🟢 [Done] A PSL product-inventory query limited to site `sjs`, instrument type 6 and calendar 2019 returned one installation ID (2311) for two archived ASCII products. The Raw product ID is 5706 and the Stats product ID is 5707. Both entries cover 2018-11-28 through 2022-05-11. This establishes a common archive installation and a way to select the site. The station ledger lists no site outages, but supplies neither a serial-number history nor an audit of logger transmissions. [Raw catalogue result](https://psl.noaa.gov/data/obs/data/view_data_type_detailed_xml.php?CategoryID=%25&AgencyID=%25&DataTypeID=1&SiteID=sjs&DataStateID=%25&InstTypeID=6&StartDate=2019-01-01&EndDate=2019-12-31) · [Stats catalogue result](https://psl.noaa.gov/data/obs/data/view_data_type_detailed_xml.php?CategoryID=%25&AgencyID=%25&DataTypeID=2&SiteID=sjs&DataStateID=%25&InstTypeID=6&StartDate=2019-01-01&EndDate=2019-12-31) · [Station ledger](https://psl.noaa.gov/data/obs/sites/view_site_details.php?siteID=sjs)
+
+| Question | Evidence and decision |
+| --- | --- |
+| How many direct samples should a window contain? | The manufacturer documents a logger-controlled sampling mode. The local study formed five-minute intervals after selecting rain events and filtering drops. Neither source gives the 2019 PSL logger configuration, the number of distinct telegrams expected in a Stats window, or whether it emitted records during dry weather. [Operating manual, §7.2](https://psl.noaa.gov/data/obs/instruments/OpticalDisdrometerV1.pdf#page=17) · [Local study, §2.1](https://www.mdpi.com/2073-4433/14/6/1029) |
+| Can a zero count be accepted? | The published Stats format counts accepted, rejected and clock-excluded samples. The reviewed material does not specify how an absent, repeated or substituted telegram contributes to these counters at San Jose. For example, losing one transmission and counting another twice could leave the expected total unchanged. Until distinct coverage and serial continuity can be checked, a zero with zero reported errors is ambiguous. [PSL Stats dictionary](https://psl.noaa.gov/data/obs/data/view_data_type_info.php?DataOperationalID=683&OperationalID=610&SiteID=spd) |
+| Does 2019 have enough capacity? | The 365 calendar dates allow at most 31,536,000 seconds. To fit 70,212 complete, consecutive, nonoverlapping windows of equal length, each must be at most 449 whole seconds. At 450 seconds even the ideal ceiling is only 70,080. The archived reporting interval is unresolved. Neither 180 eligible fit dates nor 70,212 usable arrivals can be established from deployment dates. |
+
+⭕️ [Pending] Hold San Jose until dated acquisition settings and the logger's treatment of missing and repeated transmissions are documented. No development files were enumerated, no observations were retrieved, and all holdouts stayed sealed. Exact-current recurrence, history contrasts and both delayed classes remain untested. Earlier negative results and comparison thresholds stand.
+
+For the next metadata check, Barbados Cloud Observatory identifies its instrument by serial (451995) and publishes time-indexed fields for particle count, sample interval, sensor status and serial. This directly addresses two missing facts at San Jose. Establish their timing and provenance and check the storage boundaries before selecting any development data. [BCO instrument and dataset schema](https://tcodata.mpimet.mpg.de/BCO/parsivel2/index.html)
+
+日本語　San Joseの元電文と集計値は同じ設置IDに対応する。欠落した電文を区別する規則と機器番号の継続性は確認できなかった。180有効日・70,212件は未確定のため取得を保留し、次は各時刻の測定間隔と機器番号が公開されているバルバドスの451995号機を調べる。
+
+简体中文　圣何塞的原始报文和汇总值对应同一安装编号。公开资料尚未说明如何识别缺失或重复的报文，也未证实仪器序列号在全年保持一致。暂缓获取数据。下一步核查巴巴多斯451995号仪器，其公开格式为每个时间点提供采样间隔和序列号。
