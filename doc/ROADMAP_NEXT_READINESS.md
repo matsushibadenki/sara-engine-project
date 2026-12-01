@@ -1268,3 +1268,25 @@ For the next metadata check, Barbados Cloud Observatory identifies its instrumen
 日本語　451995号機は粒子数を毎分送信し、固定版の変換器は欠損欄のある行を除外する。2024年2〜12月の暦上限は482,400件。公開Zarrでは件数と時刻がそれぞれ全期間で1チャンクとなるため取得を保留した。日別の元電文を開発期間だけ取得できる経路と、UTC時刻が測定区間のどの端を表すかが未確認。
 
 简体中文　451995号仪器每分钟发送粒子计数，固定版本的转换器会舍弃字段缺失的记录。2024年2月至12月的日历上限为482,400个时间窗。公开Zarr将整个时期的计数和时间分别存入单个数据块，因此暂缓获取。仍需确认可单独获取开发期逐日原始报文的公开途径，以及UTC时间戳对应的测量区间端点。
+
+### Barbados daily access and interval endpoint
+
+⭕️ [Pending] MPI's RAMADDA service publishes selected institute datasets through entries configured by the operator. A local daily filename alone does not establish public access. A public metadata search for `Parsivel` bounded to 2024-02-01 through 2024-12-31 returned no matches. A second search for the expected daily filename `Parsivel2_BCO_20240411.dat.bz2` within that period also returned an empty listing. These checks leave a public mirror unverified. [MPI publication procedure](https://wiki.mpimet.mpg.de/doku.php?id=observations:ramadda) · [Bounded RAMADDA search](https://observations.mpimet.mpg.de/repository/search/do?text=Parsivel&datadate.from=2024-02-01&datadate.to=2024-12-31)
+
+The manufacturer's telegram specification identifies the date and time from the sensor clock. The site transmits that clock reading with the particle count and sample duration every minute. Neither document assigns the clock reading explicitly to the beginning or end of that accumulation. The precise time at which the count is available for delayed prediction remains unresolved. The 482,400-window calendar ceiling and the 2025 seal from the previous audit stand. [Manufacturer manual, §11.2](https://www.ott.com/download/operating-instructions-present-weather-sensor-ott-parsivel2-without-screen-heating-1/) · [Site telegram configuration](https://gitlab.dkrz.de/tco/bco/-/blob/ed74299/instrument_docs/parsivel2/README.md)
+
+### Mario Zucchelli five-minute particle counts
+
+🟢 [Done] Screened the CNR-ISAC Parsivel at Mario Zucchelli Station, Antarctica, using release 1.0.2. The provider defines each time as the **end** of a five-minute UTC accumulation. Thus a count labelled 00:05 covers seconds 00:00:01 through 00:05:00. The integer `spectrum` contains counts by diameter and velocity for each interval. A fixed pair of bins could provide a discrete current state. The producer processes spectra regardless of precipitation type. Dry-window completeness still needs verification. [Producer's release and variable definitions](https://zenodo.org/records/22922844)
+
+| Check | Metadata result |
+| --- | --- |
+| Development-only access | The catalogue lists all 12 monthly files for 2018 as separate objects with MD5 entries, totalling 456,598,840 bytes. This is a listed size, with zero observation bytes retrieved. For a feasibility screen, use January–September 2018 for fit and October–December for confirmation. Reserve 2019 as holdout. [Versioned file inventory](https://zenodo.org/api/records/22922844/files) |
+| Calendar capacity | The 273 fit dates and 92 confirmation dates give at most 78,624 and 26,496 five-minute slots, respectively. The development ceiling of 105,120 leaves 70,212 usable arrivals and 180 eligible fit days possible before exclusions. The catalogue establishes neither usable total. |
+| Complete interval and valid zero | The producer sums a five-minute spectrum when at least three of the five one-minute inputs are available. The published schema lists monthly coverage but no per-window number or mask of contributing minutes. Three observed zeros and two missing minutes can therefore yield the same bin count as five observed zeros. This ambiguity also applies to positive sums. The monthly coverage figure cannot identify which windows qualify. [Aggregation rule and schema](https://zenodo.org/records/22922844) |
+
+⭕️ [Pending] Hold acquisition until the producer's original date-isolated minute records or a per-window completeness record can identify all five direct measurements from a stable instrument. The MALOX summer precipitation-event product has a different selection rule and cannot supply unselected dry-period controls. Same-current recurrence, contrasting histories and support for both delayed classes remain unmeasured. No observations were downloaded, trained on or scored. Earlier negatives, thresholds and test seals remain in force. [MALOX dataset scope](https://amrdcdata.ssec.wisc.edu/dataset/malox-mario-zucchelli-radar-disdrometric-snow-gauge-measurements-summer-precipitation-events)
+
+日本語　バルバドスの日別配布と時刻の端点は確認できなかった。マリオ・ズッケッリ基地ではUTCの区間終了時刻と開発用12か月の個別配布を確認した。5分値は3分の観測でも成立するため、元の5分すべてが揃った区間を特定するまでは取得を保留する。
+
+简体中文　巴巴多斯的逐日公开下载途径和时间戳所指的区间端点仍未确认。马里奥·祖凯利站明确标注UTC区间结束时间，2018年的12个月文件可分别获取。五分钟计数只需三个有效分钟即可生成，因此在能够逐窗识别五分钟完整观测之前，暂缓获取数据。
