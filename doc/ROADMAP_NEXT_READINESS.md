@@ -1217,3 +1217,20 @@ The exclusion applies to this calibration product. The 180 eligible fit days and
 日本語　EHISの有効割合は優先度別のパルス波高解析イベントを分母とする1分値で、3秒ごとのハードウェア同時計数率とは対応しない。単一チャネルの実測整数カウントと同一区間の品質情報が揃わないため、較正製品を候補から除外した。
 
 简体中文　EHIS按优先级每分钟报告有效脉冲高度分析事件的比例，硬件符合计数率则每三秒报告一次。该校准产品缺少同一通道、同一时间窗的实测整数计数与完整性信息，因此已排除。
+
+### NOAA PSL Parsivel particle counts and window coverage
+
+🟢 [Done] The optical disdrometer offers a discrete current state with a physical interpretation: the total number of particles detected during one acquisition window. In PSL's Stats dictionary, fields 1–2 give the UTC bounds, field 38 (`NumParticle`) gives the count, and the hourly header identifies the model and serial number. In the same record, fields 35–37 count samples excluded during clock synchronization, accepted by logger quality checks, or rejected. Field 43 counts samples reporting a dirty or damaged laser. These counters describe sampling of the same detector and window. [PSL Stats field definitions](https://psl.noaa.gov/data/obs/data/view_data_type_info.php?DataOperationalID=683&OperationalID=610&SiteID=spd)
+
+A reported zero could represent a fully observed dry interval. To use it, the site specification must establish the expected number of distinct, directly observed samples in the window and how the logger treats missing, duplicate or substituted samples. Zero rejected samples alone is compatible with a missed transmission. If provenance is established, a development audit can compare identical particle counts after different histories and check support for both delayed classes. Repetition and class support remain unmeasured.
+
+| Site | Public deployment evidence | Decision |
+| --- | --- | --- |
+| Sugar Pine, California (`spd`) | The instrument ledger lists 2011-11-16 through 2012-05-08 and 2012-11-01 through 2013-04-16. Including both endpoints gives upper bounds of 175 and 167 dates. | Stop for each individual deployment. Even perfect coverage falls short of 180 fit dates. The ledger does not establish serial or configuration continuity between installations. [Sugar Pine instrument ledger](https://psl.noaa.gov/data/obs/sites/view_site_details.php?siteID=spd) |
+| San Jose State University, California (`sjs`) | The ledger lists a Parsivel installation from 2018-11-28 through 2022-05-11. A study at the same coordinates describes a single instrument on Duncan Hall and constructs five-minute statistics after filtering rain events. | Prioritize this site for a configuration check. The study's five-minute analysis does not establish the reporting cadence or dry-window coverage of the PSL Stats archive. [San Jose instrument ledger](https://psl.noaa.gov/data/obs/sites/view_site_details.php?siteID=sjs) · [Site study, §2.1](https://www.mdpi.com/2073-4433/14/6/1029) |
+
+⭕️ [Pending] Use 2019 as a development-only metadata screen for San Jose. The deployment spans all 365 calendar dates that year. On a hypothetical regular five-minute grid the annual ceiling would be 105,120 windows before exclusions, versus 52,560 at ten minutes. The actual Stats cadence therefore matters to the 70,212-arrival decision. Verify the site's dated acquisition settings, serial history, completeness rules and development-file inventory before considering acquisition. PSL documents a site-specific Stats download path. No file availability or eligible day was inferred from it. Only public specifications, installation records and study methods were consulted. Prior negatives, thresholds and test seals remain in force. [PSL archive guide](https://psl.noaa.gov/data/obs/download/DownloadUsage.html)
+
+日本語　Sugar Pineでは粒子数と同じ区間の品質情報を対応付けられるが、各設置期間の上限は175日と167日だった。次はSan Joseの2019年について、乾燥時も含む記録間隔、区間ごとの予定サンプル数、欠落・重複時の処理、同一機器の継続を公開資料で確認する。
+
+简体中文　Sugar Pine 的粒子计数与质量信息对应同一时间窗，但两次部署分别最多覆盖175天和167天。下一步核查圣何塞站2019年的记录间隔、干燥时段覆盖、每个时间窗的预期样本数、缺失或重复样本的处理，以及仪器连续性。
