@@ -1811,3 +1811,35 @@ The archive has separate 2021 and 2022 annual files listed as `357M` and `352M`,
 日本語　NICERの開発410シーケンスで公開日と最終処理日を照合し、公開ログ2件ではイベントの初回受信時刻を確定できなかった。STEREO Ahead HETは地上受信時刻を持つ形式だが、個別ヒットは抽出標本で、分計数も完全性・受信期限の根拠が揃うまで取得を保留する。
 
 简体中文　核对了NICER开发期410个观测序列的公开日期与末次处理日期。两份公开处理日志无法确定事件的首次接收时间。STEREO Ahead HET的分组格式包含地面接收时间，但脉冲高度事件经过抽样，分钟计数仍待核实完整性与截止时间前的可用性。
+
+### Access-time ceiling for delayed observations
+
+**Contract before implementation.** Add a metadata-only upper bound for one named access path and one development split. Each input is a half-open envelope of possible observation times and an optional lower bound on when that envelope's records became accessible on that path. Unknown availability leaves the envelope possible. Observations from a different delivery path require their own metadata. Treat disconnected certified envelopes separately, support overlapping envelopes or copies and enforce the cutoff spacing across gaps. The caller must supply an outer envelope for all possible observations on that path. Omitted or truncated catalogues cannot support exclusion.
+
+The original 60-second cutoff spacing, inclusive 300–600-second outcome range and 600-second expiry stay fixed. For a cutoff `c`, a current observation must be accessible by `c`. A possible delayed outcome must have an observation time in `[c+300, c+600]` and be accessible by `c+600`. Use the optimistic availability permitted by the metadata. Keep all other filters for later qualification, including eight-event history, exact current state, coverage in quiet intervals, 180 eligible fit days, 70,212 arrivals and both delayed classes with supported opposing histories. A positive ceiling leaves these gates unresolved. An upper bound below the target can exclude the named path under the supplied metadata.
+
+Apply preflight to the existing NICER `PSR_J0030+0451` catalogue splits only. Use the start of `Public_Date` as the earliest possible public release on the HEASARC path. Compare with a scenario that leaves receipt timing unknown. Use one public catalogue response bounded to 150,000 bytes, with `name`, `obsid`, `time`, `end_time` and `public_date`. Validate the schema, target, unique IDs, dates, split bounds and previously verified counts (199 fit and 211 confirmation) before calculation. Tests exercise exact cutoffs, unknown timing, a late result, a timely alternate copy, a split boundary and global spacing. Keep sealed periods, prior negative results and matched event-driven controls. The screen runs without event payloads, learner execution, scoring or resource measurement. [NICER catalogue field definitions](https://heasarc.gsfc.nasa.gov/W3Browse/nicer/nicermastr.html) · [Archive release policy](https://heasarc.gsfc.nasa.gov/docs/nicer/nicer_archive.html)
+
+🟢 [Done] Implemented the [ceiling](../src/sara_engine/evaluation/calendar_slot_ceiling.py) and a [bounded NICER catalogue runner](../scripts/eval/nicer_public_timing_ceiling.py). For an integer-second observation envelope `[start, stop)`, set `earliest = max(start, release_lower_bound)` or `start` if release is unknown. The envelope can supply a current observation in `[earliest, stop)` and an outcome for cutoffs in `[earliest−600, stop−300)`. Intersect the two unions. Taking the earliest feasible cutoff after each previous cutoff plus 60 seconds maximizes how many fit. The same spacing applies across gaps and overlapping copies. The NICER runner retains the seconds containing both catalogue endpoints, which also preserves the inclusive 300–600-second inequalities for possible sub-second observations. It refuses out-of-split observations, duplicate IDs and incomplete catalogue responses.
+
+| NICER development split | Sequences | Ceiling with receipt timing unknown | Ceiling through the public HEASARC archive |
+| --- | ---: | ---: | ---: |
+| 2019–2020 fit | 199 | 111,661 | 0 |
+| 2021–2022 confirmation | 211 | 125,078 | 0 |
+
+The unknown-timing ceilings tighten the previous envelope-only bounds by requiring a possible future outcome and enforcing spacing across gaps. The public route fails before the arrival and support audit because the catalogue public dates follow the event-time cutoffs. The ground or onboard delivery timeline still needs evidence tied to the same detector and packet stream. Both clocks and any future receiver contract apply equally to the event-driven scalar control. None of these ceilings measures source support, learning effects or resource savings.
+
+The 162 targeted tests passed. The interval algorithm matched an independent tick-by-tick calculation with exact scheduling in 200 synthetic scenarios. The command below reproduced both development rows from public catalogue metadata.
+
+```sh
+set -o pipefail
+curl -fsS --max-time 20 --max-filesize 150000 --get \
+  'https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync' \
+  --data-urlencode 'REQUEST=doQuery' --data-urlencode 'LANG=ADQL' \
+  --data-urlencode "QUERY=SELECT name, obsid, time, end_time, public_date FROM nicermastr WHERE time >= 58484 AND time < 59945 AND name = 'PSR_J0030+0451'" |
+  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. python3.10 scripts/eval/nicer_public_timing_ceiling.py
+```
+
+日本語　元の観測時刻と記録が公開され得る最も早い時刻から、期限内に利用可能な件数の上限を計算する検証を実装した。NICERの公開配信経路は学習・確認とも上限0件。地上での受信時刻は未確定で、独立課題、既存の負の結果、2023年を含むテスト封印を維持する。
+
+简体中文　实现了按原始观测时刻与最早可用时刻计算的截止时限上限。NICER公开档案路径在拟合期和确认期的上限均为0条。地面接收时间仍待核实，保留独立任务门槛、既有负结果和包括2023年在内的测试封存。
