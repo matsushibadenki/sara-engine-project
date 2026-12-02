@@ -180,6 +180,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Once a separately registered development audit shows 180 eligible days, recurrence at the exact current state, opposing histories and adequate support for both classes, preregister the smallest delayed-eligibility comparison. Share inputs, delivery times and state budgets, keep routing fixed and verify positive, equal actual changed writes. Compare intact, disabled and permuted eligibility with the current-state and sufficient-history controls. Require parity with the equation-matched scalar emulator. Reserve new resource work for a useful independent result, a supported causal effect and a cost question that could change the decision. The fixed negative results, old reproduction failure and test seals remain in force. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
+🟠 [Next] When screening fresh sources alongside the Swift/BAT specification review, give priority to irregular sensor event streams with bursts, original event times, and independent coverage records such as device heartbeats or uptime logs. Verify that a quiet interval can be distinguished from lost observation. Look for repeated exact current states with different event order or spacing and both delayed outcomes before registering a support audit. Apply the existing date, arrival, provenance and support gates. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
 日本語：研究の最優先は、独立した開発期間で、同じ現在状態でも時間履歴によって未来を識別できる課題を確保すること。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
@@ -197,6 +199,18 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 6. 🔴 [Later] Evaluate bounded inference escalation after the same independent-task and causal gates pass. [Evaluation contract](#bounded-inference-escalation)
 7. 🔴 [Later] Evaluate local repair with explicit constraints and a bounded stopping rule. [Evaluation design](#local-constraint-repair)
 8. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
+
+### Timing and delayed branch credit
+
+Independent delayed-outcome task qualification comes first. Prefer public source metadata that documents both event timing and coverage of the outcome window. The archived BPI 2012 result shows why irregular timing alone is insufficient evidence for an SNN effect. Timing helped that task and the event-driven scalar reproduced the neuron results exactly. SHD and SSC provide spikes encoded from audio and utterance labels. Keep them as separate timing-classification benchmarks with their published splits. [BPI 2012 final gate](R2_BPI2012_HYBRID_FINAL.md) · [SHD and SSC producer documentation](https://zenkelab.org/resources/spiking-heidelberg-datasets-shd/)
+
+🔴 [Later] For the already selected branch-local delayed eligibility candidate, consider a bounded tag generated from a fixed local coincidence window before the outcome is known. Bind the tag to the branch and receipt, and fix its expiry. The existing delivery path can use a matching live tag to assign a local update when the outcome arrives. Preregister the window, capacity, expiry and overflow behavior. Compare intact, disabled and permuted tags under fixed routing. Include a strong current-state control, a non-spiking sufficient-history control with access to the same precise timing, and an event-driven scalar emulator of the same rule for deterministic parity. Match actual changed writes and account for pending tags, idle periods, delivery and expiry. Judge whether the tag helps where order or spacing differs at the same current state. [Local credit contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
+
+Phase 33 already exercised local coincidence and structured branches on designed fixtures. Consider learned delays or prediction-error-based tag selection as separate interventions after a fixed-window comparison on a qualifying task. Preserve the recorded negative results and sealed periods. Treat bit packing and contiguous queues as shared CPU implementation options subject to the existing resource gate. [Phase 33 results](ROADMAP_NEXT_LEVEL_HISTORY.md#phase-33-structured-edge-microcircuits)
+
+日本語　元時刻と稼働記録がそろい、無イベントと欠測を判別できる非同期系列を優先する。独立課題の成立後、固定時間窓の枝局所タグが遅延結果の信用割り当てに寄与するか、同じ時間情報を使うスカラー対照と検証する。
+
+简体中文　优先筛查保留原始事件时间和运行记录、可区分静默与缺测的异步序列。独立任务成立后，再用拥有相同时间信息的标量对照，检验固定时间窗的分支局部标签能否改善延迟信用分配。
 
 ### Lossless local count storage
 
