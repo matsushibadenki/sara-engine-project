@@ -11,7 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#dmi-bornholm-lightning-station-heartbeat-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#kamech-and-nicer-event-coverage-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -196,7 +196,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Bornholm acquisition until dated receiver and ingest records show coverage through quiet intervals and give a bound on trigger availability. The 2023 candidate test period stays sealed. [Required evidence](ROADMAP_NEXT_READINESS.md#dmi-bornholm-lightning-station-heartbeat-audit)
 
-🟠 [Next] Screen a different asynchronous source whose historical files pair original timestamps with time-resolved receiver and ingestion status, or whose separate archive records both. Require evidence for both kinds of coverage before an annual inventory. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened the Kamech I1 tipping bucket and NASA NICER. Kamech preserves original tip times and marks known outages. NICER documents per-detector enablement, prepacket event losses and packet-loss intervals separately. For the exact NICER catalogue name `PSR_J0030+0451`, observation envelopes touch 199 fit dates and 212 confirmation dates. The 60-second ceiling is 112,668 fit and 126,138 confirmation cutoffs before any coverage or history exclusions. [Metadata and replay](ROADMAP_NEXT_READINESS.md#kamech-and-nicer-event-coverage-screen)
+
+⭕️ [Pending] Hold Kamech acquisition until a provider can separate a development-only I1 subset and attest logger and export coverage through dry periods. Hold NICER acquisition until one detector's dated active and loss records establish valid spans and a receipt time or causal availability bound. Calendar and catalogue ceilings leave the eligibility and support gates open. [Evidence required](ROADMAP_NEXT_READINESS.md#kamech-and-nicer-event-coverage-screen)
+
+🟠 [Next] Check whether NICER can supply a cutoff-time availability bound from dated telemetry or processing records tied to the archived sequence and its loss masks. If it cannot, prioritize another source with a documented capture-to-receipt timeline. Keep the existing qualification gates and matched event-driven controls. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

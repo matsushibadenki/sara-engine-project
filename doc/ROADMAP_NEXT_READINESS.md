@@ -1688,3 +1688,66 @@ PYTHON
 日本語　デンマークDMIのボーンホルム空港局を確認した。2022年の2照会は同じ2026年の最新ハートビートを返した。元の検出時刻とDB登録時刻は区別できるが、対象期間の無検出と欠測、予測時点までの配信を裏付ける履歴が未確認のため取得を保留する。
 
 简体中文　核查了丹麦DMI的博恩霍尔姆机场接收站。两次2022年查询均返回同一条2026年最新心跳。检测时间与入库时间可区分，但尚未验证历史静默区间的接收和入库完整性或预测时点的可用性，因此暂缓获取。
+
+### Kamech and NICER event coverage screen
+
+🟢 [Done] Screened two independent event sources using specifications, the Kamech data dictionary and versioned file inventory, and the NICER observation catalogue. Both preserve event timestamps. The review tested whether development acquisition can be isolated and whether a quiet interval can be distinguished from loss in the sensor or the delivery chain.
+
+**Kamech I1.** The Tunisia catchment added I1 in 2003. Its 0.5 mm tipping bucket records tip times with a logger. The V2 dictionary gives UTC to the second and describes each reported value as the rain since the previous record. Confirm one-to-one tip representation before interpreting rows as individual tips. The release removes calibration records, flags unreliable measurements `NF`, and brackets known complete outages with two `NA` records carrying `IND` in both code fields. The paper describes comparison with other gauges and field log checks. Those checks give evidence for identified outages. Continuous logger operation and complete export during dry intervals remain unverified. The homogenized series can switch gauges while retaining a `RAW` code. A later audit needs the single I1 series and dated sensor, logger and export evidence. [Data article §3.2](https://essd.copernicus.org/articles/18/4871/2026/#section3) · [DataSuds V2 catalogue](https://dataverse.ird.fr/dataset.xhtml?persistentId=doi%3A10.23708%2FPPPPDL&version=2.0) · [Dictionary file metadata](https://dataverse.ird.fr/file.xhtml?fileId=49325)
+
+The native API for V2 lists 30 files. The `Rainfall` directory contains a single I1 text file, ID `49333` and 71,874 bytes. The 7,672-byte dictionary, ID `49325`, matched the catalogue MD5 `11519930e97b68c6685b86dc051c0560`. Neither the DataSuds listing nor the OMERE site catalogue exposed a documented date-bounded I1 export. Leave acquisition on hold. Use 2021 and 2022 only as illustrative fit and confirmation periods, and reserve 2023 as a sealed candidate holdout. The date-only ceiling is 525,600 cutoffs in each development year at 60-second spacing. No evidence establishes 180 eligible fit days or 70,212 eligible arrivals. [Versioned API inventory](https://dataverse.ird.fr/api/datasets/:persistentId/versions/2.0?persistentId=doi%3A10.23708%2FPPPPDL) · [OMERE catalogue](https://www.obs-omere.org/geonetwork/srv/search?orgName=IRD+-+OG)
+
+**NICER X-ray Timing Instrument.** The mission guide defines one unfiltered FITS event file per measurement and power unit (MPU) and a `DET_ID` for each focal plane module (FPM). Calibrated `TIME` refers to aperture entry. NASA documents `FPM_ON` for enablement, `MPU_LOWMEM_FIFO_DELTA` for events lost before packetization, and good-time intervals (GTIs) that account for lost science packets. The latter omit FIFO losses. Both loss indicators and the chosen detector's active intervals would be required, with documented time alignment and handling of missing housekeeping. The commonly used filter can tolerate FIFO loss. Verify zero-loss coverage and record the processing version before using silent spans. Separate calibration and non-science events from detected science events. [Mission guide](https://heasarc.gsfc.nasa.gov/docs/nicer/mission_guide/) · [Detector housekeeping fields](https://heasarc.gsfc.nasa.gov/docs/software/lheasoft/help/niprefilter.html) · [Loss modes](https://heasarc.gsfc.nasa.gov/docs/nicer/analysis_threads/light-leak-overview/) · [Filter version history](https://heasarc.gsfc.nasa.gov/docs/nicer/analysis_threads/filter-files/)
+
+HEASARC packages observations by month and observation ID. Catalogue start and stop times make it possible to select development sequences without requesting an event file from an independent period. The scoped query below matched the exact archive target name `PSR_J0030+0451`. It uses 2019–2020 for illustrative fit and 2021–2022 for confirmation. No selected sequence crosses one of those boundaries. Leave 2023 unopened as a candidate holdout. The May 2023 light leak needs separate consideration before any holdout can be registered. [Archive layout](https://heasarc.gsfc.nasa.gov/docs/nicer/archive/nicer_archivestart.html) · [Catalogue fields](https://heasarc.gsfc.nasa.gov/W3Browse/nicer/nicermastr.html) · [Light leak start date](https://heasarc.gsfc.nasa.gov/docs/nicer/analysis_threads/light-leak-overview/)
+
+| NICER development metadata | Sequence envelopes | Dates touched | 60-second cutoff ceiling |
+| --- | ---: | ---: | ---: |
+| 2019–2020 fit | 199 | 199 | 112,668 |
+| 2021–2022 confirmation | 211 | 212 | 126,138 |
+
+Dates count all days touched by the outer catalogue ranges. The ceiling rounds each sequence's bounds outward to whole seconds, counts possible spaced cutoffs and sums over envelopes, allowing double counting if they overlap. Gaps, pointing restrictions, detector status, reception losses and invalid history or outcome windows can only reduce the usable count. The numerical gates remain plausible, with eligible days and arrivals still unverified.
+
+Repeat the bounded catalogue check using the public TAP endpoint. The response contains only start and stop metadata. [HEASARC TAP instructions](https://heasarc.gsfc.nasa.gov/docs/archive/vo/instructions.html)
+
+```sh
+set -o pipefail
+curl -fsS --max-time 20 --max-filesize 120000 --get \
+  'https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync' \
+  --data-urlencode 'REQUEST=doQuery' --data-urlencode 'LANG=ADQL' \
+  --data-urlencode "QUERY=SELECT time, end_time FROM nicermastr WHERE time >= 58484 AND time < 59945 AND name = 'PSR_J0030+0451'" |
+  PYTHONDONTWRITEBYTECODE=1 python3.10 -c '
+import base64
+import math
+import struct
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.stdin).getroot()
+statuses = [node.get("value") for node in root.findall(".//{*}INFO")
+            if node.get("name") == "QUERY_STATUS"]
+assert statuses == ["OK"]
+fields = [(node.get("name"), node.get("datatype"))
+          for node in root.findall(".//{*}FIELD")]
+assert fields == [("time", "double"), ("end_time", "double")]
+stream = root.find(".//{*}BINARY/{*}STREAM")
+raw = base64.b64decode("".join(stream.text.split()), validate=True)
+rows = list(struct.iter_unpack(">dd", raw))
+assert all(math.isfinite(start) and math.isfinite(stop)
+           and 58484 <= start <= stop < 59945 for start, stop in rows)
+for low, high in ((58484, 59215), (59215, 59945)):
+    spans = [(start, stop) for start, stop in rows if low <= start < high]
+    assert all(stop < high for start, stop in spans)
+    days = {day for start, stop in spans
+            for day in range(math.floor(start), math.floor(stop) + 1)}
+    ceiling = sum(1 + (math.ceil(stop * 86400) - math.floor(start * 86400)) // 60
+                  for start, stop in spans)
+    print(low, high, len(spans), len(days), ceiling)
+'
+```
+
+⭕️ [Pending] For NICER, resolve capture-to-receipt timing first. `Public_Date` is the date of public release per sequence, and the archive describes a validation period after collection and processing. No per-event first-receipt timestamp or bound at the prediction cutoff was established. Reopen only with evidence that ties the telemetry timeline and loss masks to the archived sequence and bounds availability, followed by a dated inventory of one detector under one operating configuration. Recurring exact current states, contrasting histories and both delayed classes remain unverified. Keep the existing 180-day and 70,212-arrival gates, negative results and all test seals. This screen retrieved no event files and ran no learner. [Catalogue metadata](https://heasarc.gsfc.nasa.gov/W3Browse/nicer/nicermastr.html) · [Validation and release](https://heasarc.gsfc.nasa.gov/docs/nicer/nicer_archive.html)
+
+日本語　Kamech I1の元の転倒時刻と既知の故障区間を確認した。開発期間だけの取得と乾燥時の配信の完全性は未確認。NICERの公開目録は学習候補199日、確認候補212日に及び、60秒間隔の到着上限はそれぞれ112,668件と126,138件。検出器の稼働・欠落を示す仕様はあるが、予測時点までの到着を裏づける資料が揃うまで取得を保留する。
+
+简体中文　确认了Kamech I1的原始翻斗时刻与已知故障区间。仅下载开发期和无雨时的传输完整性尚未验证。NICER目录覆盖199个拟合候选日与212个确认候选日，按60秒间隔计算的上限分别为112,668和126,138条。待核实探测器运行、丢失记录和预测截止时的可用性后再获取观测数据。
