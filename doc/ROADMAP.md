@@ -11,7 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#nalma-hospital-station-coverage-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -184,7 +184,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened NASA's North Alabama Lightning Mapping Array (NALMA) hospital receiver. Each of January 1 and October 1, 2022 has 144 distinct listed ten-minute files. The instrument design describes per-second diagnostic headers and GPS-based pulse times. [Source and two-day metadata check](ROADMAP_NEXT_READINESS.md#nalma-hospital-station-coverage-screen)
 
-🟠 [Next] Prioritize the NALMA hospital station's 2022 raw format and dated engineering logs. Verify whether the archive preserves per-second coverage, receiver configuration and loss indicators sufficient to distinguish zero detected pulses from a gap. Confirm outcome coverage before an annual inventory or development acquisition. [Coverage decision](ROADMAP_NEXT_READINESS.md#nalma-hospital-station-coverage-screen) · [Candidate selection and controls](#timing-and-delayed-branch-credit)
+⭕️ [Pending] Hold NALMA hospital acquisition. Two detailed NASA granule records list the observation files. A separate trigger-health log is documented for another LMA deployment. Station J's 2022 raw header and diagnostic retention, firmware history and continuous coverage remain unverified. [Format follow-up](ROADMAP_NEXT_READINESS.md#nalma-hospital-diagnostic-format-follow-up)
+
+🟢 [Done] Screened LIGO Hanford (H1) with public operating segments and the Gravity Spy file catalogue. O2 and O3a are independently packaged. Hanford strain is listed on 216 fit and 183 confirmation UTC dates. The respective 60-second-spacing ceilings are 227,641 and 187,260 cutoffs before trigger-processing, history and outcome exclusions. [Coverage checker and source audit](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen)
+
+🟠 [Next] For Hanford, seek producer-published Omicron job coverage, timing and export provenance for O2 and O3a. Confirm fully processed quiet windows, trigger availability at the prediction cutoff, and comparable trigger rules across runs before a development audit. Keep O3b sealed. [Outstanding evidence](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen) · [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

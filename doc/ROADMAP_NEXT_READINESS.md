@@ -1548,3 +1548,43 @@ At one cutoff per minute, continuous coverage would permit **393,120 fit** and *
 日本語　北アラバマのhospital受信局で、2022年の訓練・確認開始日に10分ファイルが各144件あることを目録で確認。GPS時刻と毎秒診断を持つ機器設計は確認できた。保存ファイルでの診断の保持、受信設定の履歴、無検出と欠測の区別を確認するまで取得は保留する。
 
 简体中文　目录显示北阿拉巴马hospital接收站在2022年训练期和确认期的首日均有144个十分钟文件。设备设计包含GPS时间和每秒诊断。待核实档案是否保留诊断、接收机配置历史以及零触发与缺测的区分后，再评估获取。
+
+### NALMA hospital diagnostic format follow-up
+
+🟢 [Done] Checked the two previously sampled opening granules in NASA's detailed UMM catalogue. Each names one compressed observation file identified as ASCII, gives the same nominal ten-minute envelope as the basic catalogue and lists no separately archived station-health file or per-second diagnostics in the metadata. The NALMA guide gives field layouts for the processed network sources. Its raw subsection identifies station-separated files but leaves their record layout undocumented. [January UMM record](https://cmr.earthdata.nasa.gov/search/concepts/G2194882307-GHRC_DAAC.umm_json) · [October UMM record](https://cmr.earthdata.nasa.gov/search/concepts/G2495541065-GHRC_DAAC.umm_json) · [Raw data guide](https://ghrc.nsstc.nasa.gov/pub/lma/nalmaraw/doc/nalma_dataset.pdf#page=4)
+
+The published LMA board design describes GPS timing, short peak-selection windows and a diagnostic header at the start of each second. A different deployment's operator documentation shows that firmware, threshold, trigger count and GPS status can also be saved through a separate trigger-log daemon. The sample catalogue entries do not show how the NASA export handles those records. Neither the station health index nor the reviewed format documents supply a dated station J decoder, runtime configuration or trigger journal for 2022. [LMA instrument design, Appendix A](https://doi.org/10.1029/2004JD004549) · [Houston LMA status field definitions](https://lightning.geos.tamu.edu/hlma/desc.html) · [NALMA health index](https://lightning.nsstc.nasa.gov/lma/nalma/overview/index.php?template=statusmain)
+
+⭕️ [Pending] Hold the hospital series. Reopen when a dated station J specification or retained engineering log can demonstrate complete zero-trigger seconds and identify dropped records, clocks and receiver changes. Two listed dates do not establish the 180 eligible fit days or 70,212 arrivals. The 2023 holdout stays sealed.
+
+日本語　NASAの詳細目録2件とLMAの運用資料を照合した。別のLMA局では観測と毎秒の診断を分けて記録している。hospital局の2022年版で診断が保持されるか不明のため取得を保留する。
+
+简体中文　核对两份NASA详细目录和LMA运行文档。另一处LMA部署分别记录观测和每秒诊断。hospital站2022年的档案是否保留诊断仍待确认，暂缓获取。
+
+### LIGO Hanford trigger coverage screen
+
+🟢 [Done] Screened Hanford H1 as a fresh asynchronous source. Use O2 for illustrative fit, O3a for confirmation and O3b as a separate sealed test. Gravity Spy publishes run- and detector-specific CSVs that preserve native Omicron trigger timing fields, including GPS peak and start times to nanosecond fields, and describe the release selection as SNR greater than 7.5 and peak frequency 10–2048 Hz. The two development files are listed at 73.1 MB and 90.2 MB with separate checksums. A future candidate could form an exact integer count from accepted triggers and ask whether another trigger occurs in the fixed delayed outcome window. This would predict instrument trigger activity. Freeze the precise counting and timing rule only after complete trigger processing is established. [Trigger catalogue and schema](https://zenodo.org/records/5649212) · [Producer paper, §2](https://doi.org/10.1088/1361-6382/acb633)
+
+**Development coverage.** Queried only `H1_DATA`, the published strain availability flag, over the documented run bounds. Each GPS span was treated as half-open. The checker counts UTC dates intersected by at least one span and includes the 2016 leap second in date boundaries. At 60-second minimum spacing, each span of length `n` seconds contributes at most `ceil(n/60)` cutoffs. Summing this can overcount where two spans are less than 60 seconds apart. Both ceilings are calculated before any history, delayed-outcome or quality exclusions. [GWOSC timeline definitions](https://gwosc.org/timeline/) · [O2 bounds](https://gwosc.org/api/v2/runs/O2) · [O3a bounds](https://gwosc.org/api/v2/runs/O3a) · [GPS/UTC leap-second documentation](https://www.cnmoc.usff.navy.mil/Our-Commands/United-States-Naval-Observatory/Precise-Time-Department/Global-Positioning-System/USNO-GPS-Time-Transfer/Leap-Seconds/)
+
+| Run | Disjoint availability spans | Available seconds | UTC dates touched | 60-second cutoff ceiling |
+| --- | ---: | ---: | ---: | ---: |
+| O2 fit | 828 | 13,634,391 | 216 | 227,641 |
+| O3a confirmation | 545 | 11,218,675 | 183 | 187,260 |
+
+O2 has only about 157.8 full-day equivalents of available strain, spread across 216 UTC dates. The date count is an upper bound on eligible dates. Across development the cutoff ceiling is 414,901. These bounds allow the existing 180 eligible fit dates and 70,212 arrivals in principle, subject to history, coverage and labels. Repeat the metadata check from the repository root with the two bounded endpoints. The checker verifies the source identity, half-open bounds and strictly ordered disjoint spans, and returns a SHA-256 over the compact segment list. [Checker](../scripts/eval/gwosc_h1_coverage.py) · [Boundary tests](../tests/test_gwosc_h1_coverage.py)
+
+```sh
+curl -fsSL --max-filesize 1048576 'https://gwosc.org/timeline/segments/json/O2/H1_DATA/1164556817/23176801/' |
+  PYTHONDONTWRITEBYTECODE=1 python3.10 scripts/eval/gwosc_h1_coverage.py O2
+curl -fsSL --max-filesize 1048576 'https://gwosc.org/timeline/segments/json/O3a/H1_DATA/1238166018/15811200/' |
+  PYTHONDONTWRITEBYTECODE=1 python3.10 scripts/eval/gwosc_h1_coverage.py O3a
+```
+
+The segment digests are `7edd1a13a5238dca2c9c500bbc37dbb5ee88c4aaaff0616ccccdcaaceec8e8b8` for O2 and `5aff3b2570fcc1a73128f1b5807e133eac9fdfeafd866394fefb3ee0310104ff` for O3a.
+
+⭕️ [Pending] Hold the trigger CSV acquisition. Published strain availability cannot identify windows that Omicron actually analysed and exported. Omicron documentation distinguishes requested segments from saved trigger spans and documents an option to suppress a file when trigger rate exceeds a limit. The reviewed evidence does not establish the O2/O3a historical settings, successful processing and export for windows with zero rows, or a bound on when a trigger became available relative to its peak. Use dated job/segment receipts to resolve these questions and the cross-run configuration before preregistering a development support audit. Both delayed classes and exact-state recurrence remain unverified. Only coverage metadata and documentation were queried. Prior negative results, matched controls and all test seals remain in force. [Omicron segment handling](https://virgo.docs.ligo.org/virgoapp/Omicron/omicron_8cc.html) · [Omicron output documentation](https://virgo.docs.ligo.org/virgoapp/Omicron/classOmicron.html)
+
+日本語　Hanfordの公開稼働区間から訓練216日・確認183日に波形の掲載を確認した。60秒間隔の開発上限は414,901件。無検出と解析・出力の欠測の区別、および予測時刻までの検出情報の到着が未確認のため、CSV取得を保留しO3bを封印する。
+
+简体中文　Hanford公开区间显示训练期216天、确认期183天有波形覆盖。按60秒最小间隔，开发期上限为414,901条。零触发与分析或导出缺失的区分、触发可用时间仍待核实，暂缓获取CSV并封存O3b。
