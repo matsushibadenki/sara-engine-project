@@ -1,4 +1,6 @@
 """Calendar capacity for metadata-only source screening."""
+from itertools import chain
+
 from .source_metadata_feasibility import calendar_envelope, positive_integer
 
 MIN_CUTOFF_SPACING = 60
@@ -44,6 +46,37 @@ def _merged_spans(spans):
         else:
             merged.append((start, stop))
     return merged
+
+
+def catalogued_arrival_ceiling(envelopes, split_start, split_stop, *, catalogue_scope):
+    """Bound a path whose observation inventory is exhaustive only in catalogue_scope.
+
+    The scope consists of half-open integer-second intervals. Outside its union,
+    every second may have an observation available in time. Supply envelopes
+    for every possible observation within the scope, keeping unknown release
+    times as None. A snapshot or an aggregate availability metric is insufficient
+    evidence for specifying a complete scope interval.
+    """
+    if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
+        raise ValueError("Expected an increasing integer split")
+
+    scope = []
+    for start, stop in catalogue_scope:
+        if (type(start) is not int or type(stop) is not int
+                or not split_start <= start < stop <= split_stop):
+            raise ValueError("Expected an integer catalogue interval inside the split")
+        scope.append((start, stop))
+
+    unknown = []
+    cursor = split_start
+    for start, stop in _merged_spans(scope):
+        if cursor < start:
+            unknown.append((cursor, start, None))
+        cursor = stop
+    if cursor < split_stop:
+        unknown.append((cursor, split_stop, None))
+
+    return delayed_arrival_ceiling(chain(envelopes, unknown), split_start, split_stop)
 
 
 def delayed_arrival_ceiling(envelopes, split_start, split_stop):

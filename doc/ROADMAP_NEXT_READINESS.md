@@ -1843,3 +1843,62 @@ curl -fsS --max-time 20 --max-filesize 150000 --get \
 日本語　元の観測時刻と記録が公開され得る最も早い時刻から、期限内に利用可能な件数の上限を計算する検証を実装した。NICERの公開配信経路は学習・確認とも上限0件。地上での受信時刻は未確定で、独立課題、既存の負の結果、2023年を含むテスト封印を維持する。
 
 简体中文　实现了按原始观测时刻与最早可用时刻计算的截止时限上限。NICER公开档案路径在拟合期和确认期的上限均为0条。地面接收时间仍待核实，保留独立任务门槛、既有负结果和包括2023年在内的测试封存。
+
+### EarthScope receipt snapshots and partial catalogue screening
+
+**Scope before implementation and queries.** Candidate `IU.ANMO.00.BHZ` is a single EarthScope channel. Use January–September 2022 as illustrative fit, October–December 2022 as confirmation and keep 2023 sealed. Check the channel metadata over 2022 and the `data_latency` and `percent_availability` metadata for the first UTC date of each split, 2022-01-01 and 2022-10-01. Limit the screen to those five metadata responses, each at most 16,384 bytes. Inspect whether the latency reports certify contiguous receipt or describe isolated samples, and whether archive coverage is tied to the same real-time receipts. Hold acquisition and full inventory if either is unresolved. [Station inventory](https://ngf.earthscope.org/mda/IU/ANMO/) · [Latency calculation](https://service.earthscope.org/mustang/metrics/docs/1/desc/data_latency/) · [MUSTANG query specification](https://service.earthscope.org/mustang/measurements/1/)
+
+Add a deadline-ceiling entry point for partial catalogues. Accept explicit half-open intervals over which the catalogue exhaustively lists the observations on one named path. Outside their union, preserve the possibility of an observation and timely receipt at every tick. Within the documented scope, keep any observation whose receipt time is unknown. Reuse the existing 60-second spacing and 300–600-second result timing, including pairs that cross a catalogue-scope boundary within the same split. A polling instant, an archive percentage or a missing HTTP response cannot certify a catalogue interval. Validate no scope, full scope, overlapping scopes, a result crossing an unknown gap and invalid split boundaries. All existing support gates, negative results and test seals remain in force. The audit reads metadata only and performs no prediction, scoring or resource measurement.
+
+🟢 [Done] EarthScope's development-only station query returned one channel epoch beginning `2018-07-09T20:45:00` for a Streckeisen STS-6A VBB seismometer at 40 Hz. The count series can be requested by channel and window. The station metadata describes the channel epoch. It supplies no proof of minute-by-minute observation or delivery. The two development probes and the station record totalled 1,854 bytes. [Channel metadata](https://ngf.earthscope.org/mda/IU/ANMO/) · [Window selection](https://service.earthscope.org/fdsnws/dataselect/docs/1/help/) · [Native instrument counts](https://ngf.earthscope.org/ds/support/faq/6/what-is-a-count-in-timeseries-data/)
+
+| UTC date | `R` latency snapshots | Latency values (s) | Largest gap between snapshots (s) | `M` archive availability |
+| --- | ---: | ---: | ---: | ---: |
+| 2022-01-01 | 6 | 3–11 | 14,452 | 100.000% |
+| 2022-10-01 | 6 | 3–12 | 14,464 | 100.000% |
+
+**Receipt provenance.** The latency documentation defines the value using the latest sample's observation time and its availability at the data centre. `start` and `end` give the poll time. `lddate` belongs to loading the metric. The public rows carry neither a record ID for that latest sample nor a bound covering other records between polls. The archive availability is calculated on the merged `M` series. The API gives no link from complete retrospective coverage to initial live receipts in the `R` series. An on-time poll and a full archived day can coexist with a late or backfilled interval. These metadata give no exhaustive scope for timely receipt. [Latency fields](https://service.earthscope.org/mustang/metrics/docs/1/desc/data_latency/) · [Realtime versus merged archive quality](https://service.earthscope.org/mustang/metrics/docs/1/help/) · [EarthScope receipt and service latency](https://ds.iris.edu/ds/nodes/dmc/data/latency/)
+
+🟢 [Done] The [partial-catalogue function](../src/sara_engine/evaluation/calendar_slot_ceiling.py) runs the existing solver with optimistic envelopes in each unverified gap. A single solver counts cutoffs across covered and uncovered intervals. The [NICER runner](../scripts/eval/nicer_public_timing_ceiling.py) now passes its confirmed catalogue scope explicitly and still yields zero through the public archive. EarthScope's empty certified scope leaves optimistic ceilings of **393,115 fit cutoffs** and **132,475 confirmation cutoffs**, given every second could be observed and timely and leaving room for a result before the split end. These bounds give no evidence for 180 eligible fit days, 70,212 arrivals, exact recurrence or paired history and class support. Hold acquisition until joined record-level evidence or a certified completeness timeline is available. Preserve the 2023 candidate holdout and earlier seals.
+
+The 171 targeted tests passed. They include nine partial-catalogue counterexamples and the earlier deadline and full-catalogue checks. The bounded EarthScope probe and NICER public-route replay reproduced the reported values.
+
+To reproduce, query [FDSN Station](https://service.earthscope.org/fdsnws/station/1/query?net=IU&sta=ANMO&loc=00&cha=BHZ&starttime=2022-01-01&endtime=2022-12-31T23%3A59%3A59&level=channel&format=text) and [MUSTANG Measurements](https://service.earthscope.org/mustang/measurements/1/). Use `net=IU&sta=ANMO&loc=00&cha=BHZ&format=csv` for the metrics, with `timewindow=2022-01-01,2022-01-02` or `timewindow=2022-10-01,2022-10-02` and one `metric` per response. Save the four responses as `workspace/earthscope_metadata_2022/{date}_{metric}.csv`. The check verifies recorded scope and keeps unknown seconds in the bound.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. python3.10 - <<'PYTHON'
+import csv
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from sara_engine.evaluation.calendar_slot_ceiling import catalogued_arrival_ceiling
+from sara_engine.utils.project_paths import workspace_path
+
+for first, last in (('2022-01-01', '2022-10-01'), ('2022-10-01', '2023-01-01')):
+    begin = date.fromisoformat(first)
+    rows = {}
+    for metric in ('data_latency', 'percent_availability'):
+        path = Path(workspace_path('earthscope_metadata_2022', f'{first}_{metric}.csv'))
+        with path.open(newline='') as stream:
+            next(stream)
+            rows[metric] = list(csv.DictReader(stream))
+    polls = rows['data_latency']
+    assert len(polls) == 6 and all(r['target'] == 'IU.ANMO.00.BHZ.R' for r in polls)
+    assert all(r['start'] == r['end'] for r in polls)
+    times = sorted(datetime.strptime(r['start'], '%Y/%m/%d %H:%M:%S') for r in polls)
+    assert len(set(times)) == len(times) and all(t.date() == begin for t in times)
+    lags = [int(r['value']) for r in polls]
+    archive, = rows['percent_availability']
+    assert archive['target'] == 'IU.ANMO.00.BHZ.M'
+    assert datetime.strptime(archive['start'], '%Y/%m/%d %H:%M:%S') == datetime.combine(begin, datetime.min.time())
+    assert datetime.strptime(archive['end'], '%Y/%m/%d %H:%M:%S') == datetime.combine(begin, datetime.min.time()) + timedelta(seconds=86399)
+    duration = (date.fromisoformat(last) - begin).days * 86400
+    ceiling = catalogued_arrival_ceiling([], 0, duration, catalogue_scope=[])
+    gap = max(int((b - a).total_seconds()) for a, b in zip(times, times[1:]))
+    print(first, len(polls), min(lags), max(lags), gap, archive['value'], ceiling)
+PYTHON
+```
+
+日本語　EarthScopeの2日を確認した。保存波形の可用率は両日100%だったが、実時間の遅延は各日6回の点測定であり、その間の受信は未確認。未照合の区間を残す上限判定を実装し、受信時刻と観測を結び付けられるデータ源を引き続き優先する。
+
+简体中文　核查了EarthScope两天的元数据。归档可用率均为100%，实时延迟每天仅有六次快照，无法验证其间的接收。实现了保留未核查区间的上限计算，后续优先寻找可将原始观测与历史接收记录对应的独立数据源。

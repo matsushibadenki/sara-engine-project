@@ -9,7 +9,7 @@ import struct
 import sys
 from xml.etree import ElementTree
 
-from sara_engine.evaluation.calendar_slot_ceiling import delayed_arrival_ceiling
+from sara_engine.evaluation.calendar_slot_ceiling import catalogued_arrival_ceiling
 from sara_engine.evaluation.source_metadata_feasibility import TARGET
 
 
@@ -66,13 +66,15 @@ def summarize(payload):
         if len(spans) != expected_count:
             raise ValueError(f"Unexpected catalogue size for {split}")
         start, stop = low * SECONDS_PER_DAY, high * SECONDS_PER_DAY
-        public_ceiling = delayed_arrival_ceiling(spans, start, stop)
+        catalogue_scope = [(start, stop)]
+        public_ceiling = catalogued_arrival_ceiling(spans, start, stop, catalogue_scope=catalogue_scope)
         result[split] = {
             "sequences": len(spans),
             "public_archive_arrival_ceiling": public_ceiling,
             "public_archive_ceiling_below_target": public_ceiling < TARGET,
-            "arrival_ceiling_if_timing_unknown": delayed_arrival_ceiling(
-                ((begin, end, None) for begin, end, _ in spans), start, stop
+            "arrival_ceiling_if_timing_unknown": catalogued_arrival_ceiling(
+                ((begin, end, None) for begin, end, _ in spans), start, stop,
+                catalogue_scope=catalogue_scope,
             ),
         }
     return {

@@ -3,7 +3,11 @@ from random import Random
 
 import pytest
 
-from sara_engine.evaluation.calendar_slot_ceiling import complete_interval_ceiling, delayed_arrival_ceiling
+from sara_engine.evaluation.calendar_slot_ceiling import (
+    catalogued_arrival_ceiling,
+    complete_interval_ceiling,
+    delayed_arrival_ceiling,
+)
 
 
 def test_calendar_slot_ceiling_includes_both_dates_and_leap_day():
@@ -87,3 +91,35 @@ def test_delayed_ceiling_matches_direct_tick_reference():
             best[index] = max(best[index + 1], 1 + best[next_index])
 
         assert delayed_arrival_ceiling(spans, -20, 1020) == best[0]
+
+
+def test_partial_catalogue_with_no_scope_keeps_all_possible_seconds():
+    assert catalogued_arrival_ceiling([], 0, 1200, catalogue_scope=[]) == 15
+    assert catalogued_arrival_ceiling([(0, 1, 900)], 0, 1200, catalogue_scope=[]) == 15
+
+
+def test_partial_catalogue_full_scope_preserves_existing_ceiling():
+    envelopes = [(0, 1, None), (400, 401, 600)]
+    scope = [(300, 1000), (300, 1000), (0, 301), (1000, 1200)]
+    assert catalogued_arrival_ceiling(envelopes, 0, 1200, catalogue_scope=scope) == 1
+    assert catalogued_arrival_ceiling([], 0, 1200, catalogue_scope=scope) == 0
+
+
+def test_partial_catalogue_allows_pairs_on_opposite_sides_of_scope():
+    assert catalogued_arrival_ceiling(
+        [(0, 1, 0)], 0, 1200, catalogue_scope=[(0, 300), (301, 1200)]
+    ) == 1
+    assert catalogued_arrival_ceiling(
+        [(300, 301, 300)], 0, 1200, catalogue_scope=[(1, 1200)]
+    ) == 1
+
+
+def test_partial_catalogue_spaces_cutoffs_across_separate_gaps():
+    scope = [(1, 40), (41, 300), (301, 340), (341, 1200)]
+    assert catalogued_arrival_ceiling([], 0, 1200, catalogue_scope=scope) == 1
+
+
+@pytest.mark.parametrize("scope", [[(-1, 1)], [(3, 1201)], [(1, 1)], [(False, 3)], [(0, 1.0)]])
+def test_partial_catalogue_refuses_invalid_scope(scope):
+    with pytest.raises(ValueError, match="integer catalogue interval"):
+        catalogued_arrival_ceiling([], 0, 1200, catalogue_scope=scope)
