@@ -1902,3 +1902,42 @@ PYTHON
 日本語　EarthScopeの2日を確認した。保存波形の可用率は両日100%だったが、実時間の遅延は各日6回の点測定であり、その間の受信は未確認。未照合の区間を残す上限判定を実装し、受信時刻と観測を結び付けられるデータ源を引き続き優先する。
 
 简体中文　核查了EarthScope两天的元数据。归档可用率均为100%，实时延迟每天仅有六次快照，无法验证其间的接收。实现了保留未核查区间的上限计算，后续优先寻找可将原始观测与历史接收记录对应的独立数据源。
+
+### SEPTA capture timing in the GTFS-RT archive
+
+**Scope before implementation and probes.** Review one exact VehiclePositions feed, `https://www3.septa.org/gtfsrt/septa-pa-us/Vehicle/rtVehiclePosition.pb`, archived by gtfsrt.io. Use 2026-03-01 through 2026-08-31 as illustrative fit and 2026-09-01 through 2026-11-30 as confirmation. Leave December 2026 onward sealed. Query only the four boundary dates with HTTPS `HEAD` on the public daily Parquet objects, one request per date with a 15-second limit, no redirects and zero payload bytes. A valid object establishes partition presence. Proof of complete receipt needs the raw snapshot and receiver timeline, including empty or missed captures and repeated messages. Use the official GTFS specification and collector source for timing and field semantics. Stop before the full inventory if the provenance gate remains unresolved.
+
+Implement a pure three-way check for a single receipt on the named collector path. Accept independently supported inclusive earliest and latest availability bounds in one integer clock. Completion by the inclusive deadline proves timeliness for that copy. An earliest bound strictly after the deadline proves lateness for that copy. Missing or straddling bounds leave timeliness unknown. A request-start timestamp is an earliest bound. A verified response completion bounds availability from above. Retain missing values and reject inverted bounds and invalid clock types. Verify the deadline boundary, missing values and a poll that begins before the deadline and completes after it. Apply no observations, scoring, learning, resource measurement or changes to the existing 60-second spacing, 300–600-second delayed-result contract, support criteria, prior results or test seals. [GTFS realtime](https://gtfs.org/documentation/realtime/reference/) · [Archive object and capture contract](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/specs/behaviors/published-artifacts.md)
+
+🟢 [Done] The four development boundary `HEAD` responses were HTTP 200 with the following sizes and generation identifiers. Their listed sizes total 396,187,920 bytes. The probe transferred zero observation payload bytes. The provider partitions by UTC fetch date. A complete development review would still need to check every underlying observation's time against the split, since a fetch can carry an older or corrected report. [Storage rules](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/specs/behaviors/published-artifacts.md)
+
+| UTC partition | Size from `Content-Length` (bytes) | Generation |
+| --- | ---: | --- |
+| 2026-03-01 | 59,050,471 | `1772419620521710` |
+| 2026-08-31 | 93,084,688 | `1788234344330864` |
+| 2026-09-01 | 95,718,708 | `1788320604242224` |
+| 2026-11-30 | 148,334,053 | `1796099934263220` |
+
+```sh
+set -o pipefail
+feed_key="$(python3.10 -c 'import base64; print(base64.urlsafe_b64encode(b"https://www3.septa.org/gtfsrt/septa-pa-us/Vehicle/rtVehiclePosition.pb").decode().rstrip("="))')"
+for day in 2026-03-01 2026-08-31 2026-09-01 2026-11-30; do
+  printf '%s\n' "$day"
+  curl -sS --max-time 15 --head "https://storage.googleapis.com/parquet.gtfsrt.io/vehicle_positions/date=$day/base64url=$feed_key/data.parquet" |
+    rg -i '^(HTTP/|content-length:|x-goog-generation:)'
+done
+```
+
+**Clock and status provenance.** The current public compactor distinguishes `timestamp` (when the vehicle position was measured), `feed_timestamp` (when the feed was generated) and `fetch_timestamp` (start of the HTTP capture attempt). Its collector measures duration after it receives the response. The duration goes into a private raw sidecar. The public compactor reads only `fetch_timestamp` from that sidecar and emits null when the time cannot be read. Historical version and null rates remain unverified. A Parquet object's HTTP modification time belongs to that distributed object. The source code and partition headers give no per-copy receipt-completion bound in the public Parquet table. [GTFS reference](https://gtfs.org/documentation/realtime/reference/#message-vehicleposition) · [Collector fetch order](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/src/gtfs_rt_archiver/fetcher.py#L101-L155) · [Compactor reads and fields](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/src/dagster_pipeline/defs/assets/compaction.py#L274-L363) · [Raw sidecar and archive access](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/specs/behaviors/published-artifacts.md#retention-and-access)
+
+Vehicle positions can carry explicit `STOPPED_AT` and `IN_TRANSIT_TO` statuses. The GTFS convention also supplies a default interpretation when `current_status` is missing. A future audit must require explicit status and a valid stop sequence for an observed result. Repeated snapshots can replicate one measurement. Missed captures, empty snapshots with no vehicle rows and skipped corrupt snapshots cannot be resolved from partition presence or vehicle disappearance. Trip-update predictions supply no observed stop outcome. The 184 fit and 91 confirmation calendar days allow optimistic ceilings of 264,955 and 131,035 cutoffs under the existing timing, respectively. These figures establish no eligible dates, arrivals or opposing histories. Hold acquisition and keep December 2026 onward sealed. [Explicit GTFS status fields](https://gtfs.org/documentation/realtime/reference/#message-vehicleposition) · [Compaction grain and missing-file rules](https://github.com/JarvusInnovations/gtfs-realtime-archiver/blob/develop/specs/behaviors/compaction.md)
+
+**Implemented.** The [receipt deadline check](../src/sara_engine/evaluation/receipt_deadline.py) operates on one copy on one validated clock, independently of the arrival-capacity upper bound. A fetch started at `599000 ms` with a `600000 ms` deadline stays `unknown` when no completion is certified. A confirmed availability upper bound of `600000 ms` yields `on_time`. A lower bound of `600001 ms` yields `late`. A straddling interval stays `unknown`. All 188 targeted tests passed on Python 3.10.22, including 17 new clock and deadline checks. The same receipt evidence and deadlines apply to SNN and event-driven scalar arms. These checks use synthetic metadata and preserve all earlier failures and test seals.
+
+#### Next source: Subway Data NYC
+
+The public raw archives are dated by New York calendar day and keep feed IDs, UTC download times and payload hashes in member names. In the reviewed Hoard downloader, the time is taken after reading the entire body and calculating the hash. Byte-identical responses can be deduplicated. Hoard's upstream hourly archives have a manifest of original and missing downloads. The daily exporter repacks GTFS files and adds a README. Public access to dated hourly manifests, the relevant deployed revision and capture gaps for one stable feed remain to be verified. Those checks take priority over counting daily files or using inferred departure journals. [Raw archive specification](https://subwaydata.nyc/programmatic-access) · [Member names](https://github.com/jamespfennell/subwaydata.nyc/blob/main/etl/gtfsrt_readme.md) · [Hoard timestamp source](https://github.com/jamespfennell/hoard/blob/fc5806759eca9713e5d92b975f4990e007790f4b/internal/tasks/download/download.go#L75-L105) · [Hourly manifest source](https://github.com/jamespfennell/hoard/blob/fc5806759eca9713e5d92b975f4990e007790f4b/internal/archive/manifest/manifest.go) · [Daily export source](https://github.com/jamespfennell/subwaydata.nyc/blob/main/etl/pipeline.go#L305-L386)
+
+日本語　SEPTAの開発境界4日のファイルを確認した。公開される取得時刻はHTTP要求の開始時刻で、完了時刻と欠落の証跡が不足しているため取得を保留する。期限内・期限外・不明の判定を実装した。次は応答本体の受信後に時刻を記録するSubway Data NYCの元アーカイブを優先する。
+
+简体中文　确认了SEPTA开发期四个边界日的文件。公开采集时间对应HTTP请求开始时间，完成时间和缺失证据尚待核实，因此暂缓获取。实现了按时、超时与未知三种判定。下一步优先核查在读完响应正文后记录时间的Subway Data NYC原始归档。
