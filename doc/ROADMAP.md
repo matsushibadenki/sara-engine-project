@@ -11,7 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#hanford-omicron-processing-and-availability-follow-up)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -188,7 +188,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened LIGO Hanford (H1) with public operating segments and the Gravity Spy file catalogue. O2 and O3a are independently packaged. Hanford strain is listed on 216 fit and 183 confirmation UTC dates. The respective 60-second-spacing ceilings are 227,641 and 187,260 cutoffs before trigger-processing, history and outcome exclusions. [Coverage checker and source audit](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen)
 
-🟠 [Next] For Hanford, seek producer-published Omicron job coverage, timing and export provenance for O2 and O3a. Confirm fully processed quiet windows, trigger availability at the prediction cutoff, and comparable trigger rules across runs before a development audit. Keep O3b sealed. [Outstanding evidence](ROADMAP_NEXT_READINESS.md#ligo-hanford-trigger-coverage-screen) · [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Compared Hanford's O3a public operating and strain segments. The operating flag includes 35,879 seconds beyond the public strain timeline. PyOmicron separately checks expected input and archived trigger-file spans. Gravity Spy's published fields carry event times and its release description gives trigger thresholds. [Coverage and export audit](ROADMAP_NEXT_READINESS.md#hanford-omicron-processing-and-availability-follow-up)
+
+⭕️ [Pending] Hold Hanford acquisition. Reopen on O2/O3a records that tie completed processing spans, including zero-trigger spans, and trigger availability times to the published files under comparable configurations. Keep O3b sealed. [Remaining evidence](ROADMAP_NEXT_READINESS.md#hanford-omicron-processing-and-availability-follow-up)
+
+🟠 [Next] Prioritize another asynchronous source with original event timestamps and published per-interval evidence of sensing and delivery through quiet periods. Check that evidence before auditing a full development inventory. Apply the existing date, arrival, exact-state and delayed-outcome support gates. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

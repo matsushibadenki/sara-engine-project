@@ -1588,3 +1588,58 @@ The segment digests are `7edd1a13a5238dca2c9c500bbc37dbb5ee88c4aaaff0616ccccdcaa
 日本語　Hanfordの公開稼働区間から訓練216日・確認183日に波形の掲載を確認した。60秒間隔の開発上限は414,901件。無検出と解析・出力の欠測の区別、および予測時刻までの検出情報の到着が未確認のため、CSV取得を保留しO3bを封印する。
 
 简体中文　Hanford公开区间显示训练期216天、确认期183天有波形覆盖。按60秒最小间隔，开发期上限为414,901条。零触发与分析或导出缺失的区分、触发可用时间仍待核实，暂缓获取CSV并封存O3b。
+
+### Hanford Omicron processing and availability follow-up
+
+🟢 [Done] Compared the published H1 O3a `ANALYSIS_READY` segment list for the auxiliary release against the previously checked `H1_DATA` public strain timeline. Both lists consist of disjoint, half-open GPS intervals within O3a. Every second of public strain falls within the supplied operating list. The operating list adds **35,879 seconds** (9 h 57 min 59 s) over the strain timeline. GWOSC also reports a **4,096-second** Hanford auxiliary-data outage due to a low-latency calibration failure. That entire interval falls inside both lists. It identifies an auxiliary-release gap and gives no determination of whether that same interval is present in the strain trigger export. [Auxiliary release and gap notice](https://gwosc.org/O3/auxiliary/) · [H1 O3a operating intervals](https://gwosc.org/static/data/O3/segs/H1-O3a-segments.csv) · [H1 O3a strain timeline](https://gwosc.org/timeline/segments/json/O3a/H1_DATA/1238166018/15811200/)
+
+| O3a H1 metadata | Spans | Covered GPS seconds |
+| --- | ---: | ---: |
+| Auxiliary release operating list | 521 | 11,254,554 |
+| Public strain availability | 545 | 11,218,675 |
+| Intersection | 545 | 11,218,675 |
+
+To reproduce the overlap check, save only the two metadata documents above as `workspace/gwosc_h1_o3a_analysis_ready.csv` and `workspace/gwosc_h1_o3a_coverage.json`. The checker in the previous section validates the strain timeline. The overlap below validates the known auxiliary gap against both lists. The downloaded operating CSV has SHA-256 `53f112fa454a7f4abd17dba1bd786535005369ef5122d028ab4fa17b8d366e81`.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3.10 - <<'PYTHON'
+import csv
+import json
+from pathlib import Path
+
+from scripts.eval.gwosc_h1_coverage import summarize
+
+workspace = Path("workspace")
+strain = json.loads((workspace / "gwosc_h1_o3a_coverage.json").read_text())
+with (workspace / "gwosc_h1_o3a_analysis_ready.csv").open(newline="") as stream:
+    operating = [list(map(int, row)) for row in csv.reader(stream)]
+edge = strain["start"] - 1
+for start, stop in operating:
+    assert edge < start < stop <= strain["end"]
+    edge = stop
+
+intersection = [
+    [max(begin, start), min(end, stop)]
+    for begin, end in strain["segments"]
+    for start, stop in operating
+    if max(begin, start) < min(end, stop)
+]
+assert summarize("O3a", strain)["covered_seconds"] == 11_218_675
+assert intersection == strain["segments"]
+assert len(operating) == 521
+assert sum(stop - start for start, stop in operating) == 11_254_554
+assert any(start <= 1239130112 < 1239134208 <= stop for start, stop in intersection)
+PYTHON
+```
+
+**Processing and export.** The public PyOmicron workflow intersects state periods with available input frames and can defer an active segment's tail. Its status tool derives expected trigger spans from padded frame/state intervals and compares them with archived files and pending files by channel and format. It checks interior gaps and overlaps separately from an unprocessed tail. The latency history records status snapshots. These source files describe how to audit the archive. They do not supply the historical H1 job or latency records. The public O2 status and O3a summary configuration describe detector state and sensitivity. The O3a glitch-rate supplement describes 2,048-second bins for a different threshold, SNR greater than 6.5. These products leave zero-trigger export coverage unresolved. [PyOmicron processing source blob](https://api.github.com/repos/gwpy/pyomicron/git/blobs/83bcffef3ad93818549a0f099d18dc62f115c0ad) · [Status source blob](https://api.github.com/repos/gwpy/pyomicron/git/blobs/05dd0d8607047e9c664daf5efe8bf431b290c477) · [O2 status](https://gwosc.org/summary_pages/detector_status/O2/) · [O3a status configuration](https://gwosc.org/detector_status/1238166018-1253977218/about/index.html) · [Glitch-rate supplement](https://dcc.ligo.org/ligo-t2000472/public) · [GWTC-2, Fig. 4](https://dcc.ligo.org/public/0166/P2000061/014/o3a_catalog.pdf#page=14)
+
+**Timing and selection.** Gravity Spy's public reader queries a caller-selected quality flag and reads available trigger files. Its default filter keeps SNR greater than or equal to 7.5. The catalogue describes a strict greater-than-7.5 selection. The export configuration and behavior at equality are unverified. The published CSV schema reports GPS event times without per-trigger first-availability times. Omicron's algorithm paper describes disk output within seconds in low-latency applications. The LIGO characterization paper reports around one hour for most channels in the managed workflow. Neither report certifies an upper availability lag for the H1 O2/O3a records used by Gravity Spy. A missing row can arise from processing or export gaps. The peak time alone cannot establish when a row was usable at a prediction cutoff. [Gravity Spy trigger reader](https://gravity-spy.github.io/_modules/gravityspy/table/events.html#Events.get_triggers) · [CSV release description](https://zenodo.org/records/5649212) · [Omicron, §4](https://arxiv.org/pdf/2007.11374#page=6) · [LIGO characterization, §3.1.4](https://iris.uniroma1.it/bitstream/11573/1624128/1/Davis_LIGO%20detector%20characterization_2021.pdf#page=12)
+
+⭕️ [Pending] Hold acquisition. Reopen with dated H1 O2/O3a processing and export records tied to the released files, with complete spans even when the trigger count is zero, input and filter versions, and first-availability times or a justified causal bound. The existing capacity ceiling of 414,901 cutoffs remains a strain-based upper bound. The 180 eligible fit dates, 70,212 usable arrivals, exact-state recurrence and paired histories with both delayed classes are unverified. Only public specifications, source code and development coverage metadata were inspected. O3b and earlier test periods remain sealed, and historical negative results and comparison conditions still apply.
+
+🟠 [Next] Screen a fresh asynchronous candidate for independently documented observation and delivery through quiet intervals before auditing the full development inventory. Require original event times and enough evidence to distinguish a valid no-event interval from interruption or delayed export.
+
+日本語　HanfordのO3aでは、観測可能フラグが公開波形より35,879秒長く、両方に含まれる4,096秒にも補助データの欠落があった。Omicronの処理・出力完了とトリガーの利用可能時刻をO2・O3aの実記録で照合できず、取得を保留する。
+
+简体中文　Hanford O3a运行标志比公开应变多覆盖35,879秒，两者共同覆盖的区间仍有4,096秒辅助数据缺失。尚无可将Omicron处理、导出及触发可用时间与O2和O3a发布文件对应的记录，暂缓获取。
