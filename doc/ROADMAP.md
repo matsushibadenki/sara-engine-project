@@ -11,7 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source and receipt check](ROADMAP_NEXT_READINESS.md#septa-capture-timing-in-the-gtfs-rt-archive)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest archive boundary and receipt check](ROADMAP_NEXT_READINESS.md#subway-data-nyc-capture-time-and-archive-boundary-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -214,7 +214,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold SEPTA acquisition and full inventory. Reopen with matching snapshot receipt-completion or a defensible upper latency bound, and dated evidence of capture completeness and explicit observed statuses. [Missing evidence](ROADMAP_NEXT_READINESS.md#septa-capture-timing-in-the-gtfs-rt-archive)
 
-🟠 [Next] Check Subway Data NYC's raw archive and Hoard manifests for one feed and a fixed development range. Hoard timestamps after reading the complete response body. Establish whether those per-copy times and evidence of missed or unchanged polls survive daily export before enumerating development files. Keep the exact state, history, class and coverage gates and matched event-driven controls. [Archive follow-up](ROADMAP_NEXT_READINESS.md#next-source-subway-data-nyc)
+🟢 [Done] Audited Subway Data NYC's `L` feed. Its published roster lists all 365 fit and 366 confirmation days, and six probed archive sizes match the index. The exporter can include a member stamped exactly at the next midnight. Implemented a half-open member-day check and a conservative receipt upper bound from the millisecond label. [Archive and timing audit](ROADMAP_NEXT_READINESS.md#subway-data-nyc-capture-time-and-archive-boundary-audit)
+
+⭕️ [Pending] Hold Subway Data NYC acquisition. Reopen with separately accessible development-only member and capture records, evidence linking the deployed collector to archived receipt stamps, and a timeline distinguishing unchanged responses, failed polls and downstream loss. Both the member and observation periods need seal checks. [Remaining source evidence](ROADMAP_NEXT_READINESS.md#subway-data-nyc-capture-time-and-archive-boundary-audit)
+
+🟠 [Next] Prioritize a source that publishes historical capture attempts or a verified completeness timeline separately from its observation payload. Verify receipt and observation clocks on a bounded probe before counting candidate windows. Keep the exact state, history, class and coverage gates and matched event-driven controls. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
