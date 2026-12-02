@@ -11,7 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#hanford-omicron-processing-and-availability-follow-up)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source audit](ROADMAP_NEXT_READINESS.md#dmi-bornholm-lightning-station-heartbeat-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -192,7 +192,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Hanford acquisition. Reopen on O2/O3a records that tie completed processing spans, including zero-trigger spans, and trigger availability times to the published files under comparable configurations. Keep O3b sealed. [Remaining evidence](ROADMAP_NEXT_READINESS.md#hanford-omicron-processing-and-availability-follow-up)
 
-🟠 [Next] Prioritize another asynchronous source with original event timestamps and published per-interval evidence of sensing and delivery through quiet periods. Check that evidence before auditing a full development inventory. Apply the existing date, arrival, exact-state and delayed-outcome support gates. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened the DMI lightning receiver at Bornholm Airport. Both 2022 development-boundary station queries returned the same current heartbeat. The sensor schema distinguishes event time from database creation, and date filtering permits a development-only request. [Station and delivery audit](ROADMAP_NEXT_READINESS.md#dmi-bornholm-lightning-station-heartbeat-audit)
+
+⭕️ [Pending] Hold Bornholm acquisition until dated receiver and ingest records show coverage through quiet intervals and give a bound on trigger availability. The 2023 candidate test period stays sealed. [Required evidence](ROADMAP_NEXT_READINESS.md#dmi-bornholm-lightning-station-heartbeat-audit)
+
+🟠 [Next] Screen a different asynchronous source whose historical files pair original timestamps with time-resolved receiver and ingestion status, or whose separate archive records both. Require evidence for both kinds of coverage before an annual inventory. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

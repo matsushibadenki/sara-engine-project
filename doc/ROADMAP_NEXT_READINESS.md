@@ -1643,3 +1643,48 @@ PYTHON
 日本語　HanfordのO3aでは、観測可能フラグが公開波形より35,879秒長く、両方に含まれる4,096秒にも補助データの欠落があった。Omicronの処理・出力完了とトリガーの利用可能時刻をO2・O3aの実記録で照合できず、取得を保留する。
 
 简体中文　Hanford O3a运行标志比公开应变多覆盖35,879秒，两者共同覆盖的区间仍有4,096秒辅助数据缺失。尚无可将Omicron处理、导出及触发可用时间与O2和O3a发布文件对应的记录，暂缓获取。
+
+### DMI Bornholm lightning station heartbeat audit
+
+🟢 [Done] Screened station 32249, sensor 2 (Bornholms Lufthavn), as an independent asynchronous source. DMI's `sensordata` collection describes detections at a single receiver and includes an integer stroke count, the observation time `observed` and database creation time `created`. A future task could count reported detections and predict whether a later window contains another detected stroke. That task requires evidence that the receiver and ingestion both covered the window. The specification gives the observation time format. Exact timing precision, event grouping and replay behavior for sensor 2 during development still need dated evidence. [Station and sensor definitions](https://www.dmi.dk/friedata/dokumentation/lightning-data) · [Sensor schema](https://www.dmi.dk/friedata/dokumentation/lightning-data-api)
+
+**Two dated station queries.** Used the first days of the illustrative splits, January–September 2022 for fit and October–December for confirmation, and reserved 2023 as a sealed candidate test. Both `status=Active` queries returned the same Bornholm feature ID `3880aa24-a46e-905c-744d-ab3a41b58268`, with `operationFrom` and `validFrom` at 2000-06-01 UTC, and both end fields null. The replies came from the same current snapshot and gave `lastHeartbeat=2026-12-02T07:58:26Z` for both historical dates. The station guide defines `datetime` against operational periods, and validity fields apply to versions of station metadata. The machine-readable API lists the current `heartbeatMaxAge` filter and has no heartbeat history resource. Neither the current heartbeat nor the open-ended station metadata record establishes historical sensing or receipt continuity. [January query](https://opendataapi.dmi.dk/v2/lightningdata/collections/station/items?status=Active&datetime=2022-01-01T00%3A00%3A00Z&limit=100) · [October query](https://opendataapi.dmi.dk/v2/lightningdata/collections/station/items?status=Active&datetime=2022-10-01T00%3A00%3A00Z&limit=100) · [Station history semantics](https://www.dmi.dk/friedata/dokumentation/stations-lists-explained) · [API specification](https://opendataapi.dmi.dk/v2/lightningdata/api)
+
+**Development access and release timing.** The official OpenAPI v2.0 document lists a date range and bounding box for `sensordata/items`, with no documented `sensorId` query parameter. A later audit could use a verified location filter and still check the sensor identity in each row. The date range includes both endpoints, so a future request must stop before the holdout boundary and pin the source precision. The 2022 bulk index lists the year and all 12 months. The index does not establish that the archives contain sensor 2 records or historical health logs. Use `created` to track database insertion. It carries no guarantee of first public availability, of timely delivery or of export completeness. DMI's documentation illustrates a triangulated record with creation more than 259 days after observation. That example describes a different collection and supplies no latency estimate for the single receiver. [API timing and filters](https://www.dmi.dk/friedata/dokumentation/lightning-data-api) · [2022 bulk index](https://opendataapi.dmi.dk/v2/lightningdata/bulk/2022/)
+
+Repeat the bounded station check by saving the two linked station responses as `workspace/dmi_lightning_station_20220101.json` and `workspace/dmi_lightning_station_20221001.json`. The check uses the query time in each response's self link and does not pin the live heartbeat value.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3.10 - <<'PYTHON'
+from datetime import datetime
+import json
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+station_ids = []
+for day in ("20220101", "20221001"):
+    pathname = Path("workspace") / f"dmi_lightning_station_{day}.json"
+    response = json.loads(pathname.read_text())
+    self_link, = (link["href"] for link in response["links"] if link["rel"] == "self")
+    query_time, = parse_qs(urlsplit(self_link).query)["datetime"]
+    assert query_time == datetime.strptime(day, "%Y%m%d").isoformat() + "Z"
+    station, = (
+        row for row in response["features"]
+        if row["properties"]["stationId"] == "32249"
+        and row["properties"]["sensorId"] == "2"
+    )
+    heartbeat = station["properties"]["lastHeartbeat"]
+    assert datetime.fromisoformat(heartbeat.replace("Z", "+00:00")) > datetime.fromisoformat(
+        query_time.replace("Z", "+00:00")
+    )
+    station_ids.append(station["id"])
+    print(query_time, station["id"], heartbeat)
+assert station_ids[0] == station_ids[1]
+PYTHON
+```
+
+⭕️ [Pending] For this same split the 60-second calendar ceiling is **393,120 fit** and **132,480 confirmation** cutoffs. The actual 180 eligible fit dates, 70,212 eligible arrivals, recurring exact states, contrasting histories and both delayed classes remain unverified. Reopen Bornholm only on a dated receiver and ingestion log with evidence of quiet-window coverage and availability at the cutoff. The SVK rain-gauge network illustrates a possible archive design with separate outage reports, but its archive requires owner or subscriber access and publishes minute accumulations. Continue screening independent sources with publicly documented historical coverage. Only metadata and specifications were read. No observation files or test-period data were accessed. Prior negative results and test seals stand. [SVK provider access policy](https://spildevandskomiteen.dk/organisation/regnmaalersystemet/) · [SVK report types](https://svk.dmi.dk/svk-nedboersdata)
+
+日本語　デンマークDMIのボーンホルム空港局を確認した。2022年の2照会は同じ2026年の最新ハートビートを返した。元の検出時刻とDB登録時刻は区別できるが、対象期間の無検出と欠測、予測時点までの配信を裏付ける履歴が未確認のため取得を保留する。
+
+简体中文　核查了丹麦DMI的博恩霍尔姆机场接收站。两次2022年查询均返回同一条2026年最新心跳。检测时间与入库时间可区分，但尚未验证历史静默区间的接收和入库完整性或预测时点的可用性，因此暂缓获取。
