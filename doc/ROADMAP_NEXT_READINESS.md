@@ -1751,3 +1751,63 @@ for low, high in ((58484, 59215), (59215, 59945)):
 日本語　Kamech I1の元の転倒時刻と既知の故障区間を確認した。開発期間だけの取得と乾燥時の配信の完全性は未確認。NICERの公開目録は学習候補199日、確認候補212日に及び、60秒間隔の到着上限はそれぞれ112,668件と126,138件。検出器の稼働・欠落を示す仕様はあるが、予測時点までの到着を裏づける資料が揃うまで取得を保留する。
 
 简体中文　确认了Kamech I1的原始翻斗时刻与已知故障区间。仅下载开发期和无雨时的传输完整性尚未验证。NICER目录覆盖199个拟合候选日与212个确认候选日，按60秒间隔计算的上限分别为112,668和126,138条。待核实探测器运行、丢失记录和预测截止时的可用性后再获取观测数据。
+
+### NICER receipt evidence and STEREO telemetry screen
+
+🟢 [Done] Followed the `PSR_J0030+0451` development sequences from spacecraft telemetry through the public processing logs and catalogue. The mission design describes live transmission during contact, onboard buffering and retransmission. Its typical latency gives no upper bound for a particular packet. The pipeline describes ingress delivery times and APID coverage in its ingest database, with a separate delivery confirmation when processed products reach HEASARC. The Level 0 archive stays inside the pipeline. Public Level 1 FITS files contain time-ordered, deduplicated event data. `EVENT_FLAGS` bit 5 marks the first event within an MPU packet. `TIME` remains a detection timestamp. The documented public fields leave packet first-receipt time and the deadline for the archive version unresolved. [Mission design, telemetry section](https://heasarc.gsfc.nasa.gov/docs/nicer/papers/NICER-SPIE-July2014.pdf#page=8) · [Pipeline design and database tables](https://adass2018.astro.umd.edu/abstracts/P13-14.pdf) · [Public data levels](https://heasarc.gsfc.nasa.gov/docs/nicer/analysis_threads/level-0-1-2-3/) · [Event flags](https://heasarc.gsfc.nasa.gov/docs/nicer/mission_guide/)
+
+**Public processing logs.** Read the job and error logs for the first fit sequence (`1060020424`) and a confirmation sequence reprocessed after its public date (`4060020520`). The job logs list Level 0 inputs from `QUERY_INGEST`, packet routing, filter construction and the sequence's processing commands. The fit log lists RT, QL1 and LZP1 filename references. The confirmation log lists CL0 references. Some filenames contain times. The publication gives no mapping from those filename times to a specific archived packet's first receipt. Neither sampled log yielded the ingest database delivery rows, the packet-to-file membership needed to join them, or dated zero-loss coverage at the cutoff. [Fit log directory](https://heasarc.gsfc.nasa.gov/FTP/nicer/data/obs/2019_01/1060020424/log/) · [Confirmation log directory](https://heasarc.gsfc.nasa.gov/FTP/nicer/data/obs/2021_08/4060020520/log/)
+
+**Catalogue check.** `Public_Date` is integer MJD. The difference below uses the start of that day and the end of the observation envelope. Compare just the UTC dates to count last processing on a later day. One sequence, `4060020520`, lists observation end on 2021-08-18, public date on 2021-09-01 and latest processing on 2021-09-14. The day label alone cannot identify when a particular version was ready. The figures describe the public archive chronology. Ground receipt latency remains unknown. [Master catalogue](https://heasarc.gsfc.nasa.gov/W3Browse/nicer/nicermastr.html) · [TAP query interface](https://heasarc.gsfc.nasa.gov/docs/archive/vo/instructions.html)
+
+| NICER split | Unique sequences | Public-date label after observation end (days, rounded) | Last processing day later than public date |
+| --- | ---: | ---: | ---: |
+| 2019–2020 fit | 199 | 13.001–14.000 | 1 |
+| 2021–2022 confirmation | 211 | 13.002–14.000 | 25 |
+
+```sh
+set -o pipefail
+curl -fsS --max-time 20 --max-filesize 150000 --get \
+  'https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync' \
+  --data-urlencode 'REQUEST=doQuery' --data-urlencode 'LANG=ADQL' \
+  --data-urlencode "QUERY=SELECT obsid, time, end_time, public_date, processing_date FROM nicermastr WHERE time >= 58484 AND time < 59945 AND name = 'PSR_J0030+0451'" |
+  PYTHONDONTWRITEBYTECODE=1 python3.10 -c '
+import base64
+import struct
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(sys.stdin).getroot()
+assert [node.get("value") for node in root.findall(".//{*}INFO")
+        if node.get("name") == "QUERY_STATUS"] == ["OK"]
+assert [(node.get("name"), node.get("datatype")) for node in root.findall(".//{*}FIELD")] == [
+    ("obsid", "char"), ("time", "double"), ("end_time", "double"),
+    ("public_date", "int"), ("processing_date", "double"),
+]
+stream = root.find(".//{*}BINARY/{*}STREAM")
+raw = base64.b64decode("".join(stream.text.split()), validate=True)
+rows = list(struct.iter_unpack(">i10sddid", raw))
+assert len({row[1] for row in rows}) == len(rows)
+assert all(size == 10 and obsid.isdigit() and 58484 <= start <= stop < 59945
+           and 58000 <= public < 70000 and 58000 <= processed < 70000
+           for size, obsid, start, stop, public, processed in rows)
+for low, high in ((58484, 59215), (59215, 59945)):
+    spans = [row for row in rows if low <= row[2] < high]
+    assert all(row[3] < high for row in spans)
+    lags = [row[4] - row[3] for row in spans]
+    later_days = sum(int(row[5]) > row[4] for row in spans)
+    print(len(spans), f"{min(lags):.3f}", f"{max(lags):.3f}", later_days)
+'
+```
+
+⭕️ [Pending] Hold NICER acquisition. Reopen with dated ingress evidence tied to the preserved science event and quality streams. It must establish time of availability and distinguish quiet observation from detector, packet or processing loss before the 300–600-second delayed-outcome comparison. The earlier fit and confirmation ceilings continue to bound possible observations. Eligible coverage, recurring exact current states, contrasting histories and both delayed classes remain unverified. Hold 2023 sealed.
+
+**STEREO Ahead HET fallback.** The mission interface draft specifies a 26-byte ground receipt header on each Payload Telemetry Packet (PTP). It distinguishes receipt time and its validity from the spacecraft timestamp and frame quality. It also specifies duplicate removal using spacecraft time, APID, sequence count and frame quality. This leaves the receipt-copy selection rule unresolved. The mission data plan describes best-effort live delivery and a separate playback route for the final product. The archive can acquire packets after a gap. A final file name or valid packet header alone gives no live availability guarantee. [Mission interface draft, §§2.5.5 and 2.5.7](https://stereo-ssc.nascom.nasa.gov/instruments/documentation/impact/SEP/STEREO/docs/MOC-POC_ICD_Rev_B-15_-_new_Draft.pdf#page=35) · [Data management plan §5.2](https://stereo-ssc.nascom.nasa.gov/publications/stereo_pdmp.pdf#page=54)
+
+The HET team documents sampling of individual pulse heights for downlink. The pulse-height stream therefore cannot distinguish zero detected hits from a minute with no sampled hit. The separately transmitted APID 590 rate packet is a possible minute-count source. For packets transferred in UTC minute `N`, the interface assigns the timestamp of minute `N−1`'s start. Science counts are compressed for telemetry. The instrument paper reports exact reconstruction for input counts through 4,096. Establish which wire values uniquely identify exact counts, including the boundary with the lossy range, before using one native counter as current state. Verify full-minute acquisition, any mode changes, duplicate selection and a usable receipt bound within the existing outcome window before inventory or acquisition. [HET science telemetry §3.7.1](https://izw1.caltech.edu/STEREO/docs/STEREO-HET-SSR.pdf#page=35) · [HET interface, transfer and timestamp rules](https://izw1.caltech.edu/STEREO2/docs/HET-SEP_Central_ICD.pdf#page=11)
+
+The archive has separate 2021 and 2022 annual files listed as `357M` and `352M`, respectively. These could isolate illustrative fit and confirmation years from a sealed 2023 candidate holdout, subject to checking member dates. For each development year the 60-second calendar ceiling is 525,600. Directory listings establish neither daily packet coverage nor timely delivery. The screen read public catalogue metadata, specifications and NICER processing logs only. Observation payloads remain unopened. Existing negative results, 180 eligible fit days, 70,212 arrivals, exact-state and class/support conditions, and all test seals remain in force. [HET file format and archive policy](https://izw1.caltech.edu/STEREO/telemwww.html) · [Ahead annual index](https://izw1.caltech.edu/STEREO2/Level0/ahead/HETzipped/)
+
+日本語　NICERの開発410シーケンスで公開日と最終処理日を照合し、公開ログ2件ではイベントの初回受信時刻を確定できなかった。STEREO Ahead HETは地上受信時刻を持つ形式だが、個別ヒットは抽出標本で、分計数も完全性・受信期限の根拠が揃うまで取得を保留する。
+
+简体中文　核对了NICER开发期410个观测序列的公开日期与末次处理日期。两份公开处理日志无法确定事件的首次接收时间。STEREO Ahead HET的分组格式包含地面接收时间，但脉冲高度事件经过抽样，分钟计数仍待核实完整性与截止时间前的可用性。
