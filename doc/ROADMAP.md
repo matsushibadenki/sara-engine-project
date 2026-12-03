@@ -248,7 +248,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Safecast and UVA acquisition. Safecast's optimistic fit calendar allows 393,110 cutoffs over 273 dates. Neither source establishes a dated same-instrument loss ledger, complete-measurement receipt by the cutoff or a development-only path with both clocks. Keep the existing 180 eligible fit days, 70,212 arrivals and test seals. [Development-only access and capacity](ROADMAP_NEXT_READINESS.md#safecast-day-listings-and-development-only-access)
 
-🟠 [Next] Prioritize independent deployments with a device-side attempt ledger and a receiver-side completion ledger tied to the same record, plus development-only daily access and sufficient cadence. Reopen CORIOLIX with its missing historical configuration and native file evidence. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened paired attempt and receipt archives. Southampton's time-window match lacks a common packet ID and its logged 15-minute cadence gives 35,040 reports in a full nominal year. RIPE TTM documents sequence matching and historical daily exports by request. The reviewed perfSONAR archive returns probe summaries. [Public evidence and capacity](ROADMAP_NEXT_READINESS.md#paired-attempt-and-reception-log-screen)
+
+⭕️ [Pending] Hold acquisition. The reviewed sources do not establish both 180 eligible fit days and 70,212 timely arrivals under the existing rules. [Candidate decisions](ROADMAP_NEXT_READINESS.md#paired-network-probes-and-archive-access)
+
+🟠 [Next] Prioritize a fixed independent deployment with a shared native record ID, a receiver-side complete-receipt clock, dated coverage and missing intervals for both sides, and development-only daily access. Check timely availability at the original observation cutoff and retain the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
