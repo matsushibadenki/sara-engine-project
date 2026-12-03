@@ -1,6 +1,6 @@
 import pytest
 
-from sara_engine.evaluation.capture_coverage import capture_coverage_by_deadline
+from sara_engine.evaluation.capture_coverage import capture_coverage_by_deadline, delayed_outcome_coverage
 
 
 @pytest.mark.parametrize("observations,receipts,expected", [
@@ -37,3 +37,54 @@ def test_full_window_requires_both_layers_by_the_deadline(observations, receipts
 def test_window_proof_refuses_invalid_and_backdated_evidence(start, stop, deadline, receipts):
     with pytest.raises(ValueError):
         capture_coverage_by_deadline(start, stop, deadline, observation_spans=[], receipt_spans=receipts)
+
+
+@pytest.mark.parametrize("observed,available_by,expected", [
+    (True, 660, (True, True)),
+    (True, 661, (True, False)),
+    (True, None, (True, False)),
+    (False, 660, (False, True)),
+    (False, None, (False, False)),
+])
+def test_delayed_coverage_requires_separate_evidence_at_exact_expiry(observed, available_by, expected):
+    coverage = delayed_outcome_coverage(
+        60, 0, 661,
+        observation_spans=[(360, 660)], receipt_spans=[(360, 660, 660)],
+        expiry_observation_covered=observed, expiry_receipt_available_by=available_by,
+    )
+    assert coverage == expected
+    assert coverage.verified is all(expected)
+
+
+@pytest.mark.parametrize("observations,receipts,expected", [
+    ([(360, 659)], [(360, 660, 660)], (False, True)),
+    ([(360, 660)], [(360, 659, 660)], (True, False)),
+    ([(360, 400), (401, 660)], [(360, 660, 660)], (False, True)),
+    ([(360, 660)], [(360, 659, 659), (659, 660, 661)], (True, False)),
+    ([(360, 400), (400, 660)], [(400, 660, 660), (360, 400, 425)], (True, True)),
+])
+def test_endpoint_evidence_cannot_close_a_prefix_gap(observations, receipts, expected):
+    coverage = delayed_outcome_coverage(
+        60, 0, 661, observation_spans=observations, receipt_spans=receipts,
+        expiry_observation_covered=True, expiry_receipt_available_by=660,
+    )
+    assert coverage == expected
+
+
+@pytest.mark.parametrize("cutoff,start,stop,observed,available_by", [
+    (60, 0, 660, True, 660),
+    (60, 61, 661, True, 660),
+    (False, 0, 661, True, 660),
+    (60, False, 661, True, 660),
+    (60, 0, 661.0, True, 660),
+    (60, 0, 661, 1, 660),
+    (60, 0, 661, True, False),
+    (60, 0, 661, True, 660.0),
+    (60, 0, 661, True, 659),
+])
+def test_delayed_coverage_rejects_invalid_endpoint_proofs(cutoff, start, stop, observed, available_by):
+    with pytest.raises(ValueError):
+        delayed_outcome_coverage(
+            cutoff, start, stop, observation_spans=[], receipt_spans=[],
+            expiry_observation_covered=observed, expiry_receipt_available_by=available_by,
+        )

@@ -226,6 +226,10 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟠 [Next] Screen a new source for a development-only outer calendar of at least 270 days. Prioritize dated attempt logs or an independently certified observation timeline paired with evidence of complete result availability at the cutoff. Verify both layers separately before counting windows or acquiring payloads. Keep exact state, history, class and coverage gates, test seals and the matched event-driven scalar controls. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
+🟢 [Done] Screened ONC bottom pressure by deployment and access path. Endeavour East's named ERDDAP series ends in 2022. Endeavour North B9 reports one-second resolution, and the daily log path has zero timely cutoffs. Implemented an independent check of observation and timely completeness at the inclusive outcome expiry. [Deployment audit and tests](ROADMAP_NEXT_READINESS.md#endeavour-pressure-and-inclusive-outcome-coverage)
+
+⭕️ [Pending] Hold Endeavour North acquisition. Reopen with dated B9 coverage, the direct pressure measurement-window contract and evidence of first usable receipt on the near-real-time path. Keep 2024 onward sealed. [Remaining evidence](ROADMAP_NEXT_READINESS.md#endeavour-pressure-and-inclusive-outcome-coverage)
+
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
 日本語：研究の最優先は、独立した開発期間で、同じ現在状態でも時間履歴によって未来を識別できる課題を確保すること。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。

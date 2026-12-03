@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from typing import NamedTuple
 
-from .calendar_slot_ceiling import complete_interval_ceiling
+from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY, complete_interval_ceiling
 from .receipt_deadline import receipt_deadline_status
 
 
@@ -51,3 +51,45 @@ def capture_coverage_by_deadline(
 
     received = complete_interval_ceiling(timely, start, stop, width) == 1
     return CaptureCoverage(observed, received)
+
+
+def delayed_outcome_coverage(
+    cutoff: int,
+    split_start: int,
+    split_stop: int,
+    *,
+    observation_spans: Iterable[tuple[int, int]],
+    receipt_spans: Iterable[tuple[int, int, int | None]],
+    expiry_observation_covered: bool,
+    expiry_receipt_available_by: int | None,
+) -> CaptureCoverage:
+    """Verify the full inclusive delayed-outcome window at its expiry.
+
+    Span evidence covers the half-open prefix. The two expiry witnesses must
+    separately certify observation and timely receipt completeness at the
+    exact endpoint on the same path. A row timestamp alone cannot certify
+    either witness. The caller verifies the clock and evidence provenance.
+    The result says nothing about the outcome class.
+    """
+    if any(type(value) is not int for value in (cutoff, split_start, split_stop)):
+        raise ValueError("Expected exact integer cutoff and split boundaries")
+    expiry = cutoff + OUTCOME_EXPIRY
+    if not split_start <= cutoff < expiry < split_stop:
+        raise ValueError("Cutoff and the full outcome window must stay inside one split")
+    if type(expiry_observation_covered) is not bool:
+        raise ValueError("Expected a boolean expiry observation witness")
+    endpoint_status = receipt_deadline_status(expiry, available_by=expiry_receipt_available_by)
+    if expiry_receipt_available_by is not None and expiry_receipt_available_by < expiry:
+        raise ValueError("Receipt completeness cannot precede expiry")
+
+    prefix = capture_coverage_by_deadline(
+        cutoff + MIN_OUTCOME_DELAY,
+        expiry,
+        expiry,
+        observation_spans=observation_spans,
+        receipt_spans=receipt_spans,
+    )
+    return CaptureCoverage(
+        prefix.observation_covered and expiry_observation_covered,
+        prefix.timely_receipt_covered and endpoint_status == "on_time",
+    )
