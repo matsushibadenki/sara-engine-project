@@ -260,7 +260,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold acquisition. Sutherland's target-period station logs and manifest are unverified. YAR2's receiver-origin file labels and known archive gaps do not establish when complete native records became available, within-day uptime or UTC file boundaries. Neither source certifies 180 eligible fit days and 70,212 timely arrivals. [Decision](ROADMAP_NEXT_READINESS.md#capacity-and-disposition)
 
-🟠 [Next] Look for YAR2's deployed native logging and UTC boundary contract plus receiver-specific loss records. If those are unavailable, prioritize another fixed independent instrument with a published completion boundary, dated gaps and development-only access. Keep the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Followed up YAR2 for January–September 2022. Three BKG catalogue rows list Alloy 5.44 and daily endpoint tags. GA confirms an August 3 communications failure and BKG shows resubmissions. Native record finalization, intraday measurement gaps and the original UTC boundaries remain unverified. [Deployment and clock audit](ROADMAP_NEXT_READINESS.md#yar2-deployed-logging-follow-up-and-dart-priority)
+
+🟢 [Done] Screened NOAA DART 46411's exact 2021–2023 deployment. The device design records 15-second pressure integrations in local flash. NCEI's metadata identify the recorder and sensor and advertise a point subset service. An ideal full 2022 permits 525,590 cutoffs across 365 UTC dates. [Independent candidate](ROADMAP_NEXT_READINESS.md#noaa-dart-46411-independent-candidate)
+
+🟠 [Next] Prioritize DART 46411. Verify the deployed clock and original integration boundary, the local record-completion deadline, explicit missing intervals and a strictly development-only subset before acquiring any observations. Keep the 180 eligible-day and 70,212-arrival gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
