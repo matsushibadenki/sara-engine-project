@@ -29,3 +29,11 @@ This repository uses fixed output locations. New code must not create files outs
 - Emphasizes accuracy and energy efficiency
 - Captions written in the code must be written in English.
 - Programs should be written in multiple languages and logs should be displayed in English.
+
+## README and GitHub repository metadata
+
+Keep `README.md` (English), `README.ja.md` (Japanese), and `README.zh-CN.md` (Simplified Chinese) in sync. Record important project information in all three languages, including purpose, usage, license, major research findings, and limitations. During regular pushes, review the GitHub repository description and topics against the README and update them as needed.
+
+`README.md`（英語）、`README.ja.md`（日本語）、`README.zh-CN.md`（簡体字中国語）の内容を揃えてください。目的、使い方、ライセンス、主要な研究結果と限界など、重要な情報は3言語で残してください。定期的なプッシュ時に、GitHubリポジトリの説明文とトピックがREADMEと合っているか確認し、必要に応じて更新してください。
+
+请同步维护 `README.md`（英语）、`README.ja.md`（日语）和 `README.zh-CN.md`（简体中文）。项目目的、使用方法、许可证、主要研究结果和局限等重要信息均以三种语言保留。定期推送时，请核对 GitHub 仓库的简介和主题标签是否与 README 一致，并按需更新。
