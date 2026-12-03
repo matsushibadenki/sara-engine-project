@@ -1,6 +1,25 @@
 """Classify receipt availability from independently supported clock bounds."""
 
-from typing import Literal
+from typing import Literal, NamedTuple
+
+from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY
+
+ReceiptStatus = Literal["on_time", "late", "unknown"]
+ReceiptBounds = tuple[int | None, int | None]
+
+
+class DelayedPairTiming(NamedTuple):
+    in_outcome_range: bool
+    current_receipt: ReceiptStatus
+    outcome_receipt: ReceiptStatus
+
+    @property
+    def verified(self) -> bool:
+        return (
+            self.in_outcome_range
+            and self.current_receipt == "on_time"
+            and self.outcome_receipt == "on_time"
+        )
 
 
 def receipt_deadline_status(
@@ -8,7 +27,7 @@ def receipt_deadline_status(
     *,
     available_not_before: int | None = None,
     available_by: int | None = None,
-) -> Literal["on_time", "late", "unknown"]:
+) -> ReceiptStatus:
     """Check one copy on one access path against an inclusive deadline.
 
     All times are integer ticks on the same clock. A fetch start can bound
@@ -30,3 +49,45 @@ def receipt_deadline_status(
     if available_not_before is not None and available_not_before > deadline:
         return "late"
     return "unknown"
+
+
+def delayed_pair_timing(
+    current: int,
+    outcome: int,
+    split_start: int,
+    split_stop: int,
+    *,
+    current_bounds: ReceiptBounds = (None, None),
+    outcome_bounds: ReceiptBounds = (None, None),
+) -> DelayedPairTiming:
+    """Check exact event seconds and receipt bounds on one verified access path.
+
+    Each bounds pair is (earliest, latest) on the same clock as the events.
+    The caller verifies the path and source identity and keeps the full history
+    in the same split. Use the separate coverage check for window completeness.
+    The full inclusive outcome window must stay inside the half-open split.
+    """
+    if any(type(value) is not int for value in (current, outcome, split_start, split_stop)):
+        raise ValueError("Expected exact integer event times and split boundaries")
+    expiry = current + OUTCOME_EXPIRY
+    if not (split_start <= current and expiry < split_stop and split_start <= outcome < split_stop):
+        raise ValueError("Events and the inclusive outcome window must stay inside one split")
+
+    current_status = _event_receipt_status(current, current, current_bounds)
+    outcome_status = _event_receipt_status(outcome, expiry, outcome_bounds)
+    return DelayedPairTiming(
+        MIN_OUTCOME_DELAY <= outcome - current <= OUTCOME_EXPIRY,
+        current_status,
+        outcome_status,
+    )
+
+
+def _event_receipt_status(event: int, deadline: int, bounds: ReceiptBounds) -> ReceiptStatus:
+    if type(bounds) is not tuple or len(bounds) != 2:
+        raise ValueError("Expected an (earliest, latest) receipt bounds pair")
+    earliest, latest = bounds
+    status = receipt_deadline_status(deadline, available_not_before=earliest, available_by=latest)
+    if latest is not None and latest < event:
+        raise ValueError("Receipt availability cannot precede the event")
+    # Receipt cannot precede the event, even when the supplied lower bound is absent.
+    return "late" if event > deadline else status

@@ -1,6 +1,6 @@
 import pytest
 
-from sara_engine.evaluation.receipt_deadline import receipt_deadline_status
+from sara_engine.evaluation.receipt_deadline import delayed_pair_timing, receipt_deadline_status
 
 
 @pytest.mark.parametrize("earliest,latest,expected", [
@@ -29,3 +29,69 @@ def test_receipt_deadline_preserves_the_directions_of_availability_bounds(earlie
 def test_receipt_deadline_rejects_inconsistent_or_noninteger_clock_inputs(deadline, earliest, latest):
     with pytest.raises(ValueError):
         receipt_deadline_status(deadline, available_not_before=earliest, available_by=latest)
+
+
+@pytest.mark.parametrize("delay,in_range,receipt", [
+    (299, False, "on_time"),
+    (300, True, "on_time"),
+    (480, True, "on_time"),
+    (600, True, "on_time"),
+    (601, False, "late"),
+])
+def test_delayed_pair_uses_inclusive_outcome_boundaries(delay, in_range, receipt):
+    result = delayed_pair_timing(
+        60, 60 + delay, 60, 1_000,
+        current_bounds=(60, 60), outcome_bounds=(None, max(660, 60 + delay)),
+    )
+    assert result == (in_range, "on_time", receipt)
+    assert result.verified is in_range
+
+
+@pytest.mark.parametrize("current_bounds,outcome_bounds,statuses", [
+    ((None, 60), (None, 660), ("on_time", "on_time")),
+    ((61, 62), (None, 660), ("late", "on_time")),
+    ((None, 60), (661, 662), ("on_time", "late")),
+    ((None, None), (None, 660), ("unknown", "on_time")),
+    ((None, 60), (None, None), ("on_time", "unknown")),
+    ((60, 61), (660, 661), ("unknown", "unknown")),
+    ((None, 61), (None, 661), ("unknown", "unknown")),
+])
+def test_delayed_pair_keeps_the_two_receipt_deadlines_separate(current_bounds, outcome_bounds, statuses):
+    result = delayed_pair_timing(
+        60, 540, 0, 661, current_bounds=current_bounds, outcome_bounds=outcome_bounds,
+    )
+    assert result == (True, *statuses)
+    assert result.verified is (statuses == ("on_time", "on_time"))
+
+
+@pytest.mark.parametrize("current,outcome,start,stop", [
+    (59, 540, 60, 1_000),
+    (60, 59, 60, 1_000),
+    (60, 540, 0, 660),
+    (60, 661, 0, 661),
+    (60, 540, 60, 60),
+    (True, 540, 0, 661),
+    (60, 540.0, 0, 661),
+    (60, 540, False, 661),
+    (60, 540, 0, 661.0),
+])
+def test_delayed_pair_rejects_cross_split_and_noninteger_times(current, outcome, start, stop):
+    with pytest.raises(ValueError):
+        delayed_pair_timing(current, outcome, start, stop)
+
+
+@pytest.mark.parametrize("current_bounds,outcome_bounds", [
+    ((None, 59), (None, 660)),
+    ((None, 60), (None, 539)),
+    ((61, 60), (None, 660)),
+    ((None, 60), (661, 660)),
+    ((False, 60), (None, 660)),
+    ((None, 60), (None, 660.0)),
+    ((None, 60), (None,)),
+    (None, (None, 660)),
+])
+def test_delayed_pair_rejects_backdated_and_invalid_receipt_bounds(current_bounds, outcome_bounds):
+    with pytest.raises(ValueError):
+        delayed_pair_timing(
+            60, 540, 0, 661, current_bounds=current_bounds, outcome_bounds=outcome_bounds,
+        )
