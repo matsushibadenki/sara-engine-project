@@ -2502,3 +2502,47 @@ Both public calendars contain 243 illustrative fit dates and 122 confirmation da
 日本語　独立候補のGOES-17 XRS-B1とSDO ESP CH_30は2022年の日別目録が各365日あり、仮の訓練側は各243日・349,910件が理想上限。GOES-17は積算終了後に値を読み出し、公開資料で確認できるパケット経路の締切内現在値はゼロ。SDOは0.25秒区間の中央時刻と品質フラグを公開するが、元の締切までの機器内利用は未確認。180有効日・70,212件の成立は未確認のため取得を保留し、既存条件・負の結果・テスト封印を維持する。
 
 简体中文　独立候选 GOES-17 XRS-B1 和 SDO ESP CH_30 在 2022 年各有 365 天的日文件目录，拟议训练期的理想上限均为 243 天和 349,910 条。GOES-17 在积分结束后读取测量值，公开资料所述报文路径在原截止时刻及时到达的当前记录数为零。SDO 发布 0.25 秒区间的中心时刻和质量标记，但设备内能否在原截止时刻提供完整记录仍不明确。180 个有效日和 70,212 条及时记录尚未证实，暂缓获取并保留原有条件、负面结果和测试封存。
+
+### Clyde River RAWACF and APOLLO source screening
+
+**Scope.** Screen SuperDARN Clyde River (`cly`, station 66), using one RAWACF channel (`a`) and the unmodified record observation timestamp. Use calendar 2022 UTC with the existing illustrative January–August fit and September–December confirmation calendar. Seal 2023 onward for this candidate. Inspect the 12 monthly provider file-inventory results, each capped at 512 KiB, and the FRDR 2022 release metadata and README. Use the native and exchange format specifications to distinguish acquisition, validity and file writing. Separately screen the two public APOLLO campaigns for the earliest calendar exclusion, with a single station in a single deployment. Read only catalogues, operational metadata, specifications and source documentation. Keep the original cutoff, 270-date screen, 180 eligible fit days, 70,212 timely arrivals, 60-second spacing, inclusive 300–600-second outcome delay, exact state, opposing histories and both-class support, matched event-driven scalar controls, negatives and all test seals.
+
+#### Clyde River record completion and validity
+
+- Borealis separates the start of radar transmission, the integration and the later write. `time.yr` through `time.us` in the RAWACF exchange format come from `sqn_timestamps[0]`, the first GPS-disciplined transmit time. `intt.sc` and `intt.us` describe integration duration. `origin.time` records generation time. The autocorrelation and its validity require the ensuing echoes and averaging. For example, the Borealis paper describes a 3.5-second average in the one-minute normal scan. The documented RAWACF path therefore has **zero timely current records at the unchanged observation cutoff**, even for a reader at the radar. A later archive, file or integration timestamp does not move that cutoff. [Borealis field mapping](https://borealis.readthedocs.io/en/develop/source/borealis_data.html) · [Borealis design and 2022 Clyde River example](https://doi.org/10.1029/2022RS007591)
+- Native Borealis fields describe GPS lock and clock offset during the integration. The RAWACF conversion carries flags for AGC and low transmit power and a count of sequences through `nave`. `ercod` is fixed to zero in the documented conversion. These fields do not certify full coverage or the availability of the complete record at the start. No dated UTC ledger of per-integration losses for this channel was verified. [Borealis native and exchange formats](https://borealis.readthedocs.io/en/develop/source/borealis_data.html) · [Clyde River station metadata](https://superdarn.ca/radar-info)
+
+#### Clyde River UTC archive coverage and access
+
+The provider's inventory lists UTC-named files. Grouping channel `a` filenames by UTC date and the two-hour bin containing their start gives the following counts. Some bins contain multiple files. The grouping describes listed starts and gives neither a continuous coverage guarantee for populated bins nor proof of sensor outages for empty bins. [SuperDARN Canada RAWACF inventory](https://www.superdarn.ca/rawacf-inventory) · [Inventory request format](https://www.superdarn.ca/static/js/rawacf-inventory.js)
+
+| 2022 UTC scope | File entries | Dates with a filename | Two-hour filename bins | Calendar ceiling for cutoffs and dates |
+| --- | ---: | ---: | ---: | ---: |
+| January–August fit | 2,879 | 240 | 2,822 | 349,910 on 243 dates |
+| September–December confirmation | 1,124 | 94 | 1,110 | 175,670 on 122 dates |
+| January–December overall | 4,003 | 334 | 3,932 | 525,590 on 365 dates |
+
+January 3–4 and March 6 lack a channel `a` file start in the fit calendar. In October, both the Canada inventory and the FRDR month listing show exactly 43 channel `a` files and starts on October 1, 2, 6 and 7. The other October dates have no listed channel `a` file starts in either catalogue. November 1 has no start in the Canada inventory. The FRDR February list shows 336 channel `a` files across all 28 dates, while the Canada inventory shows 337 on the same 28 dates. The two inventories therefore do not independently certify exhaustive coverage. [Canada file inventory](https://www.superdarn.ca/rawacf-inventory) · [FRDR 2022 release and README](https://doi.org/10.20383/103.0893)
+
+FRDR separates calendar 2022 from later annual releases and exposes individual files under UTC month folders, with per-file sizes. This permits date-filtered selection of archive files for development. File names give starts. Metadata alone cannot establish that all integrations and their expiry windows would stay within the selected split. No RAWACF file was opened. The capacity column above assumes every UTC instant could contain an immediately available observation and applies 60-second spacing and full expiry inside each split. For the documented path the timing bound tightens to **0 cutoffs on 0 eligible UTC days**, regardless of file coverage. [FRDR year-level catalogue](https://www.frdr-dfdr.ca/repo/dataset/9e32dd84-8554-42b0-b8c6-8a51a4b94470)
+
+#### APOLLO independent logger duration check
+
+APOLLO takes one-second samples and records them locally. The campaign paper describes retrospective correction of logger time using GPS. An archived UTC time and a marked missing interval therefore do not establish the original UTC time and full validity observable at a local deadline. The public catalogues offer monthly Level 2 bundles. They establish month-level selection, with no exact native single-station acquisition route verified here. The two deployments cannot be joined into one station record. The calendar fails before a finer access audit is needed. [APOLLO logger and processing description](https://essd.copernicus.org/articles/14/3531/2022/index.html) · [Hamburg 2020 catalogue](https://www.fdr.uni-hamburg.de/record/10172) · [Lindenberg 2021 catalogue](https://www.fdr.uni-hamburg.de/record/10179)
+
+| Campaign | Maximum dates for one deployment | Maximum initial two-thirds fit dates | Ideal fit cutoffs |
+| --- | ---: | ---: | ---: |
+| FESST@HH Hamburg, June–August 2020 | 92 | 61 | 87,830 |
+| FESSTVaL Lindenberg, May–August 2021 | 123 | 82 | 118,070 |
+
+Ideal fit counts can exceed 70,212 under the spacing rule. Even the entire calendar for either campaign falls short of 180 dates, so neither can meet both thresholds. The optimistic counts give no evidence of exact state recurrence, opposing histories or support for both outcome classes.
+
+#### Independent-source decision
+
+🟢 [Done] Verified the two distinct ceilings with the existing arrival and UTC-day helpers. A synthetic record that becomes complete after its transmission-time cutoff fails even with an on-time delayed result. Unknown receipt remains unknown. All 241 focused timing, inventory and coverage tests passed.
+
+⭕️ [Pending] Keep acquisition on hold. Clyde River fails the cutoff on the documented RAWACF path and lacks interval-level loss evidence. Each APOLLO campaign fails the calendar gate. Prioritize a different independent acquisition interface whose native completion timestamp comes with validity at the original cutoff and a dated UTC coverage or loss ledger. Keep all existing conditions, matched event-driven scalar controls, negative results and test seals.
+
+日本語　SuperDARN Clyde Riverの2022年公開目録には334日があり、仮の訓練期間の暦上限は243日・349,910件。RAWACFは最初の送信時刻より後に積算が完了するため、元の締切を満たす上限は0日・0件。UTCの2時間枠はファイルの開始を示し、区間内の欠測を証明しない。APOLLOは独立した2つのキャンペーンが最長92日・123日で、180有効日を満たせない。観測データの取得を保留し、既存条件・負の結果・テスト封印を維持する。
+
+简体中文　SuperDARN Clyde River 的 2022 年公开目录涵盖 334 天，拟议训练期的日历上限为 243 天和 349,910 条。RAWACF 在首次发射时刻之后才能完成积分，因此满足原截止时刻的上限为 0 天、0 条。UTC 两小时分组只反映文件起始时间，无法确认区间内的缺测。APOLLO 的两次独立观测最多分别覆盖 92 天和 123 天，无法达到 180 个有效日。暂缓获取观测数据，保留现有条件、负面结果和测试封存。

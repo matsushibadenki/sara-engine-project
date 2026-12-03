@@ -280,7 +280,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold acquisition for both sources. XRS has zero timely current records on the documented packet path. ESP lacks evidence of a complete local record by the original cutoff. The 180 eligible fit days and 70,212 timely arrivals remain unverified. [Capacity and decision](ROADMAP_NEXT_READINESS.md#solar-source-capacity-and-decision)
 
-🟠 [Next] Prioritize a source whose acquisition interface documents when the complete current record and its validity are available, with dated UTC interval losses and development-only access. Keep the original observation cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened SuperDARN Clyde River RAWACF and the independent APOLLO logger campaigns. Clyde River lists 334 dates in 2022 and offers date-filtered file selection. Its autocorrelation is complete after the original transmit-time cutoff. APOLLO's longer campaign covers at most 123 dates. [Timing, archive and capacity audit](ROADMAP_NEXT_READINESS.md#clyde-river-rawacf-and-apollo-source-screening)
+
+⭕️ [Pending] Keep acquisition on hold. The documented RAWACF path supplies zero timely current records and its archive lacks per-integration loss evidence. APOLLO cannot supply 180 eligible fit days. No candidate establishes both 180 eligible fit days and 70,212 timely arrivals. [Audit decision](ROADMAP_NEXT_READINESS.md#independent-source-decision)
+
+🟠 [Next] Prioritize an independent acquisition interface that makes the complete native record and its validity available at the original observation cutoff. Verify the UTC interval coverage or loss ledger and development-only access before counting eligibility. Keep the original observation cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
