@@ -368,15 +368,23 @@ Treat error-based omission of local writes as a separate learning intervention. 
 
 🔴 [Later] Jelinčič et al. use successive sparse, locally connected stages for denoising. Use staged local processing as a design reference for SARA's conditional readout. The paper's energy estimate is for specialized hardware on binarized Fashion-MNIST. [Jelinčič et al.](https://www.nature.com/articles/s44335-026-00075-3)
 
+Chen et al.'s *Training-Free Looped Transformers* provides a second design reference. The authors refine inference with bounded, damped iterations on a frozen checkpoint. Undamped repetition can degrade quality, and looping at every decode step raised elapsed time by 21.6% in the reported GSM8K timing run. For SARA, the transferable idea is a bounded extra readout on the same observation, using a fixed state and only information available at the cutoff. [Chen et al., §2 and Appendices G and I](https://arxiv.org/html/2605.23872v1)
+
 Independent-task qualification remains the highest research priority. Evaluate escalation only after the independent-task and causal gates pass. Preserve the recorded negative results and test seals.
 
-Start with the existing current-state readout. Use development-only evidence of support and uncertainty to decide whether to consult the temporal readout. Escalate on unknown keys or insufficient support. Fix the policy and quality margins before evaluation. Inference routing leaves the receipt lifecycle and local write schedule intact.
+Preregister three readout policies on the same eligible receipts and delayed outcomes.
 
-Compare always-current, always-temporal and conditional readouts, and apply the same support criteria, routing policy, input availability and readout budget to the event-driven scalar control. Check aggregate quality and the quality of predictions that stayed on the cheap path, including rare histories and delayed outcomes. Use the existing work-accounting contract to include routing, both readouts on fallback, shared event processing and memory. Report fallback frequency and tail latency alongside total work. Evaluate this policy separately from exact reuse before testing their combination.
+1. **Current state only.** Read the current state without consulting history.
+2. **Always consult history.** Use the bounded temporal readout for every eligible receipt.
+3. **Consult history only when support is insufficient.** Start with the current-state readout. Consult the same bounded history as policy 2 if the current key is unknown or fails the fixed support rule. Set the rule and quality margins using development data before evaluation.
 
-日本語：現在状態から読み出し、根拠が不足する場合に時間履歴を参照する段階推論の設計参考として採用。独立課題の成立確認を最優先とし、イベント駆動スカラー対照にも同じ判定・予算を適用する。負の結果とテスト封印を維持する。
+Apply all three policies to the event-driven scalar control with the same current context, available history, support rule, readout budget, and outcome delivery and expiry conditions. Hold the learning update schedule and receipt lifecycle fixed across policies. Verify equal counts of actual local state changes during learning across compared arms. Evaluate on frozen state with zero learning writes in every policy. Keep the chosen receipt-time prediction fixed through delayed delivery.
 
-简体中文：将分级推理列为后续候选，先读取当前状态，证据不足时再读取时间历史。优先确认独立任务成立，对事件驱动标量对照使用相同判定规则和预算，保留负面结果及测试封存。
+Report aggregate quality, performance on receipts that stayed on the current-only path, and performance on rare histories and delayed outcomes. Use the existing work-accounting contract to charge the support check, both reads on fallback, shared event processing and memory. Report fallback frequency and tail latency alongside total work. Evaluate this policy separately from exact reuse before testing their combination. [Work accounting](R2_EVENT_WORK_ACCOUNTING.md)
+
+日本語：Chenらの推論時の限定的な追加計算を設計参考に、現在状態のみ・常に履歴を参照・支持不足時のみ履歴を参照の3方式を比較する。学習時の実際の局所変更回数を揃え、読み出しは状態を固定して検証する。イベント駆動スカラー対照にも同じ入力・判定・予算・配送条件を適用する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
+
+简体中文：参考 Chen 等人的设计，比较仅读取当前状态、总是读取历史、仅在支持不足时读取历史三种方式。各组训练期间实际改变局部状态的次数相同，读出验证使用冻结状态。事件驱动标量对照使用同样的输入、判定规则、预算、延迟交付和到期条件。优先确认独立任务成立，保留负面结果和测试封存。
 
 ### Local constraint repair
 
