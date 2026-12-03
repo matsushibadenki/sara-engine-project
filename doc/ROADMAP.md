@@ -268,7 +268,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold DART 46411 acquisition. The deployed UTC integration boundary, onboard completion deadline, dated losses and strict 2022 isolation remain unverified. Neither 180 eligible fit days nor 70,212 timely arrivals are established. [Clock and missingness](ROADMAP_NEXT_READINESS.md#clock-and-missingness)
 
-🟠 [Next] Prioritize an independent instrument with a documented integration-end and record-completion contract, dated clock and loss coverage, and development-only access. Keep the original cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened the independent LRO CRaTER D1 counter. The counter latches on the interval-ending pulse. PDS lists 361 separate 2022 UTC days. The optimistic fit ceiling is 344,140 cutoffs on 239 dates. The published spacecraft-bus schedule gives zero current records by their original cutoff. [Timing and capacity audit](ROADMAP_NEXT_READINESS.md#lro-crater-d1-counter-timing-and-development-access)
+
+⭕️ [Pending] Hold CRaTER acquisition. Per-day coverage, UTC conversion uncertainty and complete local availability at the latch remain unresolved. The 180 eligible fit days and 70,212 timely arrivals remain unverified. [Audit decision](ROADMAP_NEXT_READINESS.md#capacity-and-next-evidence)
+
+🟠 [Next] Prioritize CRaTER's dated secondary processing logs and clock provenance. Verify complete instrument-local availability at the original cutoff before considering acquisition. Keep the delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
