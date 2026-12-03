@@ -347,6 +347,18 @@ Phase 33 already exercised local coincidence and structured branches on designed
 
 简体中文　采用论文中的同系统对照作为设计参考，在当前状态和观测时已知的上下文相同的情况下，检查冻结表示是否保留历史差异，以及交换历史是否影响预测。在开发数据上固定匹配规则，选择匹配时不访问结果。标量对照采用同一诊断，优先确认独立任务成立，保留现有判定条件、负面结果和测试封存。
 
+#### Order-sensitive state tracking
+
+Peng et al. compare cumulative multiplication in order-sensitive and commutative groups. Their RWKV-7 results motivate a test for state tracking under reordered events. The paper evaluates a matrix-valued recurrence with trained parameters, while the SARA diagnostic uses integer event symbols and ordered scalar transitions. The paper's performance figures apply to its own models and hardware. [RWKV-7, §§4.1, 7.6 and 8](https://arxiv.org/html/2503.14456v2#S7.SS6)
+
+🟢 [Done] Verified a two-history synthetic witness with the existing temporal information observer. `ABABBA` and `ABBABA` end at the same query with the same event counts, adjacent-pair counts and two-event suffix. They produce identical TI1 bytes and identical readout values. Starting at point 0, the ordered composition of a swap `A` and a three-cycle `B` reaches points 0 and 2 respectively, giving opposite labels for “ends at 2.” Under the commutative control on integers modulo six, add 3 for `A` and 2 for `B`. Both histories then end at 3. The witness checks representation and oracle behavior directly. [Regression test](../tests/test_temporal_information.py) · [Earlier order-shuffle failure](EVENT_UNIT_CAUSAL_ISOLATION.md#beyond-pair-development-result--2026-09-16)
+
+🔴 [Later] Use this contrast when designing a separately registered synthetic order diagnostic. Match the current observable input, context, event counts, adjacent-pair counts, suffix and event-time slots before testing order. Require both classes for the matched noncommutative histories and a commutative control with the same event vocabulary and group size. Include a current-state control, a bounded ordered scalar transition reference and the existing same-rule event-driven scalar control. Keep the oracle state outside learner inputs. For learned comparisons, freeze allocation and match actual local writes, delayed delivery and state budgets. Give the scalar control the same observations. Treat representation collisions, failure to learn an available distinction and causal effects of spikes as separate outcomes. Independent task qualification remains first. Keep earlier negative results, fixed thresholds and test seals.
+
+日本語　RWKV-7の順序で結果が変わる状態追跡を検証設計に採用した。件数・隣接ペア・末尾が一致する2履歴で、既存の時間表現と読み出しが一致し、整数で順に状態を更新する参照計算では結果が分かれることを確認した。独立課題を最優先とし、将来は同じ入力・実更新回数・遅延条件のスカラー対照と比較する。既存の負の結果とテスト封印を維持する。
+
+简体中文　将 RWKV-7 的顺序敏感状态跟踪用作评估设计参考。两条历史的事件计数、相邻事件对计数和后缀均相同，现有时间表示及读出也一致，但按顺序更新整数状态的参考计算得到不同结果。独立任务资格仍优先，后续比较使用相同输入、实际更新次数及延迟条件的标量对照。保留既有负面结果与测试封存。
+
 ### Lossless local count storage
 
 🔴 [Later] Mazumder et al. bound operand and accumulator ranges before selecting lower-precision operations that can reconstruct an integer product exactly. Use that range-first principle to design reversible CPU storage for SARA's local counts. The paper's GPU throughput applies to its dense matrix benchmarks. [Mazumder et al., §§III-C, VI and VIII-C](https://arxiv.org/html/2609.37693v1)

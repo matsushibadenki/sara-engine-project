@@ -1,4 +1,5 @@
 """Temporal information preservation and explicit lossy boundaries."""
+from collections import Counter
 import pytest
 from hashlib import sha256
 import json
@@ -25,6 +26,34 @@ def test_first_order_survives_packet_and_projection():
 
 def test_middle_order_is_not_losslessly_preserved():
     assert observe((0, 1, 0, 1, 0, 1)) == observe((0, 1, 1, 0, 0, 1))
+
+
+def test_noncommuting_history_distinguishes_equal_temporal_summaries():
+    # A swaps points 0 and 1, B cycles three points, and Q is a shared query.
+    names = ("ABABBA", "ABBABA")
+    histories = [tuple("AB".index(symbol) for symbol in name) for name in names]
+    left, right = histories
+    assert len(left) == len(right)
+    assert left[-2:] == right[-2:]
+    assert Counter(left) == Counter(right)
+    assert Counter(zip(left, left[1:])) == Counter(zip(right, right[1:]))
+    left_state, right_state = observe(left + (2,)), observe(right + (2,))
+    assert left_state.wire_bytes() == right_state.wire_bytes()
+    assert left_state.readout_routes() == right_state.readout_routes()
+
+    permutations = ((1, 0, 2), (1, 2, 0))
+    endpoints = []
+    for history in histories:
+        point = 0
+        for event in history:
+            point = permutations[event][point]
+        endpoints.append(point)
+    assert endpoints == [0, 2]
+    assert [int(point == 2) for point in endpoints] == [0, 1]
+
+    # In Z6 both operators have the same individual orders as above.
+    increments = (3, 2)
+    assert [sum(increments[event] for event in history) % 6 for history in histories] == [3, 3]
 
 
 def test_bounds_reject_before_mutation_and_snapshots_are_immutable():
