@@ -1,16 +1,23 @@
 """Calendar capacity for metadata-only source screening."""
 from itertools import chain
+from typing import NamedTuple
 
 from .source_metadata_feasibility import calendar_envelope, positive_integer
 
 MIN_CUTOFF_SPACING = 60
 MIN_OUTCOME_DELAY = 300
 OUTCOME_EXPIRY = 600
+SECONDS_PER_UTC_DAY = 86_400
+
+
+class ArrivalCapacity(NamedTuple):
+    cutoffs: int
+    utc_days: int
 
 
 def calendar_slot_ceiling(start, end, cadence_seconds):
     """Maximum fixed-cadence slots in whole calendar days, dates inclusive."""
-    duration = calendar_envelope(start, end) * 86400
+    duration = calendar_envelope(start, end) * SECONDS_PER_UTC_DAY
     cadence = positive_integer(cadence_seconds)
     return (duration + cadence - 1) // cadence
 
@@ -57,6 +64,35 @@ def catalogued_arrival_ceiling(envelopes, split_start, split_stop, *, catalogue_
     times as None. A snapshot or an aggregate availability metric is insufficient
     evidence for specifying a complete scope interval.
     """
+    candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
+    return delayed_arrival_ceiling(candidates, split_start, split_stop)
+
+
+def catalogued_arrival_capacity(envelopes, split_start, split_stop, *, catalogue_scope) -> ArrivalCapacity:
+    """Bound arrivals and distinct UTC days with full expiry inside the split.
+
+    Times are exact integer Unix seconds. Coverage outside the exhaustive
+    catalogue scope remains possible, as in catalogued_arrival_ceiling.
+    The day bound counts all possible cutoff days and caps them by the arrival
+    bound. Neither bound establishes eligible observations, history or support.
+    """
+    candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
+    spans = _possible_cutoff_spans(candidates, split_start, split_stop)
+    cutoff_stop = split_stop - OUTCOME_EXPIRY
+    clipped = [(first, min(stop, cutoff_stop)) for first, stop in spans if first < cutoff_stop]
+    arrivals = _spaced_cutoff_count(clipped, split_start)
+    days = 0
+    next_day = split_start // SECONDS_PER_UTC_DAY
+    for first, stop in clipped:
+        first_day = max(next_day, first // SECONDS_PER_UTC_DAY)
+        last_day = (stop - 1) // SECONDS_PER_UTC_DAY
+        if first_day <= last_day:
+            days += last_day - first_day + 1
+            next_day = last_day + 1
+    return ArrivalCapacity(arrivals, min(days, arrivals))
+
+
+def _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
 
@@ -76,7 +112,7 @@ def catalogued_arrival_ceiling(envelopes, split_start, split_stop, *, catalogue_
     if cursor < split_stop:
         unknown.append((cursor, split_stop, None))
 
-    return delayed_arrival_ceiling(chain(envelopes, unknown), split_start, split_stop)
+    return chain(envelopes, unknown)
 
 
 def delayed_arrival_ceiling(envelopes, split_start, split_stop):
@@ -87,6 +123,10 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop):
     therefore possible. The event timestamp of the current observation is the
     cutoff. History, continuity and class support are outside this bound.
     """
+    return _spaced_cutoff_count(_possible_cutoff_spans(envelopes, split_start, split_stop), split_start)
+
+
+def _possible_cutoff_spans(envelopes, split_start, split_stop):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
 
@@ -112,19 +152,26 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop):
     currents = _merged_spans(current_spans)
     outcomes = _merged_spans(outcome_spans)
     current_index = outcome_index = 0
-    total = 0
-    next_cutoff = split_start
     while current_index < len(currents) and outcome_index < len(outcomes):
         current_start, current_stop = currents[current_index]
         outcome_start, outcome_stop = outcomes[outcome_index]
-        first = max(current_start, outcome_start, next_cutoff)
+        first = max(current_start, outcome_start)
         stop = min(current_stop, outcome_stop)
         if first < stop:
-            count = (stop - 1 - first) // MIN_CUTOFF_SPACING + 1
-            total += count
-            next_cutoff = first + count * MIN_CUTOFF_SPACING
+            yield first, stop
         if current_stop == stop:
             current_index += 1
         if outcome_stop == stop:
             outcome_index += 1
+
+
+def _spaced_cutoff_count(spans, split_start):
+    total = 0
+    next_cutoff = split_start
+    for start, stop in spans:
+        first = max(start, next_cutoff)
+        if first < stop:
+            count = (stop - 1 - first) // MIN_CUTOFF_SPACING + 1
+            total += count
+            next_cutoff = first + count * MIN_CUTOFF_SPACING
     return total

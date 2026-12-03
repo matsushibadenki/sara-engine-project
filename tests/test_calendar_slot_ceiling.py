@@ -4,6 +4,7 @@ from random import Random
 import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import (
+    catalogued_arrival_capacity,
     catalogued_arrival_ceiling,
     complete_interval_ceiling,
     delayed_arrival_ceiling,
@@ -123,3 +124,80 @@ def test_partial_catalogue_spaces_cutoffs_across_separate_gaps():
 def test_partial_catalogue_refuses_invalid_scope(scope):
     with pytest.raises(ValueError, match="integer catalogue interval"):
         catalogued_arrival_ceiling([], 0, 1200, catalogue_scope=scope)
+
+
+def test_capacity_keeps_expiry_inside_split_and_preserves_unknown_scope():
+    assert catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[]) == (10, 1)
+    assert catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[(0, 1200)]) == (0, 0)
+    assert catalogued_arrival_capacity([], 0, 600, catalogue_scope=[]) == (0, 0)
+    assert catalogued_arrival_capacity([], 0, 601, catalogue_scope=[]) == (1, 1)
+
+
+def test_capacity_counts_utc_days_independently_of_a_greedy_schedule():
+    midnight = 86400
+    start, stop = midnight - 200, midnight + 1200
+    times = [midnight - 100, midnight - 40, midnight + 10]
+    # Earliest-fit scheduling picks both pre-midnight cutoffs. Choosing the
+    # first and third instead can cover two dates with the same arrival count.
+    envelopes = [(tick, tick + 1, None) for tick in times]
+    envelopes += [(tick + 300, tick + 301, tick + 301) for tick in times]
+    assert catalogued_arrival_capacity(
+        envelopes, start, stop, catalogue_scope=[(start, stop)],
+    ) == (2, 2)
+    # The two cutoffs on different dates compete when these are the only ones.
+    assert catalogued_arrival_capacity(
+        envelopes[1:] + [envelopes[1]], start, stop, catalogue_scope=[(start, stop)],
+    ) == (1, 1)
+
+
+def test_capacity_counts_partial_utc_dates_and_deduplicates_split_intervals():
+    assert catalogued_arrival_capacity(
+        [(-42, -41, None), (-2, -1, None), (60, 61, None), (450, 451, 550)],
+        -120, 720, catalogue_scope=[(-120, 300), (280, 720)],
+    ) == (2, 2)
+
+
+def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
+    split_stop = 270 * 86400
+    coverage_stop = 179 * 86400
+    envelope = [(0, coverage_stop, None)]
+    exhaustive = catalogued_arrival_capacity(envelope, 0, split_stop, catalogue_scope=[(0, split_stop)])
+    uninspected = catalogued_arrival_capacity(envelope, 0, split_stop, catalogue_scope=[(0, coverage_stop)])
+    assert exhaustive.cutoffs >= 70_212
+    assert exhaustive.utc_days == 179
+    assert uninspected.utc_days == 270
+
+
+def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues():
+    rng = Random(62)
+    for _ in range(120):
+        midnight = rng.choice((0, 86400))
+        start, stop = midnight - 160, midnight + 701
+        gaps = sorted({rng.randrange(start, stop) for _ in range(16)})
+        edges = [start, *(bound for tick in gaps for bound in (tick, tick + 1)), stop]
+        scope = [(lo, hi) for lo, hi in zip(edges[::2], edges[1::2]) if lo < hi]
+        envelopes = []
+        for _ in range(9):
+            first = rng.randrange(start, stop)
+            end = min(stop, first + rng.randrange(1, 8))
+            release = rng.choice((None, first, first + rng.randrange(1, 450)))
+            envelopes.append((first, end, release))
+
+        available = {tick: tick for tick in gaps}
+        for first, end, release in envelopes:
+            for tick in range(first, end):
+                receipt = tick if release is None else max(tick, release)
+                available[tick] = min(available.get(tick, receipt), receipt)
+        cutoffs = sorted(
+            tick for tick, receipt in available.items()
+            if receipt == tick and tick + 600 < stop
+            and any(300 <= event - tick <= 600 and ready <= tick + 600
+                    for event, ready in available.items())
+        )
+        best = [0] * (len(cutoffs) + 1)
+        for index in range(len(cutoffs) - 1, -1, -1):
+            next_index = bisect_left(cutoffs, cutoffs[index] + 60)
+            best[index] = max(best[index + 1], 1 + best[next_index])
+        assert catalogued_arrival_capacity(
+            envelopes, start, stop, catalogue_scope=scope,
+        ) == (best[0], min(best[0], len({tick // 86400 for tick in cutoffs})))
