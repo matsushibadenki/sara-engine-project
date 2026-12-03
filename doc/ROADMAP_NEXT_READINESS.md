@@ -2712,3 +2712,25 @@ Under ideal coverage and immediate local availability both date ranges allow at 
 日本語　DTU Zealand 2018は機器別の年間観測量とNaNによる欠測を確認した。UTC切替・欠測区間、測定窓と元時刻、締切内の確定と有効性は未確認。2020年公開版は2018年の締切に間に合わず、機器側の可用性は未確定。180有効日・70,212件・同じ状態と文脈での履歴比較の成立は未確認のため、次はSAURAN Stellenboschの単一日射計による1分値を公開資料で優先する。既存条件・負の結果・テスト封印を維持した。
 
 简体中文　DTU Zealand 2018 已确认两种仪器的年度采样时长和 NaN 缺测编码。UTC 切换与缺测区间、测量窗与原始时标，以及截止前的记录完成和有效性均待核实。2020 年发布的存档未赶上 2018 年原始截止时间，设备端可用性尚不明确。180 个有效日、70,212 条及时记录和同状态同情境的历史比较仍待验证。下一步优先查阅 SAURAN Stellenbosch 单台辐射表的分钟资料。保留既有条件、负面结果和所有测试封存。
+
+### Related-project evidence and retrieval compatibility
+
+#### Knowledge-server response guard
+
+🟢 [Done] Added an offline Python checker for a saved successful `POST /api/v1/memory/retrieve` response. It independently recomputes the answer guard from evidence polarity and traversal completion. A conflict takes precedence over truncation, truncation over insufficient evidence, and only complete evidence with support reaches the producer's `allow_generation` decision. The report emits source revisions and Record Version IDs for ready evidence or both sides of an observed conflict. The checker rejects an inconsistent decision or stop reason, missing pins, duplicate evidence IDs, mixed revisions for one Source, and out-of-budget responses. The CLI processes up to 8 MiB of JSON and at most 200 evidence rows. [Producer response schema](https://github.com/matsushibadenki/sara-knowledge-server/blob/809f49470b585dc7a4c2250875c249c72fe8c7cb/apps/api/src/retrieval-openapi.js) · [Producer decision](https://github.com/matsushibadenki/sara-knowledge-server/blob/809f49470b585dc7a4c2250875c249c72fe8c7cb/apps/api/src/services/answer-flow.js)
+
+```sh
+PYTHONPATH=src python -m sara_engine.evaluation.knowledge_server_guard < workspace/strict-retrieval.json
+```
+
+Use the original API JSON envelope. Success returns the declared decision and checked pins as JSON. Invalid input exits with status 2. `allow_generation` in this report describes the producer's decision for that response. The checker provides internal consistency evidence only. Authority, current Source validity after capture, authorization and signed publisher replay belong to the separate live paths. The implementation agreed with the pinned JavaScript producer on **16 synthetic responses**, including multiple conflicts and conflict plus truncation. **194 related tests passed**, including the existing isolated HTTPS pilot lifecycle.
+
+#### Exact reuse evidence
+
+🔴 [Later] Adopt the comparison design in the existing exact-reuse research queue. RISA's four-use eviction guard reduced removals from 96 to 42 in its cyclic workload and 37 to 17 in its skewed workload. Neither cached policy recovered its costs within 192 post-restore cyclic requests. RISA's separate revision regression preserved corrected planner results across old and conflicting deliveries and cold restore. In the knowledge-server's in-memory replay, skewed recompiles were 166 uncached, 66 on second-use admission and 51 with the four-use eviction guard. The cyclic arms were 166, 160 and 160. All 664 paired responses matched full recomputation through corrections, withdrawal, permission changes, a newly available dependency and cold restart. The server figures are operation counts for that fixture. [RISA pressure experiment](https://github.com/matsushibadenki/RISA/blob/2b36f84e2f9b069ee7331b4ae0c47468ddce6c44/docs/G3.4-Observation-Cache-Pressure-2026-12-04.md) · [RISA revision regression](https://github.com/matsushibadenki/RISA/blob/88452860f65ef77d21e70063189c5048c9fad1b8/docs/G3.4-SARA-Observation-Revisions-2026-12-04.md) · [Server cache comparison](https://github.com/matsushibadenki/sara-knowledge-server/blob/e567841c9ef42f3da60b90b8b939ce8c80386bed/docs/related-projects-evidence-cache-2026-12-04.md)
+
+For a future SARA comparison, hold requests, visible state, actual local updates and the existing delayed-outcome gates fixed. Apply identical admission policies to the event-driven scalar comparison. Bound retained results and admission markers, keep dependency identities and versions scoped to the comparison, and include absent or currently ineligible dependencies when establishing invalidation completeness. Match full answers, abstentions and provenance after correction, rollback attempts and cold restore. Account for lookup, invalidation, eviction and recovery alongside execution CPU, memory and time to recover setup cost. Keep conditional history lookup as a separate axis and prioritize independent-task qualification. A production reuse decision still needs SARA measurements and its existing causal gates. Prior negative results and test seals stand.
+
+日本語　knowledge-serverの保存済み厳格取得応答を検証するPython CLIを追加した。保留理由・矛盾の両側・出典版を照合し、JavaScript実装と合成16応答で一致した。RISAとknowledge-serverの結果から、キャッシュの比較に容量超過、訂正・撤回、冷復元と費用回収を含める。独立課題の成立が研究の最優先で、既存の負の結果とテスト封印を維持する。
+
+简体中文　新增 Python CLI 核对 knowledge-server 已保存的严格检索响应，复核弃答原因、冲突双方及来源版本。与 JavaScript 实现在 16 个合成响应中一致。根据 RISA 与 knowledge-server 的结果，缓存比较纳入容量超限、更正与撤回、冷恢复和成本回收。独立任务资格仍为研究首要事项，保留既有负面结果及测试封存。

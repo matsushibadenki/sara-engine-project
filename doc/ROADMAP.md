@@ -11,6 +11,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Durable receipt processing | Nine-route updates and receipt consumption commit together. Sequential processing, duplicate refusal and recovery were verified with local SQLite. [Durability](SPARSE_ROUTE_DURABLE_COMMIT.md) |
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
+| 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
 | ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest coverage and source check](ROADMAP_NEXT_READINESS.md#observation-coverage-and-timely-receipt-evidence)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
@@ -303,6 +304,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 🟠 [Next] Prioritize the SAURAN Stellenbosch `SUN` one-minute global horizontal irradiance series for a metadata-only follow-up. Verify the deployed CMP11 and logger, scan-to-record timing, quality and UTC gap ledger, and date-bounded development access. Keep the same-context comparison of contrasting histories, matched event-driven scalar controls and all prior negative results. [Stellenbosch evidence](ROADMAP_NEXT_READINESS.md#sauran-stellenbosch-alternative) · [Same-context comparison](#history-beyond-shared-context)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
+
+🔴 [Later] Use the RISA and knowledge-server cache experiments to define the exact-reuse comparison after an independent task qualifies. Compare uncached, second-use admission and a higher threshold before eviction under identical requests and state. Include cold recovery, invalidation on changed dependencies and measured full-path cost. [Cache evidence and adoption conditions](ROADMAP_NEXT_READINESS.md#exact-reuse-evidence)
 
 日本語：研究の最優先は、独立した開発期間で、同じ現在状態でも時間履歴によって未来を識別できる課題を確保すること。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
 
