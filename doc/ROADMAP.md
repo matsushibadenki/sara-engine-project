@@ -272,7 +272,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold CRaTER acquisition. Per-day coverage, UTC conversion uncertainty and complete local availability at the latch remain unresolved. The 180 eligible fit days and 70,212 timely arrivals remain unverified. [Audit decision](ROADMAP_NEXT_READINESS.md#capacity-and-next-evidence)
 
-🟠 [Next] Prioritize CRaTER's dated secondary processing logs and clock provenance. Verify complete instrument-local availability at the original cutoff before considering acquisition. Keep the delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Audited all 361 dated CRaTER secondary processing logs. Six show packet shortfalls. The later JPL clock snapshot reproduces 28 published UTC endpoints within 4.580 ms. The hardware specification documents synchronous capture and later bus retrieval. [Log and UTC audit](ROADMAP_NEXT_READINESS.md#crater-d1-daily-logs-and-clock-correlation-follow-up)
+
+⭕️ [Pending] CRaTER remains on hold. The published bus schedule supplies zero current records at the original cutoff. Independent UTC uncertainty, per-interval completeness and timely instrument-local access remain unverified. [Decision](ROADMAP_NEXT_READINESS.md#local-availability-and-decision)
+
+🟠 [Next] Prioritize a separate source with dated interval-level coverage and evidence that the complete current record, clock and validity are available by the original cutoff. Keep the 180 eligible-day and 70,212-arrival gates, delayed-outcome and support rules, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
