@@ -244,7 +244,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold CORIOLIX acquisition. The 400-date configuration envelope permits 574,551 cutoffs in principle. Dated pressure coverage, a deployed clock and complete-message contract, and development-only access to the native files are unresolved. Keep the 270-calendar-date screen, 180 eligible fit days, 70,212 arrivals and the existing test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#capacity-and-decision)
 
-🟠 [Next] Continue independent-task qualification with a source that publishes both a dated loss ledger and a reliable measurement-to-receipt mapping. Reopen CORIOLIX when the historical configuration and native file access are verifiable. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened Safecast Iitate `100171`, OTHU LevelWAN and the UVA LoRaWAN release. Four development boundary dates have Safecast export objects. The historical handler can fill missing observation time with server time and stamps POST entry before reading the body. LevelWAN's complete deployment has 27,479 online receipts and falls below 70,212. The UVA release gives one reception clock and packages one file per sensor and gateway pair. [Independent source screen](ROADMAP_NEXT_READINESS.md#safecast-iitate-and-two-lorawan-source-screens)
+
+⭕️ [Pending] Hold Safecast and UVA acquisition. Safecast's optimistic fit calendar allows 393,110 cutoffs over 273 dates. Neither source establishes a dated same-instrument loss ledger, complete-measurement receipt by the cutoff or a development-only path with both clocks. Keep the existing 180 eligible fit days, 70,212 arrivals and test seals. [Development-only access and capacity](ROADMAP_NEXT_READINESS.md#safecast-day-listings-and-development-only-access)
+
+🟠 [Next] Prioritize independent deployments with a device-side attempt ledger and a receiver-side completion ledger tied to the same record, plus development-only daily access and sufficient cadence. Reopen CORIOLIX with its missing historical configuration and native file evidence. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
