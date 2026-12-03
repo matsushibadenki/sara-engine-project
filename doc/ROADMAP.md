@@ -284,6 +284,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Keep acquisition on hold. The documented RAWACF path supplies zero timely current records and its archive lacks per-integration loss evidence. APOLLO cannot supply 180 eligible fit days. No candidate establishes both 180 eligible fit days and 70,212 timely arrivals. [Audit decision](ROADMAP_NEXT_READINESS.md#independent-source-decision)
 
+🟢 [Done] Implemented exact subsecond receipt, outcome coverage and arrival-capacity checks on a shared integer clock. A one-millisecond delay or coverage gap stays visible, and the existing whole-second behavior and gates are preserved. [Source timing and validation](ROADMAP_NEXT_READINESS.md#exact-subsecond-source-timing-and-coverage)
+
 🟠 [Next] Prioritize an independent acquisition interface that makes the complete native record and its validity available at the original observation cutoff. Verify the UTC interval coverage or loss ledger and development-only access before counting eligibility. Keep the original observation cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)

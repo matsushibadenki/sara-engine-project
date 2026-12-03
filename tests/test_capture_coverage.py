@@ -88,3 +88,31 @@ def test_delayed_coverage_rejects_invalid_endpoint_proofs(cutoff, start, stop, o
             cutoff, start, stop, observation_spans=[], receipt_spans=[],
             expiry_observation_covered=observed, expiry_receipt_available_by=available_by,
         )
+
+
+@pytest.mark.parametrize("observation_stop,endpoint_receipt,expected", [
+    (600_125, 600_125, (True, True)),
+    (600_124, 600_125, (False, True)),
+    (600_125, 600_126, (True, False)),
+    (600_125, None, (True, False)),
+])
+def test_millisecond_coverage_distinguishes_gaps_and_expiry_receipt(observation_stop, endpoint_receipt, expected):
+    assert delayed_outcome_coverage(
+        125, 0, 600_126,
+        observation_spans=[(300_125, observation_stop)],
+        receipt_spans=[(300_125, 600_125, 600_125)],
+        expiry_observation_covered=True, expiry_receipt_available_by=endpoint_receipt,
+        ticks_per_second=1000,
+    ) == expected
+
+
+@pytest.mark.parametrize("stop,scale,reason", [
+    (600_125, 1000, "inside one split"), (600_126, 0, "Positive integer"),
+])
+def test_millisecond_coverage_refuses_excluded_expiry_and_invalid_scale(stop, scale, reason):
+    with pytest.raises(ValueError, match=reason):
+        delayed_outcome_coverage(
+            125, 0, stop, observation_spans=[], receipt_spans=[],
+            expiry_observation_covered=False, expiry_receipt_available_by=None,
+            ticks_per_second=scale,
+        )

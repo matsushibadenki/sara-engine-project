@@ -197,11 +197,16 @@ def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
     assert uninspected.utc_days == 270
 
 
-def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues():
+@pytest.mark.parametrize("ticks_per_second", [1, 1000])
+def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_per_second):
     rng = Random(62)
+    day = 86400 * ticks_per_second
+    minimum_delay = 300 * ticks_per_second
+    expiry = 600 * ticks_per_second
+    spacing = 60 * ticks_per_second
     for _ in range(120):
-        midnight = rng.choice((0, 86400))
-        start, stop = midnight - 160, midnight + 701
+        midnight = rng.choice((0, day))
+        start, stop = midnight - 160 * ticks_per_second, midnight + 701 * ticks_per_second
         gaps = sorted({rng.randrange(start, stop) for _ in range(16)})
         edges = [start, *(bound for tick in gaps for bound in (tick, tick + 1)), stop]
         scope = [(lo, hi) for lo, hi in zip(edges[::2], edges[1::2]) if lo < hi]
@@ -210,8 +215,8 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues():
         for _ in range(9):
             first = rng.randrange(start, stop)
             end = min(stop, first + rng.randrange(1, 8))
-            release = rng.choice((None, first, first + rng.randrange(1, 450)))
-            delay = rng.choice((0, 0, 1, 50, 300, 301, 600))
+            release = rng.choice((None, first, first + rng.randrange(1, 450 * ticks_per_second)))
+            delay = rng.choice((0, 0, 1, 50 * ticks_per_second, minimum_delay, minimum_delay + 1, expiry))
             if delay:
                 envelopes.append(ReceiptDelayEnvelope(first, end, release, delay))
             else:
@@ -221,14 +226,68 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues():
                 available[tick] = min(available.get(tick, receipt), receipt)
         cutoffs = sorted(
             tick for tick, receipt in available.items()
-            if receipt == tick and tick + 600 < stop
-            and any(300 <= event - tick <= 600 and ready <= tick + 600
+            if receipt == tick and tick + expiry < stop
+            and any(minimum_delay <= event - tick <= expiry and ready <= tick + expiry
                     for event, ready in available.items())
         )
         best = [0] * (len(cutoffs) + 1)
         for index in range(len(cutoffs) - 1, -1, -1):
-            next_index = bisect_left(cutoffs, cutoffs[index] + 60)
+            next_index = bisect_left(cutoffs, cutoffs[index] + spacing)
             best[index] = max(best[index + 1], 1 + best[next_index])
         assert catalogued_arrival_capacity(
-            envelopes, start, stop, catalogue_scope=scope,
-        ) == (best[0], min(best[0], len({tick // 86400 for tick in cutoffs})))
+            envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
+        ) == (best[0], min(best[0], len({tick // day for tick in cutoffs})))
+
+
+@pytest.mark.parametrize("scale", [2, 1000, 1_000_000])
+def test_native_ticks_preserve_whole_second_calendars(scale):
+    stop = 243 * 86400 * scale
+    assert catalogued_arrival_capacity(
+        [], 0, stop, catalogue_scope=[], ticks_per_second=scale,
+    ) == (349_910, 243)
+
+
+def test_subsecond_late_path_does_not_exclude_uncertified_catalogue_ticks():
+    cutoff, stop = 125, 600_126
+    late = ReceiptDelayEnvelope(0, stop, minimum_delay=1)
+    assert catalogued_arrival_capacity(
+        [late], 0, stop, catalogue_scope=[(0, stop)], ticks_per_second=1000,
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        [late], 0, stop, catalogue_scope=[(0, cutoff), (cutoff + 1, stop)], ticks_per_second=1000,
+    ) == (1, 1)
+
+
+def test_subsecond_arrival_limits_keep_the_inclusive_expiry_inside_the_split():
+    cutoff, expiry = 125, 600_125
+    envelopes = [(cutoff, cutoff + 1, cutoff), (300_125, 300_126, expiry)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, expiry + 1, catalogue_scope=[(0, expiry + 1)], ticks_per_second=1000,
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        envelopes, 0, expiry, catalogue_scope=[(0, expiry)], ticks_per_second=1000,
+    ) == (0, 0)
+    envelopes[1] = (300_125, 300_126, expiry + 1)
+    assert catalogued_arrival_ceiling(
+        envelopes, 0, expiry + 2, catalogue_scope=[(0, expiry + 2)], ticks_per_second=1000,
+    ) == 0
+
+
+def test_subsecond_midnight_and_spacing_count_real_utc_dates():
+    midnight = 86_400_000
+    start, stop = midnight - 100, midnight + 700_000
+    cutoffs = (midnight - 1, midnight + 59_998)
+    for later, expected in [(cutoffs[1], (1, 1)), (cutoffs[1] + 1, (2, 2))]:
+        events = (cutoffs[0], later, cutoffs[0] + 300_000, later + 300_000)
+        assert catalogued_arrival_capacity(
+            [(tick, tick + 1, tick) for tick in events],
+            start, stop, catalogue_scope=[(start, stop)], ticks_per_second=1000,
+        ) == expected
+
+
+@pytest.mark.parametrize("scale", [True, 0, -1, 1.0])
+def test_arrival_bounds_refuse_invalid_ticks_per_second(scale):
+    with pytest.raises(ValueError, match="Positive integer"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], ticks_per_second=scale)
+    with pytest.raises(ValueError, match="Positive integer"):
+        catalogued_arrival_ceiling([], 0, 601, catalogue_scope=[], ticks_per_second=scale)

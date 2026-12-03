@@ -95,3 +95,29 @@ def test_delayed_pair_rejects_backdated_and_invalid_receipt_bounds(current_bound
         delayed_pair_timing(
             60, 540, 0, 661, current_bounds=current_bounds, outcome_bounds=outcome_bounds,
         )
+
+
+@pytest.mark.parametrize("outcome_delay,current_delay,outcome_receipt_delay,expected", [
+    (299_999, 0, 0, (False, "on_time", "on_time")),
+    (300_000, 0, 300_000, (True, "on_time", "on_time")),
+    (300_000, 1, 300_000, (True, "late", "on_time")),
+    (300_000, 0, 300_001, (True, "on_time", "late")),
+    (600_000, 0, 0, (True, "on_time", "on_time")),
+    (600_001, 0, 0, (False, "on_time", "late")),
+])
+def test_delayed_pair_preserves_millisecond_boundaries(outcome_delay, current_delay, outcome_receipt_delay, expected):
+    cutoff = 125
+    outcome = cutoff + outcome_delay
+    assert delayed_pair_timing(
+        cutoff, outcome, 0, 601_000,
+        current_bounds=(cutoff + current_delay,) * 2,
+        outcome_bounds=(outcome + outcome_receipt_delay,) * 2,
+        ticks_per_second=1000,
+    ) == expected
+
+
+def test_delayed_pair_rejects_an_expiry_at_the_exact_subsecond_split_stop():
+    with pytest.raises(ValueError, match="inside one split"):
+        delayed_pair_timing(125, 300_125, 0, 600_125, ticks_per_second=1000)
+    with pytest.raises(ValueError, match="Positive integer"):
+        delayed_pair_timing(125, 300_125, 0, 600_126, ticks_per_second=True)

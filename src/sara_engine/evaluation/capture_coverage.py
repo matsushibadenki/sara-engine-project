@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY, complete_interval_ceiling
 from .receipt_deadline import receipt_deadline_status
+from .source_metadata_feasibility import positive_integer
 
 
 class CaptureCoverage(NamedTuple):
@@ -62,6 +63,7 @@ def delayed_outcome_coverage(
     receipt_spans: Iterable[tuple[int, int, int | None]],
     expiry_observation_covered: bool,
     expiry_receipt_available_by: int | None,
+    ticks_per_second: int = 1,
 ) -> CaptureCoverage:
     """Verify the full inclusive delayed-outcome window at its expiry.
 
@@ -69,11 +71,13 @@ def delayed_outcome_coverage(
     separately certify observation and timely receipt completeness at the
     exact endpoint on the same path. A row timestamp alone cannot certify
     either witness. The caller verifies the clock and evidence provenance.
+    All timestamps use the supplied clock rate, defaulting to whole seconds.
     The result says nothing about the outcome class.
     """
     if any(type(value) is not int for value in (cutoff, split_start, split_stop)):
         raise ValueError("Expected exact integer cutoff and split boundaries")
-    expiry = cutoff + OUTCOME_EXPIRY
+    ticks_per_second = positive_integer(ticks_per_second)
+    expiry = cutoff + OUTCOME_EXPIRY * ticks_per_second
     if not split_start <= cutoff < expiry < split_stop:
         raise ValueError("Cutoff and the full outcome window must stay inside one split")
     if type(expiry_observation_covered) is not bool:
@@ -83,7 +87,7 @@ def delayed_outcome_coverage(
         raise ValueError("Receipt completeness cannot precede expiry")
 
     prefix = capture_coverage_by_deadline(
-        cutoff + MIN_OUTCOME_DELAY,
+        cutoff + MIN_OUTCOME_DELAY * ticks_per_second,
         expiry,
         expiry,
         observation_spans=observation_spans,

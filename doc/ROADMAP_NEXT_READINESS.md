@@ -2546,3 +2546,17 @@ Ideal fit counts can exceed 70,212 under the spacing rule. Even the entire calen
 日本語　SuperDARN Clyde Riverの2022年公開目録には334日があり、仮の訓練期間の暦上限は243日・349,910件。RAWACFは最初の送信時刻より後に積算が完了するため、元の締切を満たす上限は0日・0件。UTCの2時間枠はファイルの開始を示し、区間内の欠測を証明しない。APOLLOは独立した2つのキャンペーンが最長92日・123日で、180有効日を満たせない。観測データの取得を保留し、既存条件・負の結果・テスト封印を維持する。
 
 简体中文　SuperDARN Clyde River 的 2022 年公开目录涵盖 334 天，拟议训练期的日历上限为 243 天和 349,910 条。RAWACF 在首次发射时刻之后才能完成积分，因此满足原截止时刻的上限为 0 天、0 条。UTC 两小时分组只反映文件起始时间，无法确认区间内的缺测。APOLLO 的两次独立观测最多分别覆盖 92 天和 123 天，无法达到 180 个有效日。暂缓获取观测数据，保留现有条件、负面结果和测试封存。
+
+### Exact subsecond source timing and coverage
+
+**Verification scope.** Extend the existing capacity, paired receipt and inclusive delayed-outcome coverage checks to an explicit positive integer number of ticks per second. Test the previous defaults, one-tick receipt and expiry differences, a one-tick coverage gap, UTC midnight, and partial versus exhaustive catalogue scope with hand-built integer metadata. Cross-check whole-second evidence at multiple clock rates and compare fragmented subsecond intervals to a direct per-tick reference. Keep the 60-second separation, inclusive 300–600-second outcome range, half-open split, original observation cutoff, and all support and source gates. Use no source observations, learners or sealed data.
+
+🟢 [Done] The [arrival and UTC-day bounds](../src/sara_engine/evaluation/calendar_slot_ceiling.py), [receipt check](../src/sara_engine/evaluation/receipt_deadline.py) and [outcome coverage check](../src/sara_engine/evaluation/capture_coverage.py) now accept `ticks_per_second`. All timestamps, span boundaries and receipt bounds use the same integer clock. For UTC-day counts, ticks are measured from the Unix epoch on a UTC-aligned clock. Default callers retain whole-second behavior. Supply a finer rate only when the source clock and timestamp provenance support it. Higher precision in the arithmetic does not establish the precision of the original evidence.
+
+The same observation can miss its own deadline by 1 ms and still be timely as a later outcome. Synthetic cases preserve that distinction, allow receipt at exact expiry and reject expiry at the excluded split boundary. A single missing millisecond remains a coverage gap. A full catalogue certifying a positive delay rules out the path for current records. Where completeness is uncertified, the same calculator keeps the uncovered ticks possible. The whole-second example of 349,910 cutoffs on 243 UTC dates gives the same result at 2, 1,000 and 1,000,000 ticks per second. A direct per-tick reference agreed on 120 fragmented millisecond cases, alongside the 120 existing whole-second cases. **265 focused tests passed** on Python 3.10.22.
+
+⭕️ [Pending] The independent task remains unqualified. Apply this check when a new source documents comparable observation and completion times, interval loss evidence and development-only access. Existing exclusions, negative results and test seals remain in force. The same timing and coverage checks apply before either the SNN or the event-driven scalar arm sees an eligible record.
+
+日本語　到着上限、UTC日数、受信締切と結果区間の完全性を整数ミリ秒などで照合できるようにした。元の観測時刻より1 ms遅い現在値や1 msの欠測を区別し、60秒間隔と300〜600秒の遅延条件は維持した。既存の結果・判定条件・テスト封印を維持し、独立課題の成立は引き続き未確認。
+
+简体中文　到达数上限、UTC 日期数、接收截止时间及结果区间的完整性均支持整数毫秒等时间单位。可识别迟到 1 毫秒的当前记录及 1 毫秒的缺测，保留 60 秒间隔和 300 至 600 秒的延迟条件。现有结果、判定条件和测试封存保持不变，独立任务仍未通过资格核验。

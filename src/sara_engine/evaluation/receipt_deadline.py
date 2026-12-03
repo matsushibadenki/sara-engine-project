@@ -3,6 +3,7 @@
 from typing import Literal, NamedTuple
 
 from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY
+from .source_metadata_feasibility import positive_integer
 
 ReceiptStatus = Literal["on_time", "late", "unknown"]
 ReceiptBounds = tuple[int | None, int | None]
@@ -59,24 +60,27 @@ def delayed_pair_timing(
     *,
     current_bounds: ReceiptBounds = (None, None),
     outcome_bounds: ReceiptBounds = (None, None),
+    ticks_per_second: int = 1,
 ) -> DelayedPairTiming:
-    """Check exact event seconds and receipt bounds on one verified access path.
+    """Check exact event ticks and receipt bounds on one verified access path.
 
     Each bounds pair is (earliest, latest) on the same clock as the events.
+    All timestamps use the supplied clock rate, defaulting to whole seconds.
     The caller verifies the path and source identity and keeps the full history
     in the same split. Use the separate coverage check for window completeness.
     The full inclusive outcome window must stay inside the half-open split.
     """
     if any(type(value) is not int for value in (current, outcome, split_start, split_stop)):
         raise ValueError("Expected exact integer event times and split boundaries")
-    expiry = current + OUTCOME_EXPIRY
+    ticks_per_second = positive_integer(ticks_per_second)
+    expiry = current + OUTCOME_EXPIRY * ticks_per_second
     if not (split_start <= current and expiry < split_stop and split_start <= outcome < split_stop):
         raise ValueError("Events and the inclusive outcome window must stay inside one split")
 
     current_status = _event_receipt_status(current, current, current_bounds)
     outcome_status = _event_receipt_status(outcome, expiry, outcome_bounds)
     return DelayedPairTiming(
-        MIN_OUTCOME_DELAY <= outcome - current <= OUTCOME_EXPIRY,
+        current + MIN_OUTCOME_DELAY * ticks_per_second <= outcome <= expiry,
         current_status,
         outcome_status,
     )
