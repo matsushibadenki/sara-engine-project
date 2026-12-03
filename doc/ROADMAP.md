@@ -256,7 +256,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold `XMM1` acquisition. The archived spans lack original sampling and paired attempt/complete-receipt evidence. NOAA's documented native message retention is too short for 180 eligible fit days. No 70,212-arrival proof or eligibility is inferred from nominal archive positions. [Disposition](ROADMAP_NEXT_READINESS.md#verification-and-disposition)
 
-🟠 [Next] Prioritize a fixed independent deployment whose instrument-local path can prove record finalization by the original observation cutoff, with date-bounded native access, dated uptime and explicit gaps. A remote path requires paired receive evidence and the same cutoff. Keep the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened local recording for the Sutherland D037 lower gravity channel and Yarragadee YAR2. Date-filtered YAR2 metadata list 728 days in 2022–2023, including 273 catalogue-valid dates in January–September 2022 under firmware 5.44. The latter calendar permits up to 393,110 cutoffs under ideal timing and coverage. [Local source review](ROADMAP_NEXT_READINESS.md#local-finalization-screen-for-sutherland-and-yarragadee)
+
+⭕️ [Pending] Hold acquisition. Sutherland's target-period station logs and manifest are unverified. YAR2's receiver-origin file labels and known archive gaps do not establish when complete native records became available, within-day uptime or UTC file boundaries. Neither source certifies 180 eligible fit days and 70,212 timely arrivals. [Decision](ROADMAP_NEXT_READINESS.md#capacity-and-disposition)
+
+🟠 [Next] Look for YAR2's deployed native logging and UTC boundary contract plus receiver-specific loss records. If those are unavailable, prioritize another fixed independent instrument with a published completion boundary, dated gaps and development-only access. Keep the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
