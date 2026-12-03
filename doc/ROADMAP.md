@@ -276,7 +276,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] CRaTER remains on hold. The published bus schedule supplies zero current records at the original cutoff. Independent UTC uncertainty, per-interval completeness and timely instrument-local access remain unverified. [Decision](ROADMAP_NEXT_READINESS.md#local-availability-and-decision)
 
-🟠 [Next] Prioritize a separate source with dated interval-level coverage and evidence that the complete current record, clock and validity are available by the original cutoff. Keep the 180 eligible-day and 70,212-arrival gates, delayed-outcome and support rules, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened independent GOES-17 XRS-B1 and SDO ESP CH_30. Both public catalogues contain 365 daily development files. The XRS packet follows the exposure-ending tick. The ESP archive documents interval midpoints and transfer quality. [Timing, operations and catalogues](ROADMAP_NEXT_READINESS.md#goes-17-xrs-b1-and-sdo-esp-source-screening)
+
+⭕️ [Pending] Hold acquisition for both sources. XRS has zero timely current records on the documented packet path. ESP lacks evidence of a complete local record by the original cutoff. The 180 eligible fit days and 70,212 timely arrivals remain unverified. [Capacity and decision](ROADMAP_NEXT_READINESS.md#solar-source-capacity-and-decision)
+
+🟠 [Next] Prioritize a source whose acquisition interface documents when the complete current record and its validity are available, with dated UTC interval losses and development-only access. Keep the original observation cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
