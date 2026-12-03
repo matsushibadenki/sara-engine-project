@@ -318,6 +318,18 @@ Phase 33 already exercised local coincidence and structured branches on designed
 
 简体中文　优先筛查保留原始事件时间和运行记录、可区分静默与缺测的异步序列。独立任务成立后，再用拥有相同时间信息的标量对照，检验固定时间窗的分支局部标签能否改善延迟信用分配。
 
+### History beyond shared context
+
+🔴 [Later] Adopt the same-system control from *Platonic Reasoning* as a design reference for the next separately registered delayed-outcome comparison. The paper fits a map from a frozen encoder using a small number of pairs. In its 10-pair comparison, random descriptions of the correct system scored 77.3 versus 66.2 for the mapped reader on the overall simulation questions. On the subset asking what happens next in a single run, where the map correctly identified the system, the mapped reader scored 26.3 versus 21.8. These are language-answer scores. They motivate testing within a shared context before attributing an aggregate gain to an individual history. [Balestriero and LeCun, §4.3 and Table 9](https://arxiv.org/html/2611.41696v1)
+
+- Freeze the input representation on development data. Group eligible comparisons by the unchanged exact current state and any preregistered context already observable at the cutoff, such as time of day or a documented operating mode. Use only context with a defensible role independent of the history under test. For registered contrasting histories, report how often the frozen representation preserves a distinction. Identical complete inputs to a frozen deterministic readout give identical predictions. Distinct representations establish only that the readout could distinguish the inputs.
+- Use the strongest current-state control with access to the same context. On the subset with a valid match, compare each readout on its original history and a history swapped within the same group. Freeze the matching rule on development data and select swaps without outcome access. Use donor histories already available by the recipient's cutoff and from the same split. Feed relative timing to the frozen diagnostic while preserving the recipient's current state, receipt identity, cutoff, outcome and expiry. Record the eligible and matched denominators, both-class support and missing matches, alongside the full comparison. If little evidence survives matching, keep the history contribution unresolved.
+- Apply the same diagnostic to the bounded non-spiking history control and the event-driven scalar emulator. Treat swaps as read-only probes of frozen inputs and state. Keep them out of training and actual changed-write totals. A swap sensitivity result concerns the information the readout uses. The existing intact, disabled and permuted eligibility comparison still tests delayed credit assignment. Qualifying a fresh independent task remains the first priority. Preserve the existing budgets, thresholds, negative results and test seals. [Local credit contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Existing bounded temporal references](../src/sara_engine/evaluation/temporal_capability_boundary.py)
+
+日本語　論文の同一システム対照を採用し、同じ現在状態と観測時点で既知の文脈の中で、履歴が固定表現に残るか、履歴の交換が予測に影響するかを検証候補にする。組み合わせは開発データで規則を固定し、結果を参照せず選ぶ。スカラー対照にも適用し、独立課題の成立確認を優先する。既存の判定条件・負の結果・テスト封印を維持する。
+
+简体中文　采用论文中的同系统对照作为设计参考，在当前状态和观测时已知的上下文相同的情况下，检查冻结表示是否保留历史差异，以及交换历史是否影响预测。在开发数据上固定匹配规则，选择匹配时不访问结果。标量对照采用同一诊断，优先确认独立任务成立，保留现有判定条件、负面结果和测试封存。
+
 ### Lossless local count storage
 
 🔴 [Later] Mazumder et al. bound operand and accumulator ranges before selecting lower-precision operations that can reconstruct an integer product exactly. Use that range-first principle to design reversible CPU storage for SARA's local counts. The paper's GPU throughput applies to its dense matrix benchmarks. [Mazumder et al., §§III-C, VI and VIII-C](https://arxiv.org/html/2609.37693v1)
