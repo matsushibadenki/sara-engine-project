@@ -15,6 +15,15 @@ class ArrivalCapacity(NamedTuple):
     utc_days: int
 
 
+class ReceiptDelayEnvelope(NamedTuple):
+    """Outer observation-time span with lower bounds on receipt availability."""
+
+    start: int
+    stop: int
+    available_not_before: int | None = None
+    minimum_delay: int = 0
+
+
 def calendar_slot_ceiling(start, end, cadence_seconds):
     """Maximum fixed-cadence slots in whole calendar days, dates inclusive."""
     duration = calendar_envelope(start, end) * SECONDS_PER_UTC_DAY
@@ -60,9 +69,9 @@ def catalogued_arrival_ceiling(envelopes, split_start, split_stop, *, catalogue_
 
     The scope consists of half-open integer-second intervals. Outside its union,
     every second may have an observation available in time. Supply envelopes
-    for every possible observation within the scope, keeping unknown release
-    times as None. A snapshot or an aggregate availability metric is insufficient
-    evidence for specifying a complete scope interval.
+    for every possible observation within the scope, with the bounds described
+    by delayed_arrival_ceiling. A snapshot or an aggregate availability metric
+    is insufficient evidence for specifying a complete scope interval.
     """
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
     return delayed_arrival_ceiling(candidates, split_start, split_stop)
@@ -118,10 +127,13 @@ def _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope):
 def delayed_arrival_ceiling(envelopes, split_start, split_stop):
     """Bound event-time cutoffs and timely outcomes for one access path.
 
-    Supply exhaustive outer envelopes as (start, stop, available_not_before),
-    on a half-open integer-second clock. None leaves availability unknown and
-    therefore possible. The event timestamp of the current observation is the
-    cutoff. History, continuity and class support are outside this bound.
+    Supply exhaustive outer envelopes as (start, stop, available_not_before)
+    or ReceiptDelayEnvelope on a half-open integer-second clock. The optional
+    minimum_delay is an evidenced nonnegative whole-second lower bound on full
+    receipt relative to each event in that envelope. None for the absolute
+    bound and zero for the relative bound allow immediate receipt. Each
+    envelope describes one possible copy. The original event timestamp is
+    the cutoff. History, continuity and class support are outside this bound.
     """
     return _spaced_cutoff_count(_possible_cutoff_spans(envelopes, split_start, split_stop), split_start)
 
@@ -132,19 +144,29 @@ def _possible_cutoff_spans(envelopes, split_start, split_stop):
 
     current_spans = []
     outcome_spans = []
-    for start, stop, available_not_before in envelopes:
+    for envelope in envelopes:
+        if isinstance(envelope, ReceiptDelayEnvelope):
+            start, stop, available_not_before, minimum_delay = envelope
+        else:
+            start, stop, available_not_before = envelope
+            minimum_delay = 0
         if (type(start) is not int or type(stop) is not int
                 or not split_start <= start < stop <= split_stop):
             raise ValueError("Expected an integer observation envelope inside the split")
         if available_not_before is not None and type(available_not_before) is not int:
             raise ValueError("Expected an integer availability bound or None")
+        if type(minimum_delay) is not int or minimum_delay < 0:
+            raise ValueError("Expected a nonnegative integer minimum receipt delay")
         earliest = start if available_not_before is None else max(start, available_not_before)
-        if earliest < stop:
+        if minimum_delay == 0 and earliest < stop:
             current_spans.append((earliest, stop))
 
-        # A cutoff needs a possible result from start..stop-1 and delivery
-        # before expiry. Later cutoffs eventually fall past the minimum delay.
-        first = max(split_start, earliest - OUTCOME_EXPIRY)
+        # At the earliest outcome time, the delay already uses part of the
+        # window. For a later cutoff, a later event can still fit in the span.
+        if MIN_OUTCOME_DELAY + minimum_delay > OUTCOME_EXPIRY:
+            continue
+        earliest_receipt = max(earliest, start + minimum_delay)
+        first = max(split_start, earliest_receipt - OUTCOME_EXPIRY)
         last = stop - MIN_OUTCOME_DELAY
         if first < last:
             outcome_spans.append((first, last))

@@ -252,7 +252,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold acquisition. The reviewed sources do not establish both 180 eligible fit days and 70,212 timely arrivals under the existing rules. [Candidate decisions](ROADMAP_NEXT_READINESS.md#paired-network-probes-and-archive-access)
 
-🟠 [Next] Prioritize a fixed independent deployment with a shared native record ID, a receiver-side complete-receipt clock, dated coverage and missing intervals for both sides, and development-only daily access. Check timely availability at the original observation cutoff and retain the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Screened the Middle Mountain creepmeter `XMM1`. The 2005–2006 metadata cover 730 UTC dates and 105,078 nominal archive positions. The archive time is derived from rounded receipt time. Added a relative complete-receipt delay bound to the arrival calculator and verified its inclusive expiry and unknown-data behavior. [Source audit and verification](ROADMAP_NEXT_READINESS.md#middle-mountain-telemetry-and-receipt-delay-ceilings)
+
+⭕️ [Pending] Hold `XMM1` acquisition. The archived spans lack original sampling and paired attempt/complete-receipt evidence. NOAA's documented native message retention is too short for 180 eligible fit days. No 70,212-arrival proof or eligibility is inferred from nominal archive positions. [Disposition](ROADMAP_NEXT_READINESS.md#verification-and-disposition)
+
+🟠 [Next] Prioritize a fixed independent deployment whose instrument-local path can prove record finalization by the original observation cutoff, with date-bounded native access, dated uptime and explicit gaps. A remote path requires paired receive evidence and the same cutoff. Keep the matched event-driven scalar controls, prior negative results and test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

@@ -4,6 +4,7 @@ from random import Random
 import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import (
+    ReceiptDelayEnvelope,
     catalogued_arrival_capacity,
     catalogued_arrival_ceiling,
     complete_interval_ceiling,
@@ -57,6 +58,34 @@ def test_delayed_ceiling_keeps_unknown_and_timely_copies_and_spaces_across_gaps(
     spans += [(0, 1, None), (300, 301, 600), (0, 1, 0)]
     assert delayed_arrival_ceiling(spans, 0, 700) == 1
     assert delayed_arrival_ceiling([(0, 1, 700), (300, 301, 600)], 0, 700) == 0
+
+
+def test_relative_delay_uses_both_bounds_at_the_inclusive_expiry():
+    current = (0, 1, None)
+    assert delayed_arrival_ceiling([current, ReceiptDelayEnvelope(300, 301, 600, 300)], 0, 601) == 1
+    assert delayed_arrival_ceiling([current, ReceiptDelayEnvelope(300, 301, 601, 300)], 0, 602) == 0
+    assert delayed_arrival_ceiling([current, ReceiptDelayEnvelope(300, 301, 599, 301)], 0, 602) == 0
+    assert delayed_arrival_ceiling([current, ReceiptDelayEnvelope(400, 401, None, 200)], 0, 601) == 1
+    assert delayed_arrival_ceiling([current, ReceiptDelayEnvelope(400, 401, None, 201)], 0, 602) == 0
+
+
+def test_relative_delay_eliminates_only_copies_with_evidence():
+    late = ReceiptDelayEnvelope(0, 1200, minimum_delay=1)
+    assert catalogued_arrival_capacity([late], 0, 1200, catalogue_scope=[(0, 1200)]) == (0, 0)
+    assert catalogued_arrival_capacity([late], 0, 1200, catalogue_scope=[(1, 1200)]) == (1, 1)
+    assert catalogued_arrival_capacity(
+        [late, (0, 1, None)], 0, 1200, catalogue_scope=[(0, 1200)],
+    ) == (1, 1)
+    # The second zero-delay copy is too close to the split end to be a cutoff.
+    assert catalogued_arrival_capacity(
+        [late, (600, 601, None), (0, 1, None)], 0, 1200, catalogue_scope=[(0, 1200)],
+    ) == (1, 1)
+
+
+@pytest.mark.parametrize("minimum_delay", [True, -1, 0.5, None])
+def test_relative_delay_rejects_invalid_lower_bounds(minimum_delay):
+    with pytest.raises(ValueError, match="nonnegative integer minimum receipt delay"):
+        delayed_arrival_ceiling([ReceiptDelayEnvelope(0, 1, minimum_delay=minimum_delay)], 0, 601)
 
 
 @pytest.mark.parametrize("spans,start,stop", [
@@ -177,16 +206,18 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues():
         edges = [start, *(bound for tick in gaps for bound in (tick, tick + 1)), stop]
         scope = [(lo, hi) for lo, hi in zip(edges[::2], edges[1::2]) if lo < hi]
         envelopes = []
+        available = {tick: tick for tick in gaps}
         for _ in range(9):
             first = rng.randrange(start, stop)
             end = min(stop, first + rng.randrange(1, 8))
             release = rng.choice((None, first, first + rng.randrange(1, 450)))
-            envelopes.append((first, end, release))
-
-        available = {tick: tick for tick in gaps}
-        for first, end, release in envelopes:
+            delay = rng.choice((0, 0, 1, 50, 300, 301, 600))
+            if delay:
+                envelopes.append(ReceiptDelayEnvelope(first, end, release, delay))
+            else:
+                envelopes.append((first, end, release))
             for tick in range(first, end):
-                receipt = tick if release is None else max(tick, release)
+                receipt = tick + delay if release is None else max(tick + delay, release)
                 available[tick] = min(available.get(tick, receipt), receipt)
         cutoffs = sorted(
             tick for tick, receipt in available.items()
