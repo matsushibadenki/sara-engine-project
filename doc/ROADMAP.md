@@ -296,7 +296,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Followed up on the WETI recorder. The 2018 campus study identifies Dewesoft 7.1, a 163.8 ms reporting period and 328 complete days under its own analysis rule. The original timestamp convention, fit completion and validity, and dated UTC loss intervals remain unresolved. [Recorder and coverage audit](ROADMAP_NEXT_READINESS.md#weti-recorder-follow-up-and-zealand-priority)
 
-🟠 [Next] Prioritize the independent DTU Zealand 2018 frequency archive for a metadata-only review. Resolve dated DEIF MTR-3 and Schneider PM800 assignments, UTC gaps and the original logger's measurement, completion and validity semantics. Keep WETI acquisition on hold and preserve the support thresholds, matched event-driven scalar controls, prior negative results and all test seals. [Zealand evidence and decision](ROADMAP_NEXT_READINESS.md#dtu-zealand-alternative) · [Same-context comparison](#history-beyond-shared-context)
+🟢 [Done] Audited the DTU Zealand 2018 release, meter specifications and related logger documentation. The archive declares annual totals for two meters and missing sample time. The 2020 public edition missed the original cutoffs, and the native record's timing and validity remain unresolved. [Zealand evidence and capacity](ROADMAP_NEXT_READINESS.md#dtu-zealand-recorder-follow-up)
+
+⭕️ [Pending] Hold WETI and Zealand acquisition. Zealand still needs dated UTC meter assignments and gaps, along with evidence of complete valid native records at the original cutoff. The support thresholds and test seals remain in force. [Disposition](ROADMAP_NEXT_READINESS.md#zealand-and-stellenbosch-decision)
+
+🟠 [Next] Prioritize the SAURAN Stellenbosch `SUN` one-minute global horizontal irradiance series for a metadata-only follow-up. Verify the deployed CMP11 and logger, scan-to-record timing, quality and UTC gap ledger, and date-bounded development access. Keep the same-context comparison of contrasting histories, matched event-driven scalar controls and all prior negative results. [Stellenbosch evidence](ROADMAP_NEXT_READINESS.md#sauran-stellenbosch-alternative) · [Same-context comparison](#history-beyond-shared-context)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
