@@ -264,7 +264,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Screened NOAA DART 46411's exact 2021–2023 deployment. The device design records 15-second pressure integrations in local flash. NCEI's metadata identify the recorder and sensor and advertise a point subset service. An ideal full 2022 permits 525,590 cutoffs across 365 UTC dates. [Independent candidate](ROADMAP_NEXT_READINESS.md#noaa-dart-46411-independent-candidate)
 
-🟠 [Next] Prioritize DART 46411. Verify the deployed clock and original integration boundary, the local record-completion deadline, explicit missing intervals and a strictly development-only subset before acquiring any observations. Keep the 180 eligible-day and 70,212-arrival gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
+🟢 [Done] Audited DART 46411 flash timing and the 2022 boundary. NOAA documents end-of-integration reads and subsequent flash storage. A date-range service can select archive labels. The optimistic fit calendar allows 349,910 cutoffs on 243 dates. The recovered archive path permits zero timely 2022 cutoffs. [Timing and capacity audit](ROADMAP_NEXT_READINESS.md#dart-46411-flash-records-and-the-2022-boundary)
+
+⭕️ [Pending] Hold DART 46411 acquisition. The deployed UTC integration boundary, onboard completion deadline, dated losses and strict 2022 isolation remain unverified. Neither 180 eligible fit days nor 70,212 timely arrivals are established. [Clock and missingness](ROADMAP_NEXT_READINESS.md#clock-and-missingness)
+
+🟠 [Next] Prioritize an independent instrument with a documented integration-end and record-completion contract, dated clock and loss coverage, and development-only access. Keep the original cutoff, delayed outcome and support gates, matched event-driven scalar controls, prior negative results and all test seals. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
