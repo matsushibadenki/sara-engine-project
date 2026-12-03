@@ -240,7 +240,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold OOI acquisition until dated NANO loss and coverage records and an original complete-row receipt or verified first live processing trace are available. Keep the 2024-onward seal and the fixed 180 eligible fit days and 70,212 arrivals. [OOI disposition](ROADMAP_NEXT_READINESS.md#first-processing-and-replay)
 
-🟠 [Next] Prioritize the independent R/V Sikuliaq CORIOLIX native pressure archive for `metsta146581`. It documents message-level UTC receipt and dated instrument status. The configuration span allows at most 400 UTC dates and 574,551 cutoffs in one partition. Verify complete-message timing, dated coverage and development-only access before any acquisition. [Alternative and capacity](ROADMAP_NEXT_READINESS.md#independent-candidate-priority)
+🟢 [Done] Audited CORIOLIX `metsta146581`. R2R confirms 20 native files over 19 distinct dates, including two different file checksums for February 7, 2025. The fixed manifest budget and access timeouts left 16 cruises unresolved. The confirmed dates permit at most 27,350 cutoffs in an optimistic scenario. [Manifest and clock audit](ROADMAP_NEXT_READINESS.md#coriolix-metsta146581-daily-inventory-and-clock-path)
+
+⭕️ [Pending] Hold CORIOLIX acquisition. The 400-date configuration envelope permits 574,551 cutoffs in principle. Dated pressure coverage, a deployed clock and complete-message contract, and development-only access to the native files are unresolved. Keep the 270-calendar-date screen, 180 eligible fit days, 70,212 arrivals and the existing test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#capacity-and-decision)
+
+🟠 [Next] Continue independent-task qualification with a source that publishes both a dated loss ledger and a reliable measurement-to-receipt mapping. Reopen CORIOLIX when the historical configuration and native file access are verifiable. [Candidate selection and controls](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
