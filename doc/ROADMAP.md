@@ -232,7 +232,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Bound possible arrivals and UTC fit dates separately, keeping the full outcome window inside its split. The B9 identity and nominal cadence are documented. Dated observation completeness and timely receipt remain unverified, so the near-real-time path stays on hold. [Capacity checks and B9 evidence](ROADMAP_NEXT_READINESS.md#endeavour-north-capacity-and-receipt-clock-follow-up)
 
-🟠 [Next] Screen one independent OOI cabled BOTPT pressure deployment using metadata and format documentation. Trace the `NANO` event clock, Digi file timestamps and error records before treating receipt timing or observation coverage as known. Apply the existing arrival, date and support gates. [Candidate evidence](ROADMAP_NEXT_READINESS.md#endeavour-north-capacity-and-receipt-clock-follow-up)
+🟢 [Done] Screened OOI Central Caldera BOTPT deployment 1. The 2023 archive lists 259 fit and 65 confirmation dates. The NANO clock is sensor-derived. In the reviewed driver, a split row inherits its starting packet's time. Local outage notices cover only some causes of missing data. The outer capacity allows 393,110 fit arrivals across at most 273 UTC dates, with eligibility unresolved. [Clock, missingness and capacity audit](ROADMAP_NEXT_READINESS.md#ooi-central-caldera-botpt-nano-receipt-and-coverage)
+
+⭕️ [Pending] Hold OOI acquisition. Preserve the 2024 onward test seal. Require deployed logger and export provenance, dated NANO loss and coverage, and a valid complete-row receipt bound. [Evidence required](ROADMAP_NEXT_READINESS.md#ooi-central-caldera-botpt-nano-receipt-and-coverage)
+
+🟠 [Next] Prioritize an archived observation path with metadata that identifies complete-record receipt or first live processing, and dated coverage or loss records tied to the same source. Keep the arrival, date and support gates before any acquisition. [Candidate screening contract](#timing-and-delayed-branch-credit)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
