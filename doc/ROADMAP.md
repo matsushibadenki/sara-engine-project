@@ -236,7 +236,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold OOI acquisition. Preserve the 2024 onward test seal. Require deployed logger and export provenance, dated NANO loss and coverage, and a valid complete-row receipt bound. [Evidence required](ROADMAP_NEXT_READINESS.md#ooi-central-caldera-botpt-nano-receipt-and-coverage)
 
-🟠 [Next] Prioritize an archived observation path with metadata that identifies complete-record receipt or first live processing, and dated coverage or loss records tied to the same source. Keep the arrival, date and support gates before any acquisition. [Candidate screening contract](#timing-and-delayed-branch-credit)
+🟢 [Done] Audited 2023 operations and processing provenance for BOTPTA301. Three bounded annotation queries required authentication. Public operations records did not establish the NANO gap intervals. A synthetic check confirmed that particle construction restamps `driver_timestamp` without recording a first-pass or replay marker. [2023 gap and replay audit](ROADMAP_NEXT_READINESS.md#ooi-2023-annotations-and-first-processing-provenance)
+
+⭕️ [Pending] Hold OOI acquisition until dated NANO loss and coverage records and an original complete-row receipt or verified first live processing trace are available. Keep the 2024-onward seal and the fixed 180 eligible fit days and 70,212 arrivals. [OOI disposition](ROADMAP_NEXT_READINESS.md#first-processing-and-replay)
+
+🟠 [Next] Prioritize the independent R/V Sikuliaq CORIOLIX native pressure archive for `metsta146581`. It documents message-level UTC receipt and dated instrument status. The configuration span allows at most 400 UTC dates and 574,551 cutoffs in one partition. Verify complete-message timing, dated coverage and development-only access before any acquisition. [Alternative and capacity](ROADMAP_NEXT_READINESS.md#independent-candidate-priority)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
