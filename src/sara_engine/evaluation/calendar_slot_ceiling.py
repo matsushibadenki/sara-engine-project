@@ -24,6 +24,33 @@ class ReceiptDelayEnvelope(NamedTuple):
     minimum_delay: int = 0
 
 
+def integration_receipt_envelope(
+    start: int,
+    stop: int,
+    *,
+    timestamp_reference: str,
+    minimum_integration_ticks: int,
+    available_not_before: int | None = None,
+) -> ReceiptDelayEnvelope:
+    """Bound earliest availability without shifting the source timestamp.
+
+    The half-open span encloses possible record tags. A complete integration
+    starting at its tag cannot be ready until at least the stated duration
+    has elapsed. An end tag allows completion at that tick. The optional
+    absolute availability bound applies to the same copy. Use one exact
+    integer clock and supply a supported lower bound on integration duration.
+    """
+    if type(start) is not int or type(stop) is not int or start >= stop:
+        raise ValueError("Expected an increasing integer source timestamp span")
+    if type(timestamp_reference) is not str or timestamp_reference not in ("start", "end"):
+        raise ValueError("Expected a start or end timestamp reference")
+    duration = positive_integer(minimum_integration_ticks)
+    if available_not_before is not None and type(available_not_before) is not int:
+        raise ValueError("Expected an integer availability bound or None")
+    minimum_delay = duration if timestamp_reference == "start" else 0
+    return ReceiptDelayEnvelope(start, stop, available_not_before, minimum_delay)
+
+
 def calendar_slot_ceiling(start, end, cadence_seconds):
     """Maximum fixed-cadence slots in whole calendar days, dates inclusive."""
     duration = calendar_envelope(start, end) * SECONDS_PER_UTC_DAY

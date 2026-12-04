@@ -9,6 +9,7 @@ from sara_engine.evaluation.calendar_slot_ceiling import (
     catalogued_arrival_ceiling,
     complete_interval_ceiling,
     delayed_arrival_ceiling,
+    integration_receipt_envelope,
 )
 
 
@@ -80,6 +81,52 @@ def test_relative_delay_eliminates_only_copies_with_evidence():
     assert catalogued_arrival_capacity(
         [late, (600, 601, None), (0, 1, None)], 0, 1200, catalogue_scope=[(0, 1200)],
     ) == (1, 1)
+
+
+@pytest.mark.parametrize("reference,expected", [("start", (0, 0)), ("end", (10, 1))])
+def test_measurement_span_keeps_source_cutoffs_and_applies_integration_delay(reference, expected):
+    stop = 1_200_000
+    envelope = integration_receipt_envelope(
+        0, stop, timestamp_reference=reference, minimum_integration_ticks=60_000,
+    )
+    assert (envelope.start, envelope.stop) == (0, stop)
+    assert catalogued_arrival_capacity(
+        [envelope], 0, stop, catalogue_scope=[(0, stop)], ticks_per_second=1000,
+    ) == expected
+
+
+@pytest.mark.parametrize("duration,first_release,expected", [
+    (300_000, None, (1, 1)),
+    (300_001, None, (0, 0)),
+    (300_000, 600_000, (1, 1)),
+    (300_000, 600_001, (0, 0)),
+])
+def test_start_tagged_outcome_must_finish_and_release_by_original_expiry(duration, first_release, expected):
+    outcome = integration_receipt_envelope(
+        300_000, 300_001, timestamp_reference="start", minimum_integration_ticks=duration,
+        available_not_before=first_release,
+    )
+    stop = 600_002
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0), outcome], 0, stop, catalogue_scope=[(0, stop)], ticks_per_second=1000,
+    ) == expected
+
+
+@pytest.mark.parametrize("start,stop,reference,duration,release", [
+    (False, 1, "start", 1, None),
+    (1, 1, "start", 1, None),
+    (0, 1, "middle", 1, None),
+    (0, 1, "start", 0, None),
+    (0, 1, "start", True, None),
+    (0, 1, "start", 1.0, None),
+    (0, 1, "end", 1, True),
+])
+def test_integration_envelope_requires_supported_reference_and_exact_clock(start, stop, reference, duration, release):
+    with pytest.raises(ValueError):
+        integration_receipt_envelope(
+            start, stop, timestamp_reference=reference, minimum_integration_ticks=duration,
+            available_not_before=release,
+        )
 
 
 @pytest.mark.parametrize("minimum_delay", [True, -1, 0.5, None])
