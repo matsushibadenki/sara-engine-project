@@ -108,7 +108,7 @@ def catalogued_arrival_ceiling(
 
 def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
-    known_observation_gaps=(),
+    known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -119,6 +119,10 @@ def catalogued_arrival_capacity(
     named path, as half-open tick intervals inside the split. A cutoff is
     excluded if it or any tick of its inclusive outcome window hits a gap.
     Unknown coverage and the absence of a catalogue entry do not imply loss.
+    An optional cutoff_grid (anchor tick, period in ticks) restricts current
+    cutoffs to a verified periodic schedule. The anchor is any tick on its
+    lattice. Supply it only when every possible current cutoff obeys it,
+    including in uninspected intervals. Outcome timing remains optimistic.
     The day bound counts all possible cutoff days and caps them by the arrival
     bound. Neither bound establishes eligible observations, history or support.
     """
@@ -136,14 +140,35 @@ def catalogued_arrival_capacity(
         # [cutoff + minimum_delay, cutoff + expiry] includes its final tick.
         exclusions.extend(((start, stop), (start - expiry, stop - minimum_delay)))
     allowed = _uncovered_spans(exclusions, split_start, cutoff_stop)
-    clipped = list(_intersect_spans(spans, allowed))
+    clipped = _intersect_spans(spans, allowed)
+    anchor, period = 0, 1
+    if cutoff_grid is not None:
+        if (type(cutoff_grid) is not tuple or len(cutoff_grid) != 2
+                or type(cutoff_grid[0]) is not int):
+            raise ValueError("Expected a cutoff grid with an integer anchor and period")
+        anchor, period = cutoff_grid
+        period = positive_integer(period)
+
+    # Work in lattice indices so phase and spacing stay exact without
+    # enumerating ticks, even when a split spans several years.
+    grid_spans = []
+    for first, stop in clipped:
+        first_index = (first - anchor + period - 1) // period
+        stop_index = (stop - anchor + period - 1) // period
+        if first_index < stop_index:
+            grid_spans.append((first_index, stop_index))
+    spacing = (MIN_CUTOFF_SPACING * ticks_per_second + period - 1) // period
+    split_start_index = (split_start - anchor + period - 1) // period
+    arrivals = _spaced_cutoff_count(grid_spans, split_start_index, spacing)
     ticks_per_day = SECONDS_PER_UTC_DAY * ticks_per_second
-    arrivals = _spaced_cutoff_count(clipped, split_start, MIN_CUTOFF_SPACING * ticks_per_second)
+    if period >= ticks_per_day:
+        return ArrivalCapacity(arrivals, arrivals)
+
     days = 0
     next_day = split_start // ticks_per_day
-    for first, stop in clipped:
-        first_day = max(next_day, first // ticks_per_day)
-        last_day = (stop - 1) // ticks_per_day
+    for first, stop in grid_spans:
+        first_day = max(next_day, (anchor + first * period) // ticks_per_day)
+        last_day = (anchor + (stop - 1) * period) // ticks_per_day
         if first_day <= last_day:
             days += last_day - first_day + 1
             next_day = last_day + 1

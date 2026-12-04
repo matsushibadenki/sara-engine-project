@@ -246,7 +246,10 @@ def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
 
 @pytest.mark.parametrize("ticks_per_second", [1, 1000])
 @pytest.mark.parametrize("with_observation_gaps", [False, True])
-def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_per_second, with_observation_gaps):
+@pytest.mark.parametrize("with_cutoff_grid", [False, True])
+def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
+    ticks_per_second, with_observation_gaps, with_cutoff_grid,
+):
     rng = Random(62)
     day = 86400 * ticks_per_second
     minimum_delay = 300 * ticks_per_second
@@ -263,6 +266,11 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
             for _ in range(4):
                 first = rng.randrange(start, stop)
                 outages.append((first, min(stop, first + rng.randrange(1, 40 * ticks_per_second))))
+        grid = None
+        if with_cutoff_grid:
+            # Anchor at one of the possible observations so the reference
+            # includes both eligible and off-grid candidates.
+            grid = (gaps[0], rng.choice((1, 3, 40 * ticks_per_second, spacing + 1)))
         envelopes = []
         available = {tick: tick for tick in gaps}
         for _ in range(9):
@@ -280,6 +288,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
         cutoffs = sorted(
             tick for tick, receipt in available.items()
             if receipt == tick and tick + expiry < stop
+            and (grid is None or (tick - grid[0]) % grid[1] == 0)
             and all(not (a <= tick < b or a <= tick + expiry and tick + minimum_delay < b)
                     for a, b in outages)
             and any(minimum_delay <= event - tick <= expiry and ready <= tick + expiry
@@ -291,7 +300,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
             best[index] = max(best[index + 1], 1 + best[next_index])
         assert catalogued_arrival_capacity(
             envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
-            known_observation_gaps=outages,
+            known_observation_gaps=outages, cutoff_grid=grid,
         ) == (best[0], min(best[0], len({tick // day for tick in cutoffs})))
 
 
@@ -328,6 +337,34 @@ def test_short_daily_captures_have_fewer_complete_outcome_windows_than_pairs():
 def test_capacity_rejects_invalid_observation_gaps(gap):
     with pytest.raises(ValueError, match="integer observation gap"):
         catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[], known_observation_gaps=[gap])
+
+
+def test_cutoff_grid_preserves_expiry_and_rounds_spacing_to_complete_periods():
+    assert catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], cutoff_grid=(0, 10)) == (1, 1)
+    assert catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], cutoff_grid=(1, 10)) == (0, 0)
+    # A gap-free 40-second grid permits a cutoff only every second slot.
+    assert catalogued_arrival_capacity([], 0, 1000, catalogue_scope=[], cutoff_grid=(0, 40)) == (5, 1)
+
+
+def test_cutoff_grid_uses_exact_phase_and_known_gaps_in_an_uninspected_span():
+    result = catalogued_arrival_capacity(
+        [], -500, 1_600_000, catalogue_scope=[], ticks_per_second=1000,
+        cutoff_grid=(1, 60_000), known_observation_gaps=[(1, 2)],
+    )
+    assert result == (16, 1)
+
+
+def test_grid_counts_only_sampled_utc_days_for_periods_longer_than_a_day():
+    day = 86400
+    assert catalogued_arrival_capacity(
+        [], -day, 4 * day + 601, catalogue_scope=[], cutoff_grid=(0, 2 * day),
+    ) == (3, 3)
+
+
+@pytest.mark.parametrize("grid", [(True, 1), (0, False), (0, 0), (0, 1.0), (0,), [0, 1]])
+def test_capacity_rejects_invalid_periodic_cutoff_grids(grid):
+    with pytest.raises(ValueError):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], cutoff_grid=grid)
 
 
 @pytest.mark.parametrize("scale", [2, 1000, 1_000_000])

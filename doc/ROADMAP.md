@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest Unit 2 and clock-bound check](ROADMAP_NEXT_READINESS.md#psnm-unit-2-records-and-clock-bound-verification)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest PSNM scaler audit and Jungfraujoch priority](ROADMAP_NEXT_READINESS.md#psnm-ten-second-counts-and-jungfraujoch-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -329,7 +329,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold PSNM acquisition. The available metadata does not verify a 2022–2023 Unit 2 HitSpool roster, UTC loss and receipt ledger, valid records at their original cutoffs or date-isolated native access. The two numerical gates and same-context support remain unverified. [Capacity and decision](ROADMAP_NEXT_READINESS.md#psnm-capacity-and-next-evidence)
 
-🟠 [Next] Check whether the documented 10-second PSNM count path exposes a native Unit 2 integer count, exact UTC measurement bounds, timely validity and a development-only loss ledger. Keep this path separate from HitSpool and exclude station-wide aggregates from the Unit 2 comparison. Retain all comparison criteria and the 2024-onward test seal. [Next evidence](ROADMAP_NEXT_READINESS.md#psnm-capacity-and-next-evidence)
+🟢 [Done] Checked the PSNM ten-second scaler path and implemented upper bounds over documented periodic cutoffs. The calculator counts only grid times for the current observation when both cadence and phase are established. It keeps the original timing, gap and support criteria. [Audit and verification](ROADMAP_NEXT_READINESS.md#psnm-ten-second-counts-and-jungfraujoch-priority)
+
+⭕️ [Pending] Hold the PSNM ten-second path. The single-tube integer record, exact UTC edges, timely validity, loss ledger and development-only access are unverified. Retain earlier negative results and the 2024-onward seal. [Scaler path](ROADMAP_NEXT_READINESS.md#psnm-scaler-path)
+
+🟠 [Next] Prioritize one fixed section of Jungfraujoch `JUNG1`. Check the 2022–2023 one-minute log schema, DCF77-to-UTC conversion, first availability of the complete count and validity, interval loss ledger, and development-only native access. Freeze the physical section before any acquisition. Keep independent-task qualification first, 2024 onward sealed and the same eligibility and scalar control requirements. [Next evidence](ROADMAP_NEXT_READINESS.md#jungfraujoch-nm64-next-evidence)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

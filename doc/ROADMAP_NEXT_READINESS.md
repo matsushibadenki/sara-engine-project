@@ -2954,3 +2954,36 @@ The native path still permits an optimistic ceiling of **365 UTC dates and 525,5
 日本語　PSNM Unit 2のGPS参照・HitSpool・10秒計数・公開集計を照合した。2022〜2023年の全ヒット目録、UTC欠測と受信、元の締切での値と有効性は未確認。締切と受信に時刻幅がある場合、全ての可能な組合せで成立する判定だけを確定する処理を追加し、関連テスト331件に合格した。取得は保留し、Unit 2の10秒原カウントと稼働記録の公開資料を優先する。既存条件・負の結果・テスト封印を維持した。
 
 简体中文　核对了 PSNM Unit 2 的 GPS 时标、HitSpool、10秒计数和公开聚合路径。2022–2023 年的完整 HitSpool 目录、UTC 缺测与接收证据、原截止时刻的完整值与有效性仍待核实。实现了在截止与接收时间存在区间时的保守判定，331项相关测试通过。暂缓获取，优先查证 Unit 2 的10秒原始计数与运行日志。保留既有条件、负面结果和测试封存。
+
+### PSNM ten-second counts and Jungfraujoch priority
+
+**Scope.** Screen the PSNM Unit 2 ten-second scaler and prioritize a single section of the independent Jungfraujoch NM64 for follow-up. For each candidate, screen UTC calendar 2022 fit and 2023 confirmation. Keep 2024 onward sealed. Retain the 270-date outer screen, 180 eligible fit days, 70,212 timely arrivals, 60-second minimum spacing and inclusive 300–600-second delayed outcome with expiry inside each split. Keep exact current state, matching cutoff-known context, contrasting histories, both classes and matched event-driven scalar controls. Use public documentation and metadata only.
+
+#### PSNM scaler path
+
+- The acquisition description gives a ten-second count-rate cadence for the PSNM and Changvan study. Rates expressed per tube and the corrected quantities used in the study leave the native Unit 2 integer channel and its encoding unspecified. The study reports power or electronics gaps, particularly at Changvan, and provides no dated Unit 2 interval ledger for the target years. Earlier instrument documentation distinguishes separate scaler counts from housekeeping losses on an older timing readout. The target years need their own continuity evidence for each path. [Ten-second acquisition, §§2.3–3](https://inspirehep.net/files/8de1a8f8a2ba33d772e6ede72a0a2caf#page=3) · [Earlier separate scaler path, §2](https://doi.org/10.3847/0004-637x/817/1/38)
+- The published inventory identifies Tube 2 and a station GPS reference. The ten-second scaler still lacks a documented UTC tag at a specified window edge, the time the complete integer and validity become available, the local-versus-transfer loss ledger, and a native date-isolated file selector. The documented station-level NMDB rate is date-selectable and start-tagged. Its complete positive-duration records give zero eligible current arrivals at their original tags. [Station inventory](https://www.nmdb.eu/station_information/PSNM_2007-12-09.html) · [Tube 2 entry](https://www.nmdb.eu/station/psnm/) · [NMDB timestamp and selectors](https://www.nmdb.eu/nest/help.php)
+
+⭕️ [Pending] Hold acquisition. Exact integers could recur under fixed equipment and matched cutoff-known context. The two support thresholds, contrasting histories and both outcome classes remain unverified. Native hit and ten-second scaler eligibility each remain open.
+
+#### Periodic cutoff capacity
+
+🟢 [Done] Added an optional `cutoff_grid` to `catalogued_arrival_capacity` for sources with independently documented cadence and phase across the whole scope. It intersects possible current cutoffs with the actual timestamp grid and rounds minimum spacing up to a whole number of grid periods. Expiry remains inside each split. Known gaps still remove possible cutoffs. Days are bounded separately from the number of spaced arrivals. Outcome eligibility uses the existing conservative possible spans. With no documented grid, use the existing continuous tick envelope. **344 related tests passed**, including synthetic second and millisecond grids against direct enumeration, phase at the last possible cutoff, sparse grids and malformed specifications. [Calculator](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Tests](../tests/test_calendar_slot_ceiling.py)
+
+| Ideal uninterrupted UTC calendar scenario | Arrival ceiling per split | UTC date ceiling per split |
+| --- | ---: | ---: |
+| 10-second or 1-minute boundary grid, values and status ready at their original tags | 525,590 | 365 |
+| Hourly boundary grid, values and status ready at their original tags | 8,760 | 365 |
+| Positive-duration aggregate available after its original interval-start tag | 0 | 0 |
+
+The first row is conditional for the PSNM scaler and Jungfraujoch one-minute logs. Their actual UTC phase and timely availability remain unverified. A single eligible cutoff per hour cannot satisfy 70,212 in either split. The third row applies to the documented NMDB interval-start aggregate. All ceilings are separate from confirmed eligible dates and observed support.
+
+#### Jungfraujoch NM64 next evidence
+
+🟠 [Next] Screen one fixed physical section of `JUNG1`. The University of Bern describes three one-counter sections, one- and five-minute readings saved locally with date and time, and a Meinberg DCF77 clock. The NMDB equipment entry spanning both development years lists three BP28 counters. HFSJG reports cover activity in both years and publish station-level summaries at coarser resolutions. They leave the exact section identity and continuity, minute-level valid coverage and losses open. The two-year split remains a screening scope until the operator's section label and continuity are verifiable. [Bern instrument description](https://cosray.unibe.ch/detectors/nm/nm64.html) · [Dated station sheet](https://www.nmdb.eu/station_information/JUNG1_1986-01-01.html) · [2022 activity report](https://www.hfsjg.ch/reports/2022/pdf/123_KS_Buetikofer_cf.pdf) · [2023 activity report](https://www.hfsjg.ch/reports/2023/pdf/123_KS_Buetikofer_cf_neu.pdf)
+
+Find a public logger specification or dated native manifest tying that section to an original integer field, the UTC edges of its accumulation window, count and validity availability by the original cutoff, and interval gaps and clock status. DCF77 supplies legal time derived from UTC(PTB). Evidence of the logger's UTC or CET/CEST handling, including the repeated autumn hour if it recorded local civil time, is still required. The operator lists preliminary plots and monthly files of hourly pressure-corrected rates. Development-only access to the native minute log and contemporaneous validity evidence is unverified. The possible ceiling clears both numeric screens under the optimistic minute-grid scenario. Exact matched state and context, contrasting histories and both classes remain unverified. No observation payloads, training, scoring or measurements were used. Prior negative results and all test seals remain in force. [PTB time service, pp. 2–3](https://www.ptb.de/cms/fileadmin/internet/publikationen/broschueren/About_Time_2019en.pdf#page=3) · [Bern public data catalogue and conditions](https://cosray.unibe.ch/data/data.html)
+
+日本語　PSNMの10秒計数は記録間隔を確認できたが、Unit 2単独の元の整数値、UTC境界、締切時の有効性、欠測台帳、開発期間だけの取得は未確認のため保留した。観測間隔とUTC上の基準時刻を確認できた場合に限り、実際に記録が到着し得る時刻だけを上限に数える処理を追加した。関連テスト344件に合格した。次は1分値を検出器区画別に保存するJungfraujoch `JUNG1` を優先する。365日・525,590件は、所定の時刻に有効な記録が揃うと仮定した上限である。180有効日・70,212件と支持の成立は引き続き未確認。観測本体は取得せず、既存条件・負の結果・テスト封印を維持した。
+
+简体中文　确认了 PSNM 的10秒计数间隔，Unit 2 独立整数原值、UTC 边界、截止时的有效性、缺测台账与仅限开发期的获取方式仍待核实，因此暂缓获取。新增按已证实的观测间隔和 UTC 相位限制可用时刻的上限计算，344项相关测试通过。优先核查按探测器分区保存1分钟记录的 Jungfraujoch `JUNG1`。365日和525,590条是及时性与有效性均成立时的理论上限，180个有效日、70,212条和对照所需支持仍待验证。未获取观测数据，保留既有条件、负面结果和测试封存。
