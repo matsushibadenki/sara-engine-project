@@ -1,6 +1,60 @@
 import pytest
 
-from sara_engine.evaluation.receipt_deadline import delayed_pair_timing, receipt_deadline_status
+from sara_engine.evaluation.receipt_deadline import (
+    delayed_pair_timing,
+    integration_receipt_timing,
+    receipt_deadline_status,
+)
+
+
+@pytest.mark.parametrize("record_window,valid,value_bounds,validity_bounds,expected", [
+    ((120_000, 180_000), True, (None, 180_000), (None, 180_000),
+     (True, "on_time", "on_time", True)),
+    ((120_000, 180_000), True, (None, 180_000), (180_001, 180_001),
+     (True, "on_time", "late", False)),
+    ((120_000, 180_000), True, (180_001, 180_001), (None, 180_000),
+     (True, "late", "on_time", False)),
+    ((120_000, 180_000), True, (None, 180_000), (None, 180_001),
+     (True, "on_time", "unknown", False)),
+    ((120_000, 180_000), None, (None, 180_000), (None, None),
+     (True, "on_time", "unknown", False)),
+    ((120_000, 180_000), False, (None, 180_000), (None, 180_000),
+     (True, "on_time", "on_time", False)),
+    ((120_001, 180_000), True, (None, 180_000), (None, 180_000),
+     (False, "on_time", "on_time", False)),
+    ((0, 180_000), True, (None, 180_000), (None, 180_000),
+     (False, "on_time", "on_time", False)),
+    ((0, 240_000), True, (None, None), (None, None),
+     (False, "late", "late", False)),
+])
+def test_end_tag_requires_exact_window_and_independent_timely_validity(
+    record_window, valid, value_bounds, validity_bounds, expected,
+):
+    result = integration_receipt_timing(
+        120_000, 180_000, record_window=record_window, valid=valid,
+        value_bounds=value_bounds, validity_bounds=validity_bounds,
+    )
+    assert (result.exact_window, result.value_receipt, result.validity_receipt, result.verified) == expected
+    assert result.valid is valid
+
+
+@pytest.mark.parametrize("start,cutoff,record_window,valid,value_bounds,validity_bounds", [
+    (False, 180, (120, 180), True, (None, 180), (None, 180)),
+    (180, 180, (120, 180), True, (None, 180), (None, 180)),
+    (120, 180, (True, 180), True, (None, 180), (None, 180)),
+    (120, 180, (180, 180), True, (None, 180), (None, 180)),
+    (120, 180, (120, 180), 1, (None, 180), (None, 180)),
+    (120, 180, (120, 180), True, (None, 179), (None, 180)),
+    (120, 180, (120, 180), True, (None, 180), (None, 179)),
+])
+def test_integration_rejects_malformed_windows_and_backdated_availability(
+    start, cutoff, record_window, valid, value_bounds, validity_bounds,
+):
+    with pytest.raises(ValueError):
+        integration_receipt_timing(
+            start, cutoff, record_window=record_window, valid=valid,
+            value_bounds=value_bounds, validity_bounds=validity_bounds,
+        )
 
 
 @pytest.mark.parametrize("earliest,latest,expected", [

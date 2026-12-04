@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest coverage and source check](ROADMAP_NEXT_READINESS.md#observation-coverage-and-timely-receipt-evidence)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source and timing check](ROADMAP_NEXT_READINESS.md#potsdam-logger-and-integration-deadline-follow-up)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -309,7 +309,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold both acquisitions. Neither source establishes complete, valid native records by the original cutoff, a UTC interval loss ledger, 180 eligible fit days, 70,212 timely arrivals, or both delayed classes for contrasting histories at the same state and context. Keep all prior negative results, test seals and comparison conditions. [Capacity and decision](ROADMAP_NEXT_READINESS.md#precipitation-capacity-and-decision)
 
-🟠 [Next] Prioritize Potsdam `RS_01` for a metadata-only follow-up. Seek the dated DWD logger configuration and original value and status timestamps, with UTC loss and maintenance intervals. Establish how live valid dry minutes correspond to the archived dry spans. [Potsdam evidence](ROADMAP_NEXT_READINESS.md#potsdam-source-and-archive)
+🟢 [Done] Followed up on Potsdam's logger and station metadata. DWD documents one-minute AMDA storage with an initial quality check. The WMO precipitation deployment lists a device replacement on 2022-02-03 and an hourly international product. Added an exact integration-window check that requires both the complete value and its validity at the original cutoff. [Logger and integration audit](ROADMAP_NEXT_READINESS.md#potsdam-logger-and-integration-deadline-follow-up)
+
+⭕️ [Pending] Hold Potsdam. The 2022 maintenance entry needs a serial and channel mapping, and the local path needs original value and status timestamps and a UTC interval loss ledger. One cutoff per hourly international report falls short of the 70,212-arrival goal. [Capacity and disposition](ROADMAP_NEXT_READINESS.md#potsdam-follow-up-decision)
+
+🟠 [Next] Prioritize independent sources with a native record whose value and validity have a documented UTC availability boundary, dated device assignments and interval-level loss evidence. The same arrival, support and scalar comparison criteria apply. [Next evidence](ROADMAP_NEXT_READINESS.md#potsdam-follow-up-decision)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

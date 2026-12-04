@@ -23,6 +23,22 @@ class DelayedPairTiming(NamedTuple):
         )
 
 
+class IntegrationReceiptTiming(NamedTuple):
+    exact_window: bool
+    value_receipt: ReceiptStatus
+    validity_receipt: ReceiptStatus
+    valid: bool | None
+
+    @property
+    def verified(self) -> bool:
+        return (
+            self.exact_window
+            and self.value_receipt == "on_time"
+            and self.validity_receipt == "on_time"
+            and self.valid is True
+        )
+
+
 def receipt_deadline_status(
     deadline: int,
     *,
@@ -50,6 +66,42 @@ def receipt_deadline_status(
     if available_not_before is not None and available_not_before > deadline:
         return "late"
     return "unknown"
+
+
+def integration_receipt_timing(
+    start: int,
+    cutoff: int,
+    *,
+    record_window: tuple[int, int],
+    valid: bool | None,
+    value_bounds: ReceiptBounds = (None, None),
+    validity_bounds: ReceiptBounds = (None, None),
+) -> IntegrationReceiptTiming:
+    """Verify a complete integration and its validity at the expected end tick.
+
+    Both windows are half-open and expressed in integer ticks on one clock.
+    Supply the actual integration window of the record and separately supported
+    availability bounds for its complete value and validity decision. None for
+    validity means no decision is evidenced. The caller verifies the source,
+    revision and path linking all evidence to the same record, and checks split
+    membership, interval completeness and outcome coverage independently.
+    """
+    if type(start) is not int or type(cutoff) is not int or start >= cutoff:
+        raise ValueError("Expected an increasing integer target window")
+    if (type(record_window) is not tuple or len(record_window) != 2
+            or any(type(tick) is not int for tick in record_window)
+            or record_window[0] >= record_window[1]):
+        raise ValueError("Expected an increasing integer record window")
+    if valid is not None and type(valid) is not bool:
+        raise ValueError("Expected a boolean validity decision or None")
+
+    end = record_window[1]
+    return IntegrationReceiptTiming(
+        record_window == (start, cutoff),
+        _event_receipt_status(end, cutoff, value_bounds),
+        _event_receipt_status(end, cutoff, validity_bounds),
+        valid,
+    )
 
 
 def delayed_pair_timing(
