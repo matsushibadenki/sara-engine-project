@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest clock and coverage check](ROADMAP_NEXT_READINESS.md#domb-clock-and-loss-follow-up-and-psnm-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest Unit 2 and clock-bound check](ROADMAP_NEXT_READINESS.md#psnm-unit-2-records-and-clock-bound-verification)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -325,7 +325,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold `DOMB` acquisition. Neither target year has a verified UTC clock correlation, original complete value and validity timeline or separate native development access. The calendar bounds permit 180 eligible fit days and 70,212 timely arrivals in principle. Actual support remains unverified. [Capacity and decision](ROADMAP_NEXT_READINESS.md#domb-capacity-and-decision)
 
-🟠 [Next] Prioritize single Unit 2 at the independent Princess Sirindhorn Neutron Monitor (`PSNM`). Its DAQ documents GPS-referenced hit tags and a local live path. Verify dated 2022–2023 HitSpool coverage, status and first complete receipt, observation versus transfer loss, and development-only native access. Keep 2024 onward sealed and retain all comparison criteria. [PSNM selection](ROADMAP_NEXT_READINESS.md#psnm-unit-2-priority)
+🟢 [Done] Audited PSNM's local hit path, optional HitSpool, separate 10-second count recording and public aggregates. Implemented conservative deadline comparison when the UTC cutoff and receipt have uncertainty bounds. Equal reported timestamps can leave the decision unknown. [Path and deadline audit](ROADMAP_NEXT_READINESS.md#psnm-unit-2-records-and-clock-bound-verification)
+
+⭕️ [Pending] Hold PSNM acquisition. The available metadata does not verify a 2022–2023 Unit 2 HitSpool roster, UTC loss and receipt ledger, valid records at their original cutoffs or date-isolated native access. The two numerical gates and same-context support remain unverified. [Capacity and decision](ROADMAP_NEXT_READINESS.md#psnm-capacity-and-next-evidence)
+
+🟠 [Next] Check whether the documented 10-second PSNM count path exposes a native Unit 2 integer count, exact UTC measurement bounds, timely validity and a development-only loss ledger. Keep this path separate from HitSpool and exclude station-wide aggregates from the Unit 2 comparison. Retain all comparison criteria and the 2024-onward test seal. [Next evidence](ROADMAP_NEXT_READINESS.md#psnm-capacity-and-next-evidence)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

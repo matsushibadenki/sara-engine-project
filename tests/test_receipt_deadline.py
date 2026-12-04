@@ -1,6 +1,9 @@
+from itertools import combinations_with_replacement
+
 import pytest
 
 from sara_engine.evaluation.receipt_deadline import (
+    bounded_receipt_deadline_status,
     delayed_pair_timing,
     integration_receipt_timing,
     receipt_deadline_status,
@@ -83,6 +86,50 @@ def test_receipt_deadline_preserves_the_directions_of_availability_bounds(earlie
 def test_receipt_deadline_rejects_inconsistent_or_noninteger_clock_inputs(deadline, earliest, latest):
     with pytest.raises(ValueError):
         receipt_deadline_status(deadline, available_not_before=earliest, available_by=latest)
+
+
+@pytest.mark.parametrize("cutoff,receipt,expected", [
+    ((997, 1003), (997, 997), "on_time"),
+    ((997, 1003), (998, 998), "unknown"),
+    ((997, 1003), (1000, 1000), "unknown"),
+    ((997, 1003), (1003, 1003), "unknown"),
+    ((997, 1003), (1004, 1004), "late"),
+    ((997, 1003), (None, None), "unknown"),
+    ((997, None), (None, 997), "on_time"),
+    ((None, 1003), (1004, None), "late"),
+    ((None, None), (1000, 1000), "unknown"),
+    ((1000, 1000), (1000, 1000), "on_time"),
+])
+def test_bounded_deadline_retains_uncertainty_at_the_original_cutoff(cutoff, receipt, expected):
+    assert bounded_receipt_deadline_status(
+        *cutoff, available_not_before=receipt[0], available_by=receipt[1],
+    ) == expected
+
+
+@pytest.mark.parametrize("cutoff", [(True, 5), (1, False), (1.0, None), (None, "5"), (3, 2)])
+def test_bounded_deadline_rejects_inconsistent_or_noninteger_cutoff_bounds(cutoff):
+    with pytest.raises(ValueError):
+        bounded_receipt_deadline_status(*cutoff)
+
+
+def test_bounded_deadline_matches_all_possible_tick_pairs():
+    bounds = list(combinations_with_replacement(range(-3, 4), 2))
+    for first_deadline, last_deadline in bounds:
+        for first_receipt, last_receipt in bounds:
+            on_time = {
+                receipt <= deadline
+                for receipt in range(first_receipt, last_receipt + 1)
+                for deadline in range(first_deadline, last_deadline + 1)
+            }
+            expected = "unknown"
+            if on_time == {True}:
+                expected = "on_time"
+            elif on_time == {False}:
+                expected = "late"
+            assert bounded_receipt_deadline_status(
+                first_deadline, last_deadline,
+                available_not_before=first_receipt, available_by=last_receipt,
+            ) == expected
 
 
 @pytest.mark.parametrize("delay,in_range,receipt", [

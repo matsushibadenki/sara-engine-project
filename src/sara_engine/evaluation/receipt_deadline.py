@@ -54,6 +54,32 @@ def receipt_deadline_status(
     """
     if type(deadline) is not int:
         raise ValueError("Expected an integer deadline")
+    return bounded_receipt_deadline_status(
+        deadline, deadline, available_not_before=available_not_before, available_by=available_by,
+    )
+
+
+def bounded_receipt_deadline_status(
+    earliest_deadline: int | None,
+    latest_deadline: int | None,
+    *,
+    available_not_before: int | None = None,
+    available_by: int | None = None,
+) -> ReceiptStatus:
+    """Compare inclusive cutoff and availability bounds on a common integer clock.
+
+    Supply conservative bounds after clock correlation, using None for an
+    unknown endpoint. Receipt is on time only if it meets every possible
+    cutoff, and late only if it misses every possible cutoff. Overlap leaves
+    the decision unknown. This comparison does not infer clock correlation,
+    record completeness or split membership.
+    """
+    for bound in (earliest_deadline, latest_deadline):
+        if bound is not None and type(bound) is not int:
+            raise ValueError("Expected an integer deadline bound or None")
+    if (earliest_deadline is not None and latest_deadline is not None
+            and earliest_deadline > latest_deadline):
+        raise ValueError("Earliest deadline exceeds latest deadline")
     for bound in (available_not_before, available_by):
         if bound is not None and type(bound) is not int:
             raise ValueError("Expected an integer availability bound or None")
@@ -61,9 +87,10 @@ def receipt_deadline_status(
             and available_not_before > available_by):
         raise ValueError("Earliest availability exceeds latest availability")
 
-    if available_by is not None and available_by <= deadline:
+    if available_by is not None and earliest_deadline is not None and available_by <= earliest_deadline:
         return "on_time"
-    if available_not_before is not None and available_not_before > deadline:
+    if (available_not_before is not None and latest_deadline is not None
+            and available_not_before > latest_deadline):
         return "late"
     return "unknown"
 
