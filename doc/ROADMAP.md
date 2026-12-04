@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source and timing check](ROADMAP_NEXT_READINESS.md#potsdam-logger-and-integration-deadline-follow-up)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest source and capacity check](ROADMAP_NEXT_READINESS.md#mawi-and-neumayer-source-screening)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -313,7 +313,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Potsdam. The 2022 maintenance entry needs a serial and channel mapping, and the local path needs original value and status timestamps and a UTC interval loss ledger. One cutoff per hourly international report falls short of the 70,212-arrival goal. [Capacity and disposition](ROADMAP_NEXT_READINESS.md#potsdam-follow-up-decision)
 
-🟠 [Next] Prioritize independent sources with a native record whose value and validity have a documented UTC availability boundary, dated device assignments and interval-level loss evidence. The same arrival, support and scalar comparison criteria apply. [Next evidence](ROADMAP_NEXT_READINESS.md#potsdam-follow-up-decision)
+🟢 [Done] Added a capacity check for confirmed observation gaps across the current cutoff and the full inclusive delayed-outcome window. MAWI's ordinary daily traces allow at most 1,625 fit cutoffs across 325 listed dates on the documented schedule. Neumayer III documents millisecond pulse timestamps and daily transfer. [Gap-aware bounds and source audit](ROADMAP_NEXT_READINESS.md#mawi-and-neumayer-source-screening)
+
+⭕️ [Pending] Exclude the reviewed MAWI archive from acquisition under the fixed arrival target. Keep Neumayer III acquisition on hold until there is evidence for the first complete and valid native record, a UTC loss ledger and isolated development access to the native series. Same-state, same-context history and class support remain unverified. [Source decisions](ROADMAP_NEXT_READINESS.md#short-capture-and-detector-decisions)
+
+🟠 [Next] Check public Neumayer III logger and electronics documentation for the selected tube, UTC time, native value and validity at the original cutoff, and dated losses. Prefer another source if only batch or post-processed records can be verified. Keep the fixed arrival, support and event-driven scalar comparison criteria. [Remaining evidence](ROADMAP_NEXT_READINESS.md#short-capture-and-detector-decisions)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

@@ -198,7 +198,8 @@ def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
 
 
 @pytest.mark.parametrize("ticks_per_second", [1, 1000])
-def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_per_second):
+@pytest.mark.parametrize("with_observation_gaps", [False, True])
+def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_per_second, with_observation_gaps):
     rng = Random(62)
     day = 86400 * ticks_per_second
     minimum_delay = 300 * ticks_per_second
@@ -210,6 +211,11 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
         gaps = sorted({rng.randrange(start, stop) for _ in range(16)})
         edges = [start, *(bound for tick in gaps for bound in (tick, tick + 1)), stop]
         scope = [(lo, hi) for lo, hi in zip(edges[::2], edges[1::2]) if lo < hi]
+        outages = []
+        if with_observation_gaps:
+            for _ in range(4):
+                first = rng.randrange(start, stop)
+                outages.append((first, min(stop, first + rng.randrange(1, 40 * ticks_per_second))))
         envelopes = []
         available = {tick: tick for tick in gaps}
         for _ in range(9):
@@ -227,6 +233,8 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
         cutoffs = sorted(
             tick for tick, receipt in available.items()
             if receipt == tick and tick + expiry < stop
+            and all(not (a <= tick < b or a <= tick + expiry and tick + minimum_delay < b)
+                    for a, b in outages)
             and any(minimum_delay <= event - tick <= expiry and ready <= tick + expiry
                     for event, ready in available.items())
         )
@@ -236,7 +244,43 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(ticks_p
             best[index] = max(best[index + 1], 1 + best[next_index])
         assert catalogued_arrival_capacity(
             envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
+            known_observation_gaps=outages,
         ) == (best[0], min(best[0], len({tick // day for tick in cutoffs})))
+
+
+@pytest.mark.parametrize("gap,expected", [
+    ((125, 126), (0, 0)),
+    ((300_124, 300_125), (1, 1)),
+    ((300_125, 300_126), (0, 0)),
+    ((450_125, 450_126), (0, 0)),
+    ((600_125, 600_126), (0, 0)),
+    ((600_126, 600_127), (1, 1)),
+])
+def test_observation_gaps_use_exact_inclusive_outcome_boundaries(gap, expected):
+    only_cutoff = (125, 126, None)
+    outcome = (390_125, 390_126, 390_126)
+    assert catalogued_arrival_capacity(
+        [only_cutoff, outcome], 0, 600_130, catalogue_scope=[(0, 600_130)],
+        ticks_per_second=1000, known_observation_gaps=[gap],
+    ) == expected
+
+
+def test_short_daily_captures_have_fewer_complete_outcome_windows_than_pairs():
+    stop = 2 * 86400
+    gaps = [(0, 18000), (18900, 104400), (105300, stop)]
+    assert catalogued_arrival_capacity([], 0, stop, catalogue_scope=[]) == (2870, 2)
+    assert catalogued_arrival_capacity(
+        [], 0, stop, catalogue_scope=[], known_observation_gaps=gaps,
+    ) == (10, 2)
+    # An incomplete catalogue gives no independent evidence of an outage.
+    captures = [(18000, 18900, None), (104400, 105300, None)]
+    assert catalogued_arrival_capacity(captures, 0, stop, catalogue_scope=[(0, stop)]) == (20, 2)
+
+
+@pytest.mark.parametrize("gap", [(-1, 1), (0, 1.0), (False, 1), (4, 4), (4, 1201)])
+def test_capacity_rejects_invalid_observation_gaps(gap):
+    with pytest.raises(ValueError, match="integer observation gap"):
+        catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[], known_observation_gaps=[gap])
 
 
 @pytest.mark.parametrize("scale", [2, 1000, 1_000_000])

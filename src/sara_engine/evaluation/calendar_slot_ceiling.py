@@ -81,21 +81,36 @@ def catalogued_arrival_ceiling(
 
 def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
+    known_observation_gaps=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
     Times are exact integer ticks from the Unix epoch on one UTC-aligned clock.
     The default tick is one second. Coverage outside the exhaustive
-    catalogue scope remains possible, as in catalogued_arrival_ceiling.
+    catalogue scope remains possible, as in catalogued_arrival_ceiling. Supply
+    known_observation_gaps only for independently established loss on the
+    named path, as half-open tick intervals inside the split. A cutoff is
+    excluded if it or any tick of its inclusive outcome window hits a gap.
+    Unknown coverage and the absence of a catalogue entry do not imply loss.
     The day bound counts all possible cutoff days and caps them by the arrival
     bound. Neither bound establishes eligible observations, history or support.
     """
     ticks_per_second = positive_integer(ticks_per_second)
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
     spans = _possible_cutoff_spans(candidates, split_start, split_stop, ticks_per_second)
-    cutoff_stop = split_stop - OUTCOME_EXPIRY * ticks_per_second
+    expiry = OUTCOME_EXPIRY * ticks_per_second
+    minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
+    cutoff_stop = split_stop - expiry
+    exclusions = []
+    for start, stop in known_observation_gaps:
+        if (type(start) is not int or type(stop) is not int
+                or not split_start <= start < stop <= split_stop):
+            raise ValueError("Expected an integer observation gap inside the split")
+        # [cutoff + minimum_delay, cutoff + expiry] includes its final tick.
+        exclusions.extend(((start, stop), (start - expiry, stop - minimum_delay)))
+    allowed = _uncovered_spans(exclusions, split_start, cutoff_stop)
+    clipped = list(_intersect_spans(spans, allowed))
     ticks_per_day = SECONDS_PER_UTC_DAY * ticks_per_second
-    clipped = [(first, min(stop, cutoff_stop)) for first, stop in spans if first < cutoff_stop]
     arrivals = _spaced_cutoff_count(clipped, split_start, MIN_CUTOFF_SPACING * ticks_per_second)
     days = 0
     next_day = split_start // ticks_per_day
@@ -119,16 +134,21 @@ def _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope):
             raise ValueError("Expected an integer catalogue interval inside the split")
         scope.append((start, stop))
 
-    unknown = []
-    cursor = split_start
-    for start, stop in _merged_spans(scope):
-        if cursor < start:
-            unknown.append((cursor, start, None))
-        cursor = stop
-    if cursor < split_stop:
-        unknown.append((cursor, split_stop, None))
-
+    unknown = ((first, last, None) for first, last in _uncovered_spans(scope, split_start, split_stop))
     return chain(envelopes, unknown)
+
+
+def _uncovered_spans(spans, first, last):
+    cursor = first
+    for start, stop in _merged_spans(spans):
+        start = min(start, last)
+        if cursor < start:
+            yield cursor, start
+        cursor = max(cursor, stop)
+        if cursor >= last:
+            return
+    if cursor < last:
+        yield cursor, last
 
 
 def delayed_arrival_ceiling(envelopes, split_start, split_stop, *, ticks_per_second: int = 1):
@@ -182,20 +202,23 @@ def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second)
         if first < last:
             outcome_spans.append((first, last))
 
-    currents = _merged_spans(current_spans)
-    outcomes = _merged_spans(outcome_spans)
-    current_index = outcome_index = 0
-    while current_index < len(currents) and outcome_index < len(outcomes):
-        current_start, current_stop = currents[current_index]
-        outcome_start, outcome_stop = outcomes[outcome_index]
-        first = max(current_start, outcome_start)
-        stop = min(current_stop, outcome_stop)
+    yield from _intersect_spans(_merged_spans(current_spans), _merged_spans(outcome_spans))
+
+
+def _intersect_spans(left, right):
+    left = iter(left)
+    right = iter(right)
+    left_span = next(left, None)
+    right_span = next(right, None)
+    while left_span is not None and right_span is not None:
+        first = max(left_span[0], right_span[0])
+        stop = min(left_span[1], right_span[1])
         if first < stop:
             yield first, stop
-        if current_stop == stop:
-            current_index += 1
-        if outcome_stop == stop:
-            outcome_index += 1
+        if left_span[1] == stop:
+            left_span = next(left, None)
+        if right_span[1] == stop:
+            right_span = next(right, None)
 
 
 def _spaced_cutoff_count(spans, split_start, spacing):
