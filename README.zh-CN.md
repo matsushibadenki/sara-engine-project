@@ -10,11 +10,13 @@ SARA Engine 研究运行在普通 CPU 上的系统，如何从稀疏到达的事
 
 SARA 是 **Spiking Architecture for Reasoning and Adaptation** 的缩写。这个研究原型采用稀疏事件处理、有界局部状态与局部更新。运行时学习无需全局梯度反向传播或 GPU，评估条件可记录，实验可确定性重放。
 
-## 研究现状
+## 项目总体评估
 
-- 已实现局部更新、延迟结果和重放。在一项范围有限的合成对比中，使用相同标量方程的独立实现，在 700 条接收记录和 6,291 次局部更新上完全一致。 [对比结果与重放](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md)
-- 在一个独立的家庭事件流上，使用历史信息的学习器在平衡准确率上低于只使用当前状态的对照。脉冲机制特有的预测收益及实际节能效果仍待验证。 [家庭数据对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
-- 当前首要任务是验证一个新的独立任务，其中相同的当前状态会重复出现，并可比较不同历史与延迟结果。对比将使用接收相同事件的标量对照，匹配实际局部更新次数，并封存测试时段。 [当前路线图](doc/ROADMAP.md)
+SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反馈下的局部学习。主要问题是，在当前状态和上下文相同、未来结果可能不同的新独立任务中，分支局部记忆能否提高预测表现。
+
+- **实现进展。** 在范围有限的合成对比中，使用相同方程的独立实现与 SARA 的 700 条接收记录和 6,291 次实际局部更新完全一致。SQLite 将九条路径的状态更新与接收 ID 的消费一并提交，重复投递和重启恢复已在隔离环境中验证。Autobot 的四个页面可在重启后自动切换到新指标。与独立发布方的真实 HTTPS 试点仍待进行。 [对比与重放](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [持久化处理](doc/SPARSE_ROUTE_DURABLE_COMMIT.md) · [Autobot](bot/ROADMAP.md) · [试点](doc/ROADMAP_NEXT_READINESS.md#independent-https-publisher-pilot)
+- **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
+- **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
 ## 快速开始
 
