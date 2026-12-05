@@ -60,6 +60,44 @@ def test_integration_rejects_malformed_windows_and_backdated_availability(
         )
 
 
+@pytest.mark.parametrize("input_earliest,validity_bounds,expected", [
+    (179_999, (None, 180_000), "on_time"),
+    (180_000, (None, 180_000), "on_time"),
+    (180_000, (None, None), "unknown"),
+    (180_001, (None, None), "late"),
+    (240_000, (None, 240_000), "late"),
+])
+def test_validity_input_bound_keeps_count_availability_separate(
+    input_earliest, validity_bounds, expected,
+):
+    result = integration_receipt_timing(
+        120_000, 180_000, record_window=(120_000, 180_000), valid=True,
+        value_bounds=(None, 180_000), validity_bounds=validity_bounds,
+        validity_input_not_before=input_earliest,
+    )
+    assert result.exact_window
+    assert result.value_receipt == "on_time"
+    assert result.validity_receipt == expected
+    assert result.verified is (expected == "on_time")
+
+
+def test_validity_rejects_receipt_before_a_required_future_input():
+    with pytest.raises(ValueError, match="availability cannot precede"):
+        integration_receipt_timing(
+            120, 180, record_window=(120, 180), valid=True,
+            value_bounds=(None, 180), validity_bounds=(None, 239),
+            validity_input_not_before=240,
+        )
+
+
+@pytest.mark.parametrize("bound", [True, 180.0, "180"])
+def test_validity_input_bound_requires_integer_ticks(bound):
+    with pytest.raises(ValueError, match="validity input bound"):
+        integration_receipt_timing(
+            120, 180, record_window=(120, 180), valid=None, validity_input_not_before=bound,
+        )
+
+
 @pytest.mark.parametrize("earliest,latest,expected", [
     (None, None, "unknown"),
     (599_000, None, "unknown"),

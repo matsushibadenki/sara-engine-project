@@ -103,13 +103,18 @@ def integration_receipt_timing(
     valid: bool | None,
     value_bounds: ReceiptBounds = (None, None),
     validity_bounds: ReceiptBounds = (None, None),
+    validity_input_not_before: int | None = None,
 ) -> IntegrationReceiptTiming:
     """Verify a complete integration and its validity at the expected end tick.
 
     Both windows are half-open and expressed in integer ticks on one clock.
     Supply the actual integration window of the record and separately supported
-    availability bounds for its complete value and validity decision. None for
-    validity means no decision is evidenced. The caller verifies the source,
+    availability bounds for its complete value and validity decision. If a
+    mandatory input to that decision has its own availability lower bound,
+    supply it as validity_input_not_before. It constrains only the decision.
+    Supply evidence for the rule actually used on this record. A lower bound
+    on an input cannot prove that the decision was ready. None for validity
+    means no decision is evidenced. The caller verifies the source,
     revision and path linking all evidence to the same record, and checks split
     membership, interval completeness and outcome coverage independently.
     """
@@ -121,12 +126,15 @@ def integration_receipt_timing(
         raise ValueError("Expected an increasing integer record window")
     if valid is not None and type(valid) is not bool:
         raise ValueError("Expected a boolean validity decision or None")
+    if validity_input_not_before is not None and type(validity_input_not_before) is not int:
+        raise ValueError("Expected an integer validity input bound or None")
 
     end = record_window[1]
+    validity_floor = end if validity_input_not_before is None else max(end, validity_input_not_before)
     return IntegrationReceiptTiming(
         record_window == (start, cutoff),
         _event_receipt_status(end, cutoff, value_bounds),
-        _event_receipt_status(end, cutoff, validity_bounds),
+        _event_receipt_status(validity_floor, cutoff, validity_bounds),
         valid,
     )
 
