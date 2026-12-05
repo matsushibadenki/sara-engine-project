@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Hoko Falls and Kolkata source screen](ROADMAP_NEXT_READINESS.md#hoko-falls-and-kolkata-source-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Kakioka and KSC field mill source screen](ROADMAP_NEXT_READINESS.md#kakioka-and-ksc-field-mill-source-screen)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -387,7 +387,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold both acquisitions. Archive inventories and station latency snapshots leave the cutoff-valid records and UTC interval loss categories unresolved. Keep earlier negative results and sealed tests. [Capacity and decision](ROADMAP_NEXT_READINESS.md#hoko-falls-and-kolkata-capacity-and-decision)
 
-🟠 [Next] Keep independent-task qualification first. Prioritize a deployed series with a documented UTC completion timestamp, validity available at that timestamp, and paired interval records for acquisition and delivery. Resolve scope and filtering delays before acquisition. Keep the fixed task gates and matched event-driven scalar controls. [Qualification requirements](ROADMAP_NEXT_READINESS.md#hoko-falls-and-kolkata-capacity-and-decision)
+🟢 [Done] Screened the GloCAEM Kakioka high-sensitivity 1-second atmospheric potential gradient and NASA KSC FM31's 1-minute mean. CEDA lists 347 and 358 date-specific files, respectively, in the two development years. NASA documents date/site filtering and an average that can include partially missing minutes. [Public evidence and bounds](ROADMAP_NEXT_READINESS.md#kakioka-and-ksc-field-mill-source-screen)
+
+⭕️ [Pending] Hold both acquisitions. Original-cutoff validity and separate loss histories remain unverified. For the KSC mean, a start-tagged UTC minute would give zero timely outcome capacity if the complete 50 Hz minute is required. The deployed timing convention remains unverified. Keep all prior negative results and test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#field-mill-capacity-and-decision)
+
+🟠 [Next] Keep independent-task qualification first. Prioritize a series with a deployed UTC completion stamp and validity rule, plus separate local acquisition and delivery coverage for the same intervals. Check those records before authorizing acquisition. Keep the fixed task gates and matched event-driven scalar controls. [Qualification requirements](ROADMAP_NEXT_READINESS.md#field-mill-capacity-and-decision)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
