@@ -363,7 +363,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 4. 🔴 [Later] Compare bounded local representations at equal total byte budgets, including indexes, decoding, residuals and rare-route retention. [Lossless local count storage](#lossless-local-count-storage) · [Early route selection](#early-route-selection) · [LittleBit design reference](SPARSE_PREDICTIVE_FACTORIZATION.md#littlebit-design-reference)
 5. 🔴 [Later] Evaluate exact reuse of local readouts when their dependencies are unchanged, after the independent-task and causal gates pass. [Evaluation contract](#local-readout-reuse)
 
-6. 🔴 [Later] Evaluate bounded inference escalation after the same independent-task and causal gates pass. [Evaluation contract](#bounded-inference-escalation)
+6. 🔴 [Later] Evaluate bounded inference escalation and event-triggered revalidation after the independent-task and causal gates pass. [Escalation contract](#bounded-inference-escalation) · [Revalidation comparison](#event-triggered-revalidation)
 7. 🔴 [Later] Evaluate local repair with explicit constraints and a bounded stopping rule. [Evaluation design](#local-constraint-repair)
 8. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
 
@@ -458,6 +458,18 @@ Report aggregate quality, performance on receipts that stayed on the current-onl
 日本語：Chenらの推論時の限定的な追加計算を設計参考に、現在状態のみ・常に履歴を参照・支持不足時のみ履歴を参照の3方式を比較する。学習時の実際の局所変更回数を揃え、読み出しは状態を固定して検証する。イベント駆動スカラー対照にも同じ入力・判定・予算・配送条件を適用する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
 
 简体中文：参考 Chen 等人的设计，比较仅读取当前状态、总是读取历史、仅在支持不足时读取历史三种方式。各组训练期间实际改变局部状态的次数相同，读出验证使用冻结状态。事件驱动标量对照使用同样的输入、判定规则、预算、延迟交付和到期条件。优先确认独立任务成立，保留负面结果和测试封存。
+
+### Event-triggered revalidation
+
+🔴 [Later] Keep a bounded record of a local decision after returning it, so that a later event can trigger a new decision when the evidence changes. Keep the dependency IDs and versions, the original cutoff and result, and either the unresolved condition or the reason for stopping, such as sufficient support, insufficient support or exhausted budget. Preserve the original receipt-time prediction for delayed evaluation. A new decision has its own input cutoff and receipt ID. Coconut illustrates a separate design choice in which a language model feeds hidden states back through its inference loop. SARA's candidate uses bounded local state and discrete events on the CPU. [Hao et al., Coconut v4](https://arxiv.org/abs/2412.06769v4) · [Existing receipt persistence and replay](SPARSE_ROUTE_DURABLE_COMMIT.md)
+
+- In a small deterministic replay, let two decisions share an event stream and depend on different evidence. Use the existing provenance rules for accepted versions, invalidation, duplicate delivery and expiry. A relevant accepted change may schedule one bounded local recheck. An invalid dependency must immediately suspend use of the old decision. If the recheck cannot finish within its preregistered work and state budgets, record an explicit abstention. Check unchanged dependencies, duplicate deliveries, invalidation without a replacement, and restart with a pending recheck.
+- Compare dependency-triggered rechecks with rechecking all live decisions on the same accepted event stream. Use the same readout, cutoff-known information, routing, expiry and work and state budgets, and apply both policies to the event-driven scalar control. Require the same answer or abstention whenever the full recheck fits the budget. After duplicate delivery or restart, verify that the final decisions, consumed IDs and state match the uninterrupted run. Freeze learning for the comparison and count dependency lookup, recheck work, pending state and recovery. Report stale answers, unnecessary rechecks and end-to-end cost. Treat any savings reproduced by the scalar control as a scheduling result.
+- Keep independent-task qualification first and register this comparison only after the independent-task and causal gates pass. Preserve prior negative results, test seals and the receipt-time and delayed-outcome contracts.
+
+日本語　回答時の根拠と判断を保持し、依存する証拠に有効な改訂・撤回が届いたときだけ、予算内で再検証する候補を追加した。元の受信時予測は固定し、新しい判断には別の受信IDと締切を使う。全件再検証とイベント駆動スカラー対照で、古い回答、重複・復旧、総処理量を比較する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
+
+简体中文　保留回答时的依据与决策，在依赖证据收到有效修订或撤回时才进行预算内的复核。原接收时的预测保持固定，新决策使用独立的接收 ID 和截止时间。与全量复核及事件驱动标量对照比较过时回答、重复投递、恢复与总处理量。优先确认独立任务成立，保留既有负面结果和测试封存。
 
 ### Local constraint repair
 
