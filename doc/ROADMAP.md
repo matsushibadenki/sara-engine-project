@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([NoRP validity and EOVSA timing audit](ROADMAP_NEXT_READINESS.md#norp-validity-timing-and-eovsa-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([EOVSA catalogue and cutoff audit](ROADMAP_NEXT_READINESS.md#eovsa-antenna-1-x-catalogue-and-cutoff-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -367,7 +367,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold NoRP acquisition. Calendar capacity allows both thresholds in principle. The 180 eligible fit days and 70,212 timely arrivals remain unverified without original digit and validity timing and a UTC observation and transfer ledger. Keep Birr on hold and preserve the test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#norp-operational-gaps-and-capacity)
 
-🟠 [Next] Keep independent-task qualification first. Prioritize EOVSA's single-antenna total-power path for a fixed frequency. Verify the deployed UTC dwell and original complete accumulation, its validity at the cutoff, UTC interval records for packet and observation loss, and sufficient dated development-only access in both splits. Keep the fixed task gates, matched event-driven scalar controls and 2024-onward seal. [EOVSA audit](ROADMAP_NEXT_READINESS.md#eovsa-independent-candidate)
+🟢 [Done] Audited the EOVSA public catalogue for April–December 2023. The product calendar lists 270 of 275 observing dates with a product. The scan historian gives UTC scan boundaries. The dated native IDB inventory for antenna 1 X and the deployed fixed-frequency timing chain remain unresolved. [Catalogue and cutoff audit](ROADMAP_NEXT_READINESS.md#eovsa-antenna-1-x-catalogue-and-cutoff-audit)
+
+⭕️ [Pending] Hold EOVSA acquisition. The optimistic calendar ceilings allow 180 eligible fit days and 70,212 timely arrivals. Require evidence of value and validity at the original cutoff and UTC coverage separating observation gaps, capture loss and archive transfer gaps for the same channel. Keep the 2024-onward seal and earlier negative results. [Capacity and decision](ROADMAP_NEXT_READINESS.md#eovsa-capacity-and-decision)
+
+🟠 [Next] Keep independent-task qualification first. Prioritize evidence that ties a single deployed series to original UTC windows, cutoff-valid records and interval coverage in both development splits. Keep the fixed task gates and matched event-driven scalar controls. [Qualification requirements](ROADMAP_NEXT_READINESS.md#eovsa-capacity-and-decision)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
