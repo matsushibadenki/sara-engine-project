@@ -110,7 +110,7 @@ def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
-    outcome_receipt_not_before_spans=(),
+    outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -127,6 +127,12 @@ def catalogued_arrival_capacity(
     that applies to all possible copies. An intersecting outcome window is
     excluded when its expiry is strictly earlier than not_before. Use the
     observation envelopes for receipt bounds of individual current records.
+    Each (start, stop, delay) triple in outcome_receipt_minimum_delay_spans
+    bounds completeness receipt at or after tick + delay for every tick in
+    the half-open span, including quiet ticks and all possible copies. A
+    per-record delay alone does not establish this full-window bound. Zero
+    supplies no exclusion. Both kinds of outcome bounds use the full window
+    even when the possible outcome tags lie on a coarser grid.
     An optional cutoff_grid (anchor tick, period in ticks) restricts current
     cutoffs to a verified periodic schedule. The anchor is any tick on its
     lattice. Supply it only when every possible current cutoff obeys it,
@@ -179,6 +185,15 @@ def catalogued_arrival_capacity(
         cutoff_limit = min(stop - minimum_delay, not_before - expiry)
         if first < cutoff_limit:
             exclusions.append((first, cutoff_limit))
+    for start, stop, delay in outcome_receipt_minimum_delay_spans:
+        if (any(type(tick) is not int for tick in (start, stop, delay))
+                or not split_start <= start < stop <= split_stop or delay < 0):
+            raise ValueError("Expected an integer outcome receipt delay bound inside the split")
+        if delay > 0:
+            # For cutoff c, a tick t is late only when t + delay > c + expiry.
+            # Intersect that inclusive tail with the half-open evidence span.
+            first_late_offset = max(minimum_delay, expiry - delay + 1)
+            exclusions.append((start - expiry, stop - first_late_offset))
     for earliest, latest in continuity_break_bounds:
         if (type(earliest) is not int or type(latest) is not int
                 or not split_start <= earliest <= latest < split_stop):

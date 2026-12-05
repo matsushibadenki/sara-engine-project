@@ -375,6 +375,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold both acquisitions. GEOFON's retrospective archive cannot establish eligible days or timely arrivals. SPT-3G's public products do not establish dated native access or cutoff-valid detector coverage. Keep earlier negative results and the test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#geofon-capacity-and-decision)
 
+🟢 [Done] The metadata ceiling now accepts certified receipt delays relative to each tick in the outcome window, including quiet intervals. A one-microsecond delay at expiry can rule out a cutoff even when an earlier outcome arrived in time. In the 270-date synthetic check, the day bound falls to 179 while the arrival bound stays above 70,212. [Contract and verification](ROADMAP_NEXT_READINESS.md#relative-receipt-delays-in-the-outcome-window)
+
 🟠 [Next] Keep independent-task qualification first. Prioritize a native record with a documented UTC completion timestamp, validity available at that timestamp, and paired interval records for acquisition and delivery. Check original timestamp corrections before spending the acquisition budget. Keep the fixed task gates and matched event-driven scalar controls. [Qualification requirements](ROADMAP_NEXT_READINESS.md#geofon-capacity-and-decision)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)

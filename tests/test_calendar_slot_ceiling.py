@@ -315,16 +315,24 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
             )
         )
         receipt_bounds = []
+        relative_bounds = []
         for _ in range(5):
             first = receipt_rng.randrange(start, stop)
             end = min(stop, first + receipt_rng.randrange(1, 200 * ticks_per_second))
             release = end + receipt_rng.randrange(0, 450 * ticks_per_second)
             receipt_bounds.append((first, end, release))
-        for bounds in ([], receipt_bounds):
+            delay = receipt_rng.choice((0, 1, minimum_delay - 1, minimum_delay, expiry + 1))
+            relative_bounds.append((first, end, delay))
+        for bounds, delays in (([], []), (receipt_bounds, []), (receipt_bounds, relative_bounds)):
             eligible = [
                 tick for tick in cutoffs
                 if not any(first <= tick + expiry < release and tick + minimum_delay < end
                            for first, end, release in bounds)
+                and not any(
+                    max(first, tick + minimum_delay) <= min(end - 1, tick + expiry)
+                    and min(end - 1, tick + expiry) + delay > tick + expiry
+                    for first, end, delay in delays
+                )
             ]
             best = [0] * (len(eligible) + 1)
             best_days = [0] * (len(eligible) + 1)
@@ -339,6 +347,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
                 envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
                 known_observation_gaps=outages, cutoff_grid=grid, outcome_on_cutoff_grid=grid_mode == "shared",
                 outcome_receipt_not_before_spans=iter(bounds),
+                outcome_receipt_minimum_delay_spans=iter(delays),
             ) == (best[0], best_days[0])
 
 
@@ -399,6 +408,59 @@ def test_delayed_receipt_bound_can_rule_out_days_even_with_enough_arrivals():
         [], 0, stop, catalogue_scope=[],
         outcome_receipt_not_before_spans=[(deferred_start, stop, stop)],
     ) == (257_750, 179)
+
+
+@pytest.mark.parametrize("tick,delay,expected", [
+    (300_124, 300_002, (1, 1)),  # Before the outcome window.
+    (300_125, 300_000, (1, 1)),  # Receipt exactly at expiry.
+    (300_125, 300_001, (0, 0)),
+    (500_125, 100_000, (1, 1)),
+    (500_125, 100_001, (0, 0)),
+    (600_124, 1, (1, 1)),
+    (600_124, 2, (0, 0)),
+    (600_125, 0, (1, 1)),
+    (600_125, 1, (0, 0)),  # The expiry tick itself needs completeness evidence.
+    (600_126, 1, (1, 1)),
+])
+def test_relative_outcome_receipt_bound_excludes_only_proven_late_ticks(tick, delay, expected):
+    stop = 600_127
+    envelopes = [(125, 126, 125), ReceiptDelayEnvelope(390_125, 390_126, minimum_delay=1)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, stop, catalogue_scope=[(0, stop)], ticks_per_second=1000,
+        outcome_receipt_minimum_delay_spans=[(tick, tick + 1, delay)],
+    ) == expected
+
+
+def test_relative_outcome_receipt_bound_covers_quiet_microseconds_off_the_outcome_grid():
+    day = 86_400_000_000
+    stop = 270 * day
+    # The first tick with a pending completeness witness is off-grid.
+    bound_start = 179 * day - 1
+    capacity = catalogued_arrival_capacity(
+        [], 0, stop, catalogue_scope=[], ticks_per_second=1_000_000,
+        cutoff_grid=(0, 1_000_000), outcome_on_cutoff_grid=True,
+        outcome_receipt_minimum_delay_spans=[(bound_start, stop, 1)],
+    )
+    assert capacity == (257_750, 179)
+
+    # This span includes a quiet tick just before expiry, with no on-grid tags.
+    quiet_tick = 599_999_999
+    assert catalogued_arrival_capacity(
+        [], 0, 600_000_001, catalogue_scope=[], ticks_per_second=1_000_000,
+        cutoff_grid=(0, 1_000_000), outcome_on_cutoff_grid=True,
+        outcome_receipt_minimum_delay_spans=[(quiet_tick, quiet_tick + 1, 2)],
+    ) == (0, 0)
+
+
+@pytest.mark.parametrize("bound", [
+    (-1, 1, 1), (0, 1201, 1), (5, 5, 1), (False, 4, 1), (0, 4, -1),
+    (0, 4, True), (0, 4, 1.0), (0, 4, None),
+])
+def test_capacity_rejects_invalid_relative_outcome_receipt_bounds(bound):
+    with pytest.raises(ValueError, match="integer outcome receipt delay bound"):
+        catalogued_arrival_capacity(
+            [], 0, 1200, catalogue_scope=[], outcome_receipt_minimum_delay_spans=[bound],
+        )
 
 
 @pytest.mark.parametrize("bound", [(-1, 1, 10), (0, 1201, 10), (5, 5, 10), (1.0, 4, 10), (0, 4, False), (0, 4, None)])
