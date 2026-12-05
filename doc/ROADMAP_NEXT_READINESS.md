@@ -3135,3 +3135,54 @@ The last row follows because consecutive tags are 900 seconds apart. No positive
 日本語　公開目録でBirr `BIR` focus `01` のファイルを8日のうち6日で確認した。2023年12月14日の掲載なしと19日の部分掲載は運用日誌と整合する。元の観測時刻、固定周波数、締切時点の有効性と完全な欠測台帳は未確認。入力と結果が同じ周期で記録される場合に、結果の時刻も上限計算に反映する処理を追加した。15分ごとに1件だけの仮定では300〜600秒後の結果は成立しない。関連テスト390件が通過した。データ本体は取得せず、既存条件・負の結果・テスト封印を維持した。
 
 简体中文　公开目录的8个抽样日中，有6天列出 Birr `BIR` focus `01` 的文件。2023年12月14日未列出文件，19日列出部分文件，与运行日志相符。原始观测时标、固定频点、截止时有效性与完整缺测台账仍待核实。新增对输入与结果共用的周期时标计算上限的能力。若每15分钟只有一条记录，则300–600秒内没有符合条件的延迟结果。390项相关测试通过。未获取观测数据，保留既有条件、负面结果和测试封存。
+
+### Birr focus 01 development catalogue
+
+**Scope.** Audit the public e-CALLISTO catalogue for the Birr Castle `BIR` focus `01` in UTC 2022 (fit) and 2023 (confirmation). Keep 2024 onward sealed. The fixed conditions are the 270-date outer screen, 180 eligible fit days, 70,212 timely arrivals, the original cutoff, at least 60 seconds between cutoffs, and an inclusive 300–600-second delayed outcome with full expiry within each split. The future comparison still requires an exact match on current state and cutoff-known context, contrasting histories, support for both outcome classes and equal actual local updates with matched event-driven scalar controls.
+
+#### Daily archive inventory
+
+Requested only the `?P=BIR_*` daily HTML indexes between 2022-01-01 and 2023-12-31. Kept redirects disabled and capped each response at 32 KiB. A counted entry is a distinct linked `BIR_YYYYMMDD_HHMMSS_01.fit` or `.fit.gz` filename whose date matches the query day. The date and time are archive tags. No observation file or FITS header was requested. Date slicing by archive path is available. The operator's linked local archive did not return metadata in this audit. Use of any later development download remains subject to the gate and the network's instructions to contact the station host. [2022 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2022/) · [2023 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/) · [Operator's archive link](https://www.rosseobservatory.ie/data) · [Data use guidance](https://www.e-callisto.org/Data/data.html)
+
+All **730** daily indexes were verified. The first pass returned 718 matching HTML indexes. A bounded retry completed the 12 January 2022 requests that timed out. All 12 listed 74 focus `01` objects. Four further day-index checks tied the totals to specific journal entries. Only focus `01` was listed among matching dated `BIR` names in the reviewed indexes.
+
+| Month | 2022 indexed days | 2022 days with `01` | 2022 objects | 2023 indexed days | 2023 days with `01` | 2023 objects |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Jan | 31 | 29 | 2,146 | 31 | 31 | 2,275 |
+| Feb | 28 | 22 | 1,563 | 28 | 28 | 2,063 |
+| Mar | 31 | 31 | 2,205 | 31 | 29 | 2,043 |
+| Apr | 30 | 30 | 2,175 | 30 | 30 | 2,199 |
+| May | 31 | 31 | 2,277 | 31 | 31 | 2,243 |
+| Jun | 30 | 27 | 1,985 | 30 | 28 | 1,998 |
+| Jul | 31 | 28 | 1,921 | 31 | 31 | 2,296 |
+| Aug | 31 | 31 | 2,290 | 31 | 31 | 2,389 |
+| Sep | 30 | 30 | 1,809 | 30 | 23 | 1,752 |
+| Oct | 31 | 31 | 2,292 | 31 | 27 | 1,978 |
+| Nov | 30 | 30 | 2,198 | 30 | 30 | 2,103 |
+| Dec | 31 | 29 | 1,995 | 31 | 27 | 1,805 |
+| **Total** | **365** | **349** | **24,856** | **365** | **346** | **25,144** |
+
+The 16 archive dates without focus `01` in 2022 were January 1–2, February 12–17, June 17–19, July 10–12 and December 17–18. The 19 in 2023 were March 18–19, June 17–18, September 6–12, October 28–31 and December 13–14 and 23–24. These are empty filtered archive listings. The number and timing of observations on those dates remain unknown.
+
+#### Observation loss and transfer interruptions
+
+- The journal's September 8, 2023 upload report falls inside a seven-day run of empty listings. September 13 is marked back online and has 36 objects. The November 16 entry reports loss and return on the same date, which has 37 objects. [Network journal](https://www.e-callisto.org/Journal.html) · [September 8 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/09/08/?P=BIR_*) · [September 13 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/09/13/?P=BIR_*) · [November 16 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/11/16/?P=BIR_*)
+- On May 16, 2022, the journal reports network trouble and the archive lists 74 objects. April 28, 2022 and July 25, 2023 also list 74 despite reports of low sensitivity. August 18, 2023 has 74 listed objects despite a journal entry reporting missing data. December 15 and 18 list 38 and 35 objects before the December 19 return entry, which has 32. The journal records operator observations and the index reflects what was available at audit time. A date with listings can include later uploads or unusable samples. A date with no listings can reflect a collection failure, a transfer interruption or another archive gap. No UTC interval ledger pairs the local logger and upload paths. [Network journal](https://www.e-callisto.org/Journal.html) · [May 16 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2022/05/16/?P=BIR_*) · [August 18 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/08/18/?P=BIR_*) · [December 19 index](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/12/19/?P=BIR_*)
+
+#### Receiver and fixed frequency
+
+The operator's software guide puts its September 2011 `_01` examples in the low receiver's 10–100 MHz band. A 2021 research-team presentation also shows Birr focus `01` at low frequencies. The network qualification list separately identifies `eC36` as Birr's low-band 20–90 MHz receiver, and `eC32` as Birr instrument 3. These sources establish historical equipment and band leads. The operator describes the suffix as a local identifier. The setup manual allows `scheduler.cfg` to load a new frequency table during operations. No dated 2022–2023 table was found that maps focus `01` to a receiver serial number, one unchanged frequency, and raw digit encoding across both splits. The third-party station listing leaves BIR's frequency file unspecified. [Rosse Observatory software notes](https://www.rosseobservatory.ie/software) · [2021 example, slide 8](https://eo4society.esa.int/wp-content/uploads/2022/11/06-FLORES_SMOS_Solar_radio_observation_for_SW.pdf#page=8) · [Network qualification list](https://e-callisto.org/Qualification/applidocs.html) · [Setup manual, scheduler](https://e-callisto.org/Software/CALLISTOSoftwareSetup.pdf#page=25) · [Station listing](https://astrodoncel.uah.es/dashboard/stations.php)
+
+#### UTC measurement window and cutoff validity
+
+The operator documents a nominal 0.25-second sweep over 200 sequential frequency channels and a time axis with one tag per sweep. The network timing guide describes timestamping during serial transfer to the PC and separates the PC UTC clock from the receiver sampling clock. The receiver may use a crystal or an external disciplined clock. The manual documents file-level time fields and axes. For the proposed single frequency, no target-year source established the tuning and sampling window's UTC start and end, receiver-to-PC completion time, UTC uncertainty, or the first time that a complete raw digit and its validity were available. Sweep cadence and file tags alone cannot place the cutoff. [Rosse Observatory software notes](https://www.rosseobservatory.ie/software) · [Network timing guide, pp. 1–2](https://e-callisto.org/GeneralDocuments/Reeve-Monstein_CallistoTimeStamp.pdf#page=1) · [CALLISTO file specification](https://e-callisto.org/software/eCallistoManual.pdf#page=13)
+
+#### Birr focus 01 capacity and decision
+
+Over either 365-day split, an ideal, continuously available quarter-second UTC grid permits at most **365 UTC dates** and **525,590 cutoffs** after applying 60-second spacing and reserving the final 600 seconds for outcome expiry. This is a calendar ceiling for a hypothetical native stream. At most one cutoff per listed object would allow **24,856** cutoffs in 2022 and **25,144** in 2023 even before outcome or validity requirements. Each falls below 70,212. This file-level ceiling leaves the native sweep count unresolved. The catalogue shows that calendar span alone does not rule out 180 days. It supplies no verified positive lower bound for eligible fit days or timely arrivals. A discrete raw digit can recur, but support for both outcome classes within the same current state and cutoff-known context remains unverified. **274 related tests passed** for the existing calendar, receipt-deadline, capture-coverage and roadmap gates. [Calendar ceiling](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Receipt contract](../src/sara_engine/evaluation/receipt_deadline.py)
+
+⭕️ [Pending] Hold Birr acquisition. Advance only with a dated focus-to-serial and fixed-frequency map, a deployed UTC window and first complete digit and validity trace, and interval records that separate logger loss from transfer interruptions. Prioritize independent candidates with that evidence if the Birr records remain unavailable. Preserve all existing negative results, the earlier reproduction failure and every test seal. This audit did not train, score or measure a model.
+
+日本語　開発期間730日分の公開目録を照合した。`BIR` focus `01` は2022年に349日・24,856ファイル、2023年に346日・25,144ファイルが掲載されていた。過去の低周波帯での使用例は確認できたが、対象期間の同一受信機・固定周波数、UTC測定窓、締切時点の完全な値と有効性、観測欠測と転送中断の区間別の内訳は未確認。各年365日・525,590件は理想条件の上限で、1ファイル1件に限ると両年とも70,212件に届かない。180有効日・70,212件の成立は保留し、観測本体を取得せず、既存条件・負の結果・2024年以降を含むテスト封印を維持した。
+
+简体中文　核查了开发期730天的公开目录。`BIR` focus `01` 在2022年有349天、24,856个文件，2023年有346天、25,144个文件。历史资料显示该编号曾用于低频段。目标期内的同一接收机与固定频点、UTC测量窗口、原截止时完整读数及其有效性、观测缺测和传输中断的逐区间区分均待核实。各年的理想上限为365天和525,590条。若每个文件最多取一条，则两年分别都达不到70,212条。180个有效日和70,212条及时记录尚未证实。未获取观测数据，保留既有条件、负面结果与包含2024年以后的测试封存。
