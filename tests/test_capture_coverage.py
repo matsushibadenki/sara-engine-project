@@ -116,3 +116,48 @@ def test_millisecond_coverage_refuses_excluded_expiry_and_invalid_scale(stop, sc
             expiry_observation_covered=False, expiry_receipt_available_by=None,
             ticks_per_second=scale,
         )
+
+
+@pytest.mark.parametrize("observation_gaps,receipt_gaps,expected", [
+    ([(20, 25)], [], (False, True)),
+    ([], [(27, 31)], (True, False)),
+    ([(15, 20)], [(30, 35)], (True, True)),
+    ([(15, 21), (21, 23)], [(25, 26)], (False, False)),
+])
+def test_explicit_gaps_override_broad_coverage_in_their_own_layer(
+    observation_gaps, receipt_gaps, expected,
+):
+    coverage = capture_coverage_by_deadline(
+        20, 30, 35, observation_spans=[(10, 32)], receipt_spans=[(10, 32, 35)],
+        known_observation_gaps=iter(observation_gaps), known_timely_receipt_gaps=iter(receipt_gaps),
+    )
+    assert coverage == expected
+    assert coverage.verified is all(expected)
+
+
+@pytest.mark.parametrize("layer,expected_if_inside", [
+    ("known_observation_gaps", (False, True)),
+    ("known_timely_receipt_gaps", (True, False)),
+])
+@pytest.mark.parametrize("tick,inside", [
+    (300_124, False), (300_125, True), (450_125, True),
+    (600_124, True), (600_125, True), (600_126, False),
+])
+def test_delayed_outcome_gaps_apply_at_exact_expiry_tick(layer, expected_if_inside, tick, inside):
+    coverage = delayed_outcome_coverage(
+        125, 0, 600_127,
+        observation_spans=[(300_125, 600_125)], receipt_spans=[(300_125, 600_125, 600_125)],
+        expiry_observation_covered=True, expiry_receipt_available_by=600_125, ticks_per_second=1000,
+        **{layer: iter([(tick, tick + 1)])},
+    )
+    assert coverage == (expected_if_inside if inside else (True, True))
+
+
+@pytest.mark.parametrize("layer", ["known_observation_gaps", "known_timely_receipt_gaps"])
+@pytest.mark.parametrize("bad_gap", [(0, 0), (2, 1), (False, 1), (0, 1.0)])
+def test_window_rejects_malformed_gaps_even_without_positive_evidence(layer, bad_gap):
+    with pytest.raises(ValueError, match="integer capture gap"):
+        capture_coverage_by_deadline(
+            0, 10, 12, observation_spans=[], receipt_spans=[],
+            **{layer: iter([(0, 1), bad_gap])},
+        )

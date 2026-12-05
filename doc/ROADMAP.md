@@ -355,6 +355,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Birr acquisition. The catalogue and journal leave per-channel UTC coverage, the first valid digit by the original cutoff, and loss on the logger and transfer paths unresolved. The 180 eligible fit days, 70,212 timely arrivals and matched history and class support remain unverified. Keep all earlier negative results and Birr 2024 onward sealed. [Capacity and decision](ROADMAP_NEXT_READINESS.md#birr-focus-01-capacity-and-decision)
 
+🟢 [Done] The coverage check now accepts verified observation gaps and gaps in receipt by the deadline separately. Either gap blocks full-window verification in its own layer, including at the exact outcome expiry. An archive omission or transfer outage alone leaves coverage unresolved. [Contract and verification](ROADMAP_NEXT_READINESS.md#documented-gaps-in-observation-and-timely-receipt-coverage)
+
 🟠 [Next] Keep independent-task qualification first. Advance Birr only with a dated receiver and fixed-frequency map, an evidenced UTC measurement window, first complete local digit and validity at the original cutoff, and a UTC interval ledger separating acquisition loss from upload interruptions. Prioritize independent sources with that evidence while Birr is on hold. Keep the fixed task gates and matched event-driven scalar controls. [Required evidence](ROADMAP_NEXT_READINESS.md#birr-focus-01-development-catalogue)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)

@@ -3186,3 +3186,15 @@ Over either 365-day split, an ideal, continuously available quarter-second UTC g
 日本語　開発期間730日分の公開目録を照合した。`BIR` focus `01` は2022年に349日・24,856ファイル、2023年に346日・25,144ファイルが掲載されていた。過去の低周波帯での使用例は確認できたが、対象期間の同一受信機・固定周波数、UTC測定窓、締切時点の完全な値と有効性、観測欠測と転送中断の区間別の内訳は未確認。各年365日・525,590件は理想条件の上限で、1ファイル1件に限ると両年とも70,212件に届かない。180有効日・70,212件の成立は保留し、観測本体を取得せず、既存条件・負の結果・2024年以降を含むテスト封印を維持した。
 
 简体中文　核查了开发期730天的公开目录。`BIR` focus `01` 在2022年有349天、24,856个文件，2023年有346天、25,144个文件。历史资料显示该编号曾用于低频段。目标期内的同一接收机与固定频点、UTC测量窗口、原截止时完整读数及其有效性、观测缺测和传输中断的逐区间区分均待核实。各年的理想上限为365天和525,590条。若每个文件最多取一条，则两年分别都达不到70,212条。180个有效日和70,212条及时记录尚未证实。未获取观测数据，保留既有条件、负面结果与包含2024年以后的测试封存。
+
+### Documented gaps in observation and timely receipt coverage
+
+**Verification contract.** Use only synthetic integer-clock evidence. The existing window checker unions positive observation spans and timely receipt spans. Add separate negative evidence for proven local observation loss and proven failure to receive complete records by the given deadline. Both lists describe half-open observation-time intervals for the same source, stream and selected access path. A communication outage in wall-clock time, an absent file, or a generic network status report is insufficient to assert either type of gap. For timely receipt loss, require evidence that recovery or delivery on the selected path could not complete by the deadline. Validate the interval bounds even when the positive evidence is incomplete.
+
+An overlapping gap blocks verification of its own layer even when a broad positive span or an expiry witness covers the same tick. The other layer is independently assessed. A gap that only touches a half-open endpoint has no effect. The delayed-outcome check includes the original expiry tick and keeps the full window inside its split. Check cases at the left edge, the interior, the expiry tick and the following tick, including subsecond clocks. Preserve behavior for callers that supply only positive evidence. Keep the 270-date outer screen, 180 eligible fit days and 70,212 timely arrivals, the original timing and support rules, matched event-driven scalar controls, recorded negative results and all test seals. Use no observation payload, scoring, learning or resource measurements.
+
+🟢 [Done] Implemented both optional gap inputs in the existing deadline and delayed-outcome checks. The 24 added regression cases verify per-layer rejection despite conflicting positive evidence, half-open boundaries, the inclusive expiry tick at millisecond resolution, and rejection of malformed gap evidence even if coverage already fails. **320 related tests passed.** Birr stays on hold pending a dated local acquisition and timely receipt ledger. [Implementation](../src/sara_engine/evaluation/capture_coverage.py) · [Regression tests](../tests/test_capture_coverage.py) · [Birr evidence](#birr-focus-01-development-catalogue)
+
+日本語　観測欠測と締切までに完全受信できなかった区間を別々に受け付け、広い稼働記録があっても、欠落を含む区間を完全とは判定しない。遅延結果の満了時刻そのものも判定に含める。関連320テストが通過した。Birrの取得は保留し、独立課題の成立条件・負の結果・テスト封印を維持した。
+
+简体中文　分别处理已经证实的观测缺测和截止前未完整接收的区间。即使有范围较广的正常运行记录，相关窗口也无法通过完整性检查。延迟结果的截止时点纳入检查。320项相关测试通过。继续暂缓获取 Birr 数据，保留独立任务条件、负面结果与测试封存。
