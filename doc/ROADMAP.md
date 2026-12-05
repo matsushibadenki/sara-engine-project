@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Dourbes validity audit and Lomnický Štít priority](ROADMAP_NEXT_READINESS.md#dourbes-cutoff-validity-and-lomnicky-stit-sevan-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([SEVAN timing audit and Aragats priority](ROADMAP_NEXT_READINESS.md#sevan-timing-audit-and-aragats-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -341,7 +341,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold `DRBS` acquisition. The single-tube UTC measurement window, equipment continuity, validity at the original cutoff, interval losses and development-only native access remain unverified. Retain the 2024-onward seal and prior negative results. [Capacity and decision](ROADMAP_NEXT_READINESS.md#dourbes-capacity-and-decision)
 
-🟠 [Next] Screen the upper scintillator's native one-second counts, channel 1 of the independent Lomnický Štít SEVAN detector. Verify 2022–2023 coverage, original UTC window and count/validity completion, interval losses and development-only native access. Keep 2024 onward sealed and the fixed support, delay and event-driven scalar comparison conditions. [SEVAN next evidence](ROADMAP_NEXT_READINESS.md#lomnicky-stit-sevan-next-evidence)
+🟢 [Done] Reviewed the SEVAN integration tag, buffered host readout and clock evidence. Added deadline comparison with independently bounded offsets between the observation and receipt clocks. [SEVAN timing audit](ROADMAP_NEXT_READINESS.md#sevan-timing-audit-and-aragats-priority)
+
+⭕️ [Pending] Hold Lomnický Štít SEVAN acquisition. The published protocol leaves the deployed 2022–2023 channel 1 UTC window, availability and validity at the original cutoff, interval loss ledger and development-only native access unverified. Keep 2024 onward sealed. [Capacity and decision](ROADMAP_NEXT_READINESS.md#sevan-capacity-and-decision)
+
+🟠 [Next] Screen the upper scintillator on the GAMMA roof at Aragats, one fixed `STAND1` module with a documented GPS-triggered readout. Check the native integration window, completion and validity timing, losses and development-only inventory for 2022–2023. Keep the fixed support gates, scalar comparison and 2024-onward test seal. [Aragats next evidence](ROADMAP_NEXT_READINESS.md#aragats-stand1-next-evidence)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

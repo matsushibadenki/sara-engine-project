@@ -44,10 +44,12 @@ def receipt_deadline_status(
     *,
     available_not_before: int | None = None,
     available_by: int | None = None,
+    receipt_clock_offset: ReceiptBounds | None = None,
 ) -> ReceiptStatus:
     """Check one copy on one access path against an inclusive deadline.
 
-    All times are integer ticks on the same clock. A fetch start can bound
+    Use integer ticks on the same clock, or supply the receipt clock offset
+    bounds as in bounded_receipt_deadline_status. A fetch start can bound
     availability from below. An independently verified full receipt on the
     selected path can bound it from above. Coarse times must be rounded outward.
     This does not establish completeness or timing for other copies or paths.
@@ -56,6 +58,7 @@ def receipt_deadline_status(
         raise ValueError("Expected an integer deadline")
     return bounded_receipt_deadline_status(
         deadline, deadline, available_not_before=available_not_before, available_by=available_by,
+        receipt_clock_offset=receipt_clock_offset,
     )
 
 
@@ -65,27 +68,34 @@ def bounded_receipt_deadline_status(
     *,
     available_not_before: int | None = None,
     available_by: int | None = None,
+    receipt_clock_offset: ReceiptBounds | None = None,
 ) -> ReceiptStatus:
-    """Compare inclusive cutoff and availability bounds on a common integer clock.
+    """Compare inclusive cutoff and availability bounds in integer ticks.
 
-    Supply conservative bounds after clock correlation, using None for an
-    unknown endpoint. Receipt is on time only if it meets every possible
-    cutoff, and late only if it misses every possible cutoff. Overlap leaves
-    the decision unknown. This comparison does not infer clock correlation,
-    record completeness or split membership.
+    Use the same clock for both sets of bounds, or provide independently
+    evidenced bounds to add to the receipt clock to obtain deadline-clock
+    ticks. Both clocks must use the same tick unit. The offset bounds must
+    apply across the record's possible receipt interval, including any drift
+    and quantization. None marks an unknown endpoint. Receipt is on time
+    only if it meets every possible cutoff, and late only if it misses every
+    possible cutoff. Overlap leaves the decision unknown. This comparison
+    does not infer clock correlation, record completeness or split membership.
     """
-    for bound in (earliest_deadline, latest_deadline):
-        if bound is not None and type(bound) is not int:
-            raise ValueError("Expected an integer deadline bound or None")
-    if (earliest_deadline is not None and latest_deadline is not None
-            and earliest_deadline > latest_deadline):
-        raise ValueError("Earliest deadline exceeds latest deadline")
-    for bound in (available_not_before, available_by):
-        if bound is not None and type(bound) is not int:
-            raise ValueError("Expected an integer availability bound or None")
-    if (available_not_before is not None and available_by is not None
-            and available_not_before > available_by):
-        raise ValueError("Earliest availability exceeds latest availability")
+    _validate_time_bounds(earliest_deadline, latest_deadline, "deadline")
+    _validate_time_bounds(available_not_before, available_by, "availability")
+    if receipt_clock_offset is not None:
+        if type(receipt_clock_offset) is not tuple or len(receipt_clock_offset) != 2:
+            raise ValueError("Expected an (earliest, latest) receipt clock offset pair")
+        minimum_offset, maximum_offset = receipt_clock_offset
+        _validate_time_bounds(minimum_offset, maximum_offset, "clock offset")
+        available_not_before = (
+            available_not_before + minimum_offset
+            if available_not_before is not None and minimum_offset is not None else None
+        )
+        available_by = (
+            available_by + maximum_offset
+            if available_by is not None and maximum_offset is not None else None
+        )
 
     if available_by is not None and earliest_deadline is not None and available_by <= earliest_deadline:
         return "on_time"
@@ -93,6 +103,13 @@ def bounded_receipt_deadline_status(
             and available_not_before > latest_deadline):
         return "late"
     return "unknown"
+
+
+def _validate_time_bounds(earliest: int | None, latest: int | None, name: str) -> None:
+    if any(bound is not None and type(bound) is not int for bound in (earliest, latest)):
+        raise ValueError(f"Expected an integer {name} bound or None")
+    if earliest is not None and latest is not None and earliest > latest:
+        raise ValueError(f"Earliest {name} exceeds latest {name}")
 
 
 def integration_receipt_timing(

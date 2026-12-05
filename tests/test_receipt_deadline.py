@@ -170,6 +170,48 @@ def test_bounded_deadline_matches_all_possible_tick_pairs():
             ) == expected
 
 
+@pytest.mark.parametrize("receipt,offset,expected", [
+    ((1000, 1000), (-57, -57), "on_time"),
+    ((1000, 1000), (57, 57), "late"),
+    ((1000, 1000), (-1, 1), "unknown"),
+    ((1057, 1057), (-57, -57), "on_time"),
+    ((None, 1057), (None, -57), "on_time"),
+    ((944, None), (57, None), "late"),
+    ((1000, 1000), (None, None), "unknown"),
+    ((1000, None), (None, 0), "unknown"),
+])
+def test_receipt_deadline_applies_independently_bounded_clock_offsets(receipt, offset, expected):
+    assert receipt_deadline_status(
+        1000, available_not_before=receipt[0], available_by=receipt[1],
+        receipt_clock_offset=offset,
+    ) == expected
+
+
+@pytest.mark.parametrize("offset", [(2, 1), (False, 1), (None, 1.0), (0,), [0, 1]])
+def test_receipt_deadline_rejects_invalid_clock_offset_bounds(offset):
+    with pytest.raises(ValueError, match="clock offset"):
+        receipt_deadline_status(1000, receipt_clock_offset=offset)
+
+
+def test_offset_deadline_matches_all_possible_cutoff_receipt_and_offset_ticks():
+    bounds = list(combinations_with_replacement(range(-3, 4), 2))
+    for cutoff in bounds:
+        for receipt in bounds:
+            for offset in bounds:
+                on_time = {
+                    local_receipt + correction <= deadline
+                    for deadline in range(cutoff[0], cutoff[1] + 1)
+                    for local_receipt in range(receipt[0], receipt[1] + 1)
+                    for correction in range(offset[0], offset[1] + 1)
+                }
+                decisions = {True: "on_time", False: "late"}
+                expected = decisions[on_time.pop()] if len(on_time) == 1 else "unknown"
+                assert bounded_receipt_deadline_status(
+                    *cutoff, available_not_before=receipt[0], available_by=receipt[1],
+                    receipt_clock_offset=offset,
+                ) == expected
+
+
 @pytest.mark.parametrize("delay,in_range,receipt", [
     (299, False, "on_time"),
     (300, True, "on_time"),
