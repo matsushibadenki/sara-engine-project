@@ -359,6 +359,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 🟢 [Done] Added earliest complete receipt bounds to the metadata-only arrival and UTC-day ceilings. Exclude a cutoff if its outcome window intersects a span that could not be received completely by expiry. A synthetic 270-day case shows how the eligible-day ceiling can fall to 179 while the arrival ceiling stays above 70,212. [Bounds and checks](ROADMAP_NEXT_READINESS.md#delayed-receipt-evidence-in-the-arrival-ceiling)
 
+🟢 [Done] Corrected the UTC-day ceiling to enforce the 60-second cutoff spacing across midnight. A synthetic catalogue with possible cutoffs on 180 dates can cover only 179 dates when its two nearest cross-midnight cutoffs are 59.999 seconds apart. Both dates can count at exactly 60 seconds. [Regression and verification](ROADMAP_NEXT_READINESS.md#utc-date-ceiling-with-cross-midnight-cutoff-spacing)
+
 🟠 [Next] Keep independent-task qualification first. Advance Birr only with a dated receiver and fixed-frequency map, an evidenced UTC measurement window, first complete local digit and validity at the original cutoff, and a UTC interval ledger separating acquisition loss from upload interruptions. Prioritize independent sources with that evidence while Birr is on hold. Keep the fixed task gates and matched event-driven scalar controls. [Required evidence](ROADMAP_NEXT_READINESS.md#birr-focus-01-development-catalogue)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)

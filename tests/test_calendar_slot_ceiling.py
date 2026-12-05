@@ -244,6 +244,22 @@ def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
     assert uninspected.utc_days == 270
 
 
+@pytest.mark.parametrize("offset_ms,expected", [(59_998, (256_316, 179)), (59_999, (256_317, 180))])
+def test_capacity_checks_cross_midnight_spacing_at_the_fit_day_gate(offset_ms, expected):
+    day = 86_400_000
+    split_stop = 270 * day
+    cutoffs = [day - 1, day + offset_ms]
+    envelopes = [(tick, tick + 1, tick) for tick in cutoffs]
+    for tick in cutoffs:
+        outcome = tick + 300_000
+        envelopes.append(ReceiptDelayEnvelope(outcome, outcome + 1, minimum_delay=1))
+    envelopes.append((2 * day, 180 * day, None))
+    capacity = catalogued_arrival_capacity(
+        envelopes, 0, split_stop, catalogue_scope=[(0, split_stop)], ticks_per_second=1000,
+    )
+    assert capacity == expected
+
+
 @pytest.mark.parametrize("ticks_per_second", [1, 1000])
 @pytest.mark.parametrize("with_observation_gaps", [False, True])
 @pytest.mark.parametrize("grid_mode", ["none", "current", "shared"])
@@ -311,14 +327,19 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
                            for first, end, release in bounds)
             ]
             best = [0] * (len(eligible) + 1)
+            best_days = [0] * (len(eligible) + 1)
             for index in range(len(eligible) - 1, -1, -1):
-                next_index = bisect_left(eligible, eligible[index] + spacing)
+                tick = eligible[index]
+                next_index = bisect_left(eligible, tick + spacing)
                 best[index] = max(best[index + 1], 1 + best[next_index])
+                next_date_start = (tick // day + 1) * day
+                next_date_index = bisect_left(eligible, max(tick + spacing, next_date_start))
+                best_days[index] = max(best_days[index + 1], 1 + best_days[next_date_index])
             assert catalogued_arrival_capacity(
                 envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
                 known_observation_gaps=outages, cutoff_grid=grid, outcome_on_cutoff_grid=grid_mode == "shared",
                 outcome_receipt_not_before_spans=iter(bounds),
-            ) == (best[0], min(best[0], len({tick // day for tick in eligible})))
+            ) == (best[0], best_days[0])
 
 
 @pytest.mark.parametrize("gap,expected", [

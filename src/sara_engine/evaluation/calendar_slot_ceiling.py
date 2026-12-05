@@ -140,8 +140,9 @@ def catalogued_arrival_capacity(
     that horizon crosses the break for every possible break tick. Equal
     bounds specify an exact break. A possible break or a transfer outage
     alone gives no such exclusion.
-    The day bound counts all possible cutoff days and caps them by the arrival
-    bound. Neither bound establishes eligible observations, history or support.
+    The day bound maximizes distinct UTC dates under the same cutoff spacing,
+    independently of the arrival count. Both are metadata ceilings. They leave
+    eligible observations, history and support to a separate check.
     """
     ticks_per_second = positive_integer(ticks_per_second)
     anchor, period = 0, 1
@@ -204,15 +205,21 @@ def catalogued_arrival_capacity(
     if period >= ticks_per_day:
         return ArrivalCapacity(arrivals, arrivals)
 
+    # Keep only the earliest feasible cutoff on each selected date. Replacing
+    # the first remaining pick of any schedule with this cutoff preserves its
+    # later dates and cannot make its subsequent spacing more restrictive.
     days = 0
-    next_day = split_start // ticks_per_day
+    next_index = split_start_index
     for first, stop in grid_spans:
-        first_day = max(next_day, (anchor + first * period) // ticks_per_day)
-        last_day = (anchor + (stop - 1) * period) // ticks_per_day
-        if first_day <= last_day:
-            days += last_day - first_day + 1
-            next_day = last_day + 1
-    return ArrivalCapacity(arrivals, min(days, arrivals))
+        index = max(first, next_index)
+        while index < stop:
+            days += 1
+            day = (anchor + index * period) // ticks_per_day
+            next_midnight = (day + 1) * ticks_per_day
+            next_date_index = (next_midnight - anchor + period - 1) // period
+            next_index = max(index + spacing, next_date_index)
+            index = next_index
+    return ArrivalCapacity(arrivals, days)
 
 
 def _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope):

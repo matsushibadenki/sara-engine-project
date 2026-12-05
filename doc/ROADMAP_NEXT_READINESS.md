@@ -3210,3 +3210,13 @@ Keep a cutoff possible only when no proven bound for any tick in its full inclus
 日本語　遅延結果の窓全体について、満了までに完全受信できなかったと確認できる区間を、到着件数とUTC日数の上限計算に反映した。270日間の合成例では、上限が388,790件・270日から257,750件・179日に低下し、日数条件で除外できた。関連335テストが通過した。Birrは取得保留とし、既存条件・負の結果・テスト封印を維持した。
 
 简体中文　到达量和 UTC 日期的上限计算现可排除延迟结果窗口内已证实无法在截止前完整接收的时段。在270天的合成示例中，上限从388,790条、270天降至257,750条、179天，因天数不足而排除。335项相关测试通过。Birr 继续暂缓获取，保留既有条件、负面结果和测试封存。
+
+### UTC date ceiling with cross-midnight cutoff spacing
+
+**Verification contract.** Use synthetic timestamp catalogues to check the distinct UTC dates attainable under the existing 60-second spacing. Retain the original candidate intervals, integer timing, outcome and receipt restrictions, and the arrival-count objective. Compute the date objective separately and allow at most one pick per UTC date. Removing extra picks on a selected date preserves feasibility. Compare with an independent reference that can skip any candidate and, after picking one, advances beyond both its spacing limit and its date. Include cutoffs that straddle UTC midnight by less than and by exactly 60 seconds, and a 270-date envelope with 180 dates that contain possible cutoffs but cannot support 180 dates in one schedule. Keep the 180 eligible fit days, 70,212 timely arrivals, existing support and control requirements, negative results and test seals. Use no observation payload, scoring, learning or resource measurements.
+
+🟢 [Done] The date calculation picks the earliest remaining eligible cutoff and advances to the later of the next UTC midnight and the spacing limit. For the date objective, picking earlier can replace the first pick of an optimal schedule while preserving its remaining dates and spacing. The calculation skips directly across empty spans and keeps the arrival-count objective separate. In the 270-date fixture, the previous code reported 180 dates with cutoffs 59.999 seconds apart across midnight. The corrected bound is **179 dates and 256,316 arrivals**. Extending the gap to exactly 60 seconds gives **180 dates and 256,317 arrivals**. These are independent ceilings on the synthetic catalogue. **337 related tests passed**, including the boundary regression and comparisons against the reference across fragmented catalogues. Birr remains on hold. [Implementation](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Tests](../tests/test_calendar_slot_ceiling.py)
+
+日本語　UTC日付をまたぐ場合にも60秒の間隔を適用して日数上限を求めるよう修正した。合成例では午前0時を挟む候補の間隔が59.999秒の場合は179日、60秒ちょうどなら180日だった。関連337テストが通過した。Birrは取得保留とし、既存条件・負の結果・テスト封印を維持した。
+
+简体中文　修正 UTC 日期上限计算，跨午夜也须满足60秒的最小间隔。在合成示例中，跨午夜的两个候选相隔59.999秒时上限为179天，恰好相隔60秒时为180天。337项相关测试通过。继续暂缓获取 Birr 数据，保留既有条件、负面结果和测试封存。
