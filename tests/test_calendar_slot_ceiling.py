@@ -246,9 +246,9 @@ def test_capacity_can_rule_out_fit_day_gate_even_when_arrival_ceiling_is_high():
 
 @pytest.mark.parametrize("ticks_per_second", [1, 1000])
 @pytest.mark.parametrize("with_observation_gaps", [False, True])
-@pytest.mark.parametrize("with_cutoff_grid", [False, True])
+@pytest.mark.parametrize("grid_mode", ["none", "current", "shared"])
 def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
-    ticks_per_second, with_observation_gaps, with_cutoff_grid,
+    ticks_per_second, with_observation_gaps, grid_mode,
 ):
     rng = Random(62)
     day = 86400 * ticks_per_second
@@ -267,7 +267,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
                 first = rng.randrange(start, stop)
                 outages.append((first, min(stop, first + rng.randrange(1, 40 * ticks_per_second))))
         grid = None
-        if with_cutoff_grid:
+        if grid_mode != "none":
             # Anchor at one of the possible observations so the reference
             # includes both eligible and off-grid candidates.
             grid = (gaps[0], rng.choice((1, 3, 40 * ticks_per_second, spacing + 1)))
@@ -291,8 +291,11 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
             and (grid is None or (tick - grid[0]) % grid[1] == 0)
             and all(not (a <= tick < b or a <= tick + expiry and tick + minimum_delay < b)
                     for a, b in outages)
-            and any(minimum_delay <= event - tick <= expiry and ready <= tick + expiry
-                    for event, ready in available.items())
+            and any(
+                minimum_delay <= event - tick <= expiry and ready <= tick + expiry
+                and (grid_mode != "shared" or (event - grid[0]) % grid[1] == 0)
+                for event, ready in available.items()
+            )
         )
         best = [0] * (len(cutoffs) + 1)
         for index in range(len(cutoffs) - 1, -1, -1):
@@ -300,7 +303,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
             best[index] = max(best[index + 1], 1 + best[next_index])
         assert catalogued_arrival_capacity(
             envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
-            known_observation_gaps=outages, cutoff_grid=grid,
+            known_observation_gaps=outages, cutoff_grid=grid, outcome_on_cutoff_grid=grid_mode == "shared",
         ) == (best[0], min(best[0], len({tick // day for tick in cutoffs})))
 
 
@@ -344,6 +347,35 @@ def test_cutoff_grid_preserves_expiry_and_rounds_spacing_to_complete_periods():
     assert catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], cutoff_grid=(1, 10)) == (0, 0)
     # A gap-free 40-second grid permits a cutoff only every second slot.
     assert catalogued_arrival_capacity([], 0, 1000, catalogue_scope=[], cutoff_grid=(0, 40)) == (5, 1)
+
+
+@pytest.mark.parametrize("period,expected", [(299, 1), (300, 1), (600, 1), (601, 0), (900, 0)])
+def test_shared_grid_respects_inclusive_outcome_offsets(period, expected):
+    assert catalogued_arrival_capacity(
+        [], -1, 601, catalogue_scope=[], cutoff_grid=(0, period), outcome_on_cutoff_grid=True,
+    ) == (expected, expected)
+
+
+@pytest.mark.parametrize("start,stop,release,delay,expected", [
+    (400, 600, None, 0, 0),
+    (400, 601, None, 0, 1),
+    (300, 301, 600, 300, 1),
+    (300, 301, 601, 300, 0),
+    (300, 301, 600, 301, 0),
+])
+def test_shared_grid_requires_on_grid_and_timely_outcomes(start, stop, release, delay, expected):
+    envelopes = [(0, 1, None), ReceiptDelayEnvelope(start, stop, release, delay)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, 601, catalogue_scope=[(0, 601)],
+        cutoff_grid=(0, 300), outcome_on_cutoff_grid=True,
+    ) == (expected, expected)
+
+
+def test_shared_grid_requires_an_explicit_grid_and_boolean_flag():
+    with pytest.raises(ValueError, match="shared outcome grid"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], outcome_on_cutoff_grid=True)
+    with pytest.raises(ValueError, match="shared outcome grid"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], cutoff_grid=(0, 1), outcome_on_cutoff_grid=1)
 
 
 def test_cutoff_grid_uses_exact_phase_and_known_gaps_in_an_uninspected_span():

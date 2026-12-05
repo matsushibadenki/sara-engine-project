@@ -3095,3 +3095,43 @@ The favorable ceiling remains **365 UTC dates and 525,590 cutoffs** per calendar
 日本語　AragatsのGAMMA屋上STAND1上段を公開資料で監査した。2023年の一部の日付で50 ms系列の公表例がある。GPSはトリガー時刻を示し、2022〜2023年の各UTC積算窓と、元の締切での完全な計数・有効性、欠測台帳、開発期間だけの元データ出力は確認できなかった。各年365日・525,590件は理想条件での上限で、180有効日・70,212件の成立は未確認。関連テスト259件が通過した。観測本体は取得せず、既存の条件と負の結果、2024年以降を含むテスト封印を維持した。
 
 简体中文　通过公开资料核查了 Aragats GAMMA 屋顶 STAND1 顶层通道，确认2023年部分日期有50毫秒序列示例。GPS 标记触发时刻，2022–2023年的逐区间 UTC 积分窗口、原截止时的完整计数与有效性、缺测台账以及仅限开发期的原始导出仍待核实。365日和525,590条是各年的理想上限，180个有效日和70,212条及时记录尚未证实。259项相关测试通过。未获取观测数据，保留既有条件、负面结果与包含2024年以后的测试封存。
+
+### Birr archive and shared timing grid audit
+
+**Scope.** Screen the independent e-CALLISTO `BIR` station at Birr Castle, Ireland. Shortlist focus `01` from the sampled inventory and require one receiver and one fixed frequency before any acquisition. Use UTC 2022 fit, 2023 confirmation and 2024 onward sealed. Keep the 270-date outer screen, 180 eligible fit days, 70,212 timely arrivals, original cutoff, minimum 60-second spacing and inclusive 300–600-second outcome with full expiry in each split. Keep exact current state, same cutoff-known context, contrasting histories, both classes, the strongest current-state control and matched event-driven scalar controls with equal actual local updates. Review instrument documentation and eight filtered daily HTML metadata listings only. The listing cap was 256 KiB per day, with redirects and observation file requests disabled.
+
+#### Archive, local timing and gaps
+
+- The station and qualification lists distinguish two bands and several receivers at Birr. The CALLISTO manual describes uncalibrated digit values stored with time and frequency axes. The archive distinguishes raw and calibrated products using `BUNIT`. Small integer codes can repeat, but a filename alone identifies neither a fixed frequency nor a confirmed uncalibrated bin from the same physical receiver throughout both years. The timing guide distinguishes the receiver oscillator and PC clock, and describes synchronous and asynchronous modes. Target-year Birr settings, the native per-frequency integration edges and completion time, and clock and hardware validity at the original cutoff remain unverified. [Station](https://www.e-callisto.org/coverage/coverage.html) · [Receiver qualification](https://e-callisto.org/Qualification/applidocs.html) · [Manual, §§10–11](https://e-callisto.org/software/eCallistoManual.pdf#page=13) · [Archive format note](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/readme.txt) · [Clock guide, pp. 1–2](https://e-callisto.org/GeneralDocuments/Reeve-Monstein_CallistoTimeStamp.pdf#page=1)
+- All 12 month directories were listed in each development year. The public paths allow day-specific requests. The eight snapshot catalogues returned the following counts of distinct focus `01` object names. Zero means no matching entry in the queried HTML. File listings establish archived objects and separate development access by path. They do not establish observation coverage, interval-end times or the first valid native record. No object body was requested. [2022 directory](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2022/) · [2023 directory](https://soleil.i4ds.ch/solarradio/data/2002-20yy_Callisto/2023/)
+
+| Development date | Listed objects | First and last filename tags |
+| --- | ---: | --- |
+| 2022-01-01 | 0 | — |
+| 2022-06-30 | 74 | 04:00:00–22:14:57 |
+| 2022-12-31 | 74 | 04:00:00–22:14:58 |
+| 2023-01-01 | 74 | 04:00:00–22:14:58 |
+| 2023-06-30 | 74 | 04:00:00–22:14:57 |
+| 2023-12-14 | 0 | — |
+| 2023-12-19 | 32 | 14:35:09–22:14:57 |
+| 2023-12-31 | 74 | 04:00:00–22:14:57 |
+
+The journal records Birr unavailable on December 14, 2023 and back online on December 19. This agrees with the archive observations on those dates. The entries leave the exact loss interval, local acquisition during the upload issue and per-frequency sample validity unresolved. The publisher describes typical quarter-hour file production and later upload. A paired filename and modification time would still give no first local receipt timestamp. The observed names include off-quarter-hour tags, so the published nominal cadence is insufficient evidence for an exact file grid. The provider requests contact with the station host before data use. [Network journal](https://www.e-callisto.org/Journal.html) · [File production guide](https://e-callisto.org/Software/CALLISTOSoftwareSetup.pdf#page=5) · [Upload schedule and usage terms](https://www.e-callisto.org/Data/data.html)
+
+#### Birr capacity and disposition
+
+🟢 [Done] The existing capacity calculator can now constrain outcome tags to the same verified periodic schedule as current cutoffs. It computes possible offsets in the original tick units, with the inclusive outcome limits and the original receipt expiry. Apply this option only where the shared schedule is evidenced across the scope. Existing callers can still supply the current grid alone. Synthetic boundary cases and direct enumeration verified off-grid outcomes, inclusive receipt and event boundaries, fragmented catalogues and uninspected intervals. **390 related tests passed.** [Implementation](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Tests](../tests/test_calendar_slot_ceiling.py)
+
+| Illustrative UTC schedule over one 365-day split | Arrival ceiling | UTC date ceiling |
+| --- | ---: | ---: |
+| Continuous 0.25-second samples, immediately usable on the same grid | 525,590 | 365 |
+| One cutoff per 15-minute file tag, outcome time left unconstrained | 35,040 | 365 |
+| One cutoff and one outcome tag per file on the same 15-minute grid | 0 | 0 |
+
+The last row follows because consecutive tags are 900 seconds apart. No positive multiple of 900 lies in the inclusive 300–600-second interval. These cases are scenario checks on nominal grids. The native Birr sample phase, active intervals and availability at the original cutoff remain unknown. Neither 180 eligible days nor 70,212 timely arrivals is established. The threshold and matched history and class support still require a qualifying independent development audit.
+
+⭕️ [Pending] Hold Birr acquisition. The next evidence is a dated focus-to-receiver and frequency map, native timing and validity specification, and complete development catalogue with local and transfer losses identifiable. No observation payload, training, scoring or new resource measurements were used. Preserve all prior negative results and test seals, including Aragats 2024 onward.
+
+日本語　公開目録でBirr `BIR` focus `01` のファイルを8日のうち6日で確認した。2023年12月14日の掲載なしと19日の部分掲載は運用日誌と整合する。元の観測時刻、固定周波数、締切時点の有効性と完全な欠測台帳は未確認。入力と結果が同じ周期で記録される場合に、結果の時刻も上限計算に反映する処理を追加した。15分ごとに1件だけの仮定では300〜600秒後の結果は成立しない。関連テスト390件が通過した。データ本体は取得せず、既存条件・負の結果・テスト封印を維持した。
+
+简体中文　公开目录的8个抽样日中，有6天列出 Birr `BIR` focus `01` 的文件。2023年12月14日未列出文件，19日列出部分文件，与运行日志相符。原始观测时标、固定频点、截止时有效性与完整缺测台账仍待核实。新增对输入与结果共用的周期时标计算上限的能力。若每15分钟只有一条记录，则300–600秒内没有符合条件的延迟结果。390项相关测试通过。未获取观测数据，保留既有条件、负面结果和测试封存。

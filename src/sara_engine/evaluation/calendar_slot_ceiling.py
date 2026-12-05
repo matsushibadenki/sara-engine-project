@@ -109,7 +109,7 @@ def catalogued_arrival_ceiling(
 def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
-    continuity_break_bounds=(),
+    continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -123,7 +123,9 @@ def catalogued_arrival_capacity(
     An optional cutoff_grid (anchor tick, period in ticks) restricts current
     cutoffs to a verified periodic schedule. The anchor is any tick on its
     lattice. Supply it only when every possible current cutoff obeys it,
-    including in uninspected intervals. Outcome timing remains optimistic.
+    including in uninspected intervals. If independently verified for
+    outcomes as well, outcome_on_cutoff_grid restricts possible outcome tags
+    to this same lattice. Receipt deadlines stay in the original tick units.
     Each (earliest, latest) pair in continuity_break_bounds encloses a
     documented break in the named path. Both bounds are inclusive. The new
     regime starts at the break tick. When continuous provenance from the
@@ -135,8 +137,21 @@ def catalogued_arrival_capacity(
     bound. Neither bound establishes eligible observations, history or support.
     """
     ticks_per_second = positive_integer(ticks_per_second)
+    anchor, period = 0, 1
+    if cutoff_grid is not None:
+        if (type(cutoff_grid) is not tuple or len(cutoff_grid) != 2
+                or type(cutoff_grid[0]) is not int):
+            raise ValueError("Expected a cutoff grid with an integer anchor and period")
+        anchor, period = cutoff_grid
+        period = positive_integer(period)
+    if type(outcome_on_cutoff_grid) is not bool or (outcome_on_cutoff_grid and cutoff_grid is None):
+        raise ValueError("A shared outcome grid requires a boolean flag and an explicit cutoff grid")
+
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
-    spans = _possible_cutoff_spans(candidates, split_start, split_stop, ticks_per_second)
+    spans = _possible_cutoff_spans(
+        candidates, split_start, split_stop, ticks_per_second,
+        outcome_grid=(anchor, period) if outcome_on_cutoff_grid else (0, 1),
+    )
     expiry = OUTCOME_EXPIRY * ticks_per_second
     minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
     cutoff_stop = split_stop - expiry
@@ -157,13 +172,6 @@ def catalogued_arrival_capacity(
             exclusions.append((latest - expiry, earliest))
     allowed = _uncovered_spans(exclusions, split_start, cutoff_stop)
     clipped = _intersect_spans(spans, allowed)
-    anchor, period = 0, 1
-    if cutoff_grid is not None:
-        if (type(cutoff_grid) is not tuple or len(cutoff_grid) != 2
-                or type(cutoff_grid[0]) is not int):
-            raise ValueError("Expected a cutoff grid with an integer anchor and period")
-        anchor, period = cutoff_grid
-        period = positive_integer(period)
 
     # Work in lattice indices so phase and spacing stay exact without
     # enumerating ticks, even when a split spans several years.
@@ -235,12 +243,14 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop, *, ticks_per_sec
     return _spaced_cutoff_count(spans, split_start, MIN_CUTOFF_SPACING * ticks_per_second)
 
 
-def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second):
+def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second, *, outcome_grid=(0, 1)):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
 
     minimum_outcome_delay = MIN_OUTCOME_DELAY * ticks_per_second
     outcome_expiry = OUTCOME_EXPIRY * ticks_per_second
+    anchor, period = outcome_grid
+    earliest_offset = minimum_outcome_delay + (-minimum_outcome_delay) % period
     current_spans = []
     outcome_spans = []
     for envelope in envelopes:
@@ -260,15 +270,18 @@ def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second)
         if minimum_delay == 0 and earliest < stop:
             current_spans.append((earliest, stop))
 
-        # At the earliest outcome time, the delay already uses part of the
-        # window. For a later cutoff, a later event can still fit in the span.
-        if minimum_outcome_delay + minimum_delay > outcome_expiry:
+        # Both tags share the lattice when period is greater than one, so
+        # their difference is a multiple of period. Receipt time is still
+        # compared against the exact inclusive expiry.
+        latest_offset = (outcome_expiry - minimum_delay) // period * period
+        first_event = start + (anchor - start) % period
+        last_event = stop - 1 - (stop - 1 - anchor) % period
+        if first_event > last_event or earliest_offset > latest_offset:
             continue
-        earliest_receipt = max(earliest, start + minimum_delay)
-        first = max(split_start, earliest_receipt - outcome_expiry)
-        last = stop - minimum_outcome_delay
-        if first < last:
-            outcome_spans.append((first, last))
+        first = max(split_start, first_event - latest_offset, earliest - outcome_expiry)
+        cutoff_stop = last_event - earliest_offset + 1
+        if first < cutoff_stop:
+            outcome_spans.append((first, cutoff_stop))
 
     yield from _intersect_spans(_merged_spans(current_spans), _merged_spans(outcome_spans))
 

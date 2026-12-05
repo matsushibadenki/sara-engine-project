@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Aragats GAMMA roof audit](ROADMAP_NEXT_READINESS.md#aragats-gamma-roof-stand1-metadata-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Birr archive and shared timing grid audit](ROADMAP_NEXT_READINESS.md#birr-archive-and-shared-timing-grid-audit)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -349,7 +349,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold Aragats acquisition. The public materials leave the 2022–2023 UTC bin edges, complete count and validity at the original cutoff, channel-specific loss intervals, and a development-only export of native counts and status unverified. The 180 eligible fit days and 70,212 timely arrivals remain unverified. Keep 2024 onward sealed. [Decision](ROADMAP_NEXT_READINESS.md#aragats-capacity-and-decision)
 
-🟠 [Next] Prioritize public sources with dated per-channel availability and native receipt and validity semantics. For Aragats, the next evidence is a GAMMA-specific archive identifier and dated clock, validity and loss metadata. Use the same independent-task gates and matched event-driven scalar controls. [Required evidence](ROADMAP_NEXT_READINESS.md#aragats-capacity-and-decision)
+🟢 [Done] Added optional outcome-grid screening for a verified shared observation schedule. A 15-minute grid with one outcome tag per file has zero feasible 300–600-second outcomes. Identified separate 2022 and 2023 Birr archive paths and listed `BIR` focus `01` in six of eight sampled daily catalogues. [Calculator and metadata audit](ROADMAP_NEXT_READINESS.md#birr-archive-and-shared-timing-grid-audit)
+
+⭕️ [Pending] Hold Birr acquisition. The sampled archive and outage notes leave one fixed frequency, receiver continuity, native UTC window and availability of a valid digit at the original cutoff unverified. The 15-minute example is conditional and does not apply to the native samples. Keep all earlier dispositions and 2024 onward sealed for Birr. [Capacity and disposition](ROADMAP_NEXT_READINESS.md#birr-capacity-and-disposition)
+
+🟠 [Next] Prioritize the Birr `BIR` focus `01` receiver configuration and complete 2022–2023 UTC catalogue. Obtain the fixed frequency and receiver mapping, documented native clock and integration edges, first complete local record and validity, and loss intervals separating local acquisition from upload. Keep the fixed independent-task gates and matched event-driven scalar controls. [Required evidence](ROADMAP_NEXT_READINESS.md#birr-capacity-and-disposition)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
