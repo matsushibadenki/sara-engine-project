@@ -3198,3 +3198,15 @@ An overlapping gap blocks verification of its own layer even when a broad positi
 日本語　観測欠測と締切までに完全受信できなかった区間を別々に受け付け、広い稼働記録があっても、欠落を含む区間を完全とは判定しない。遅延結果の満了時刻そのものも判定に含める。関連320テストが通過した。Birrの取得は保留し、独立課題の成立条件・負の結果・テスト封印を維持した。
 
 简体中文　分别处理已经证实的观测缺测和截止前未完整接收的区间。即使有范围较广的正常运行记录，相关窗口也无法通过完整性检查。延迟结果的截止时点纳入检查。320项相关测试通过。继续暂缓获取 Birr 数据，保留独立任务条件、负面结果与测试封存。
+
+### Delayed receipt evidence in the arrival ceiling
+
+**Verification contract.** Use synthetic integer-clock intervals to carry the per-deadline receipt requirement into metadata-only capacity screening. An optional triple describes the half-open observation-time span and the earliest possible complete receipt of each tick in that span on the selected path. Use the bound only if it holds for every admissible copy, including backfill or a local recovery route if that route is part of the path. An archive omission, nominal export time or transport outage by itself provides no bound. Leave unknown spans unrestricted.
+
+Keep a cutoff possible only when no proven bound for any tick in its full inclusive outcome window exceeds the original expiry. Equality is allowed. A receipt-independent observation gap keeps its existing meaning. Preserve the current record check, UTC split boundaries, 60-second spacing, 270-date outer screen, 180 eligible fit days, 70,212 timely arrivals, and existing support and control requirements. Compare against direct tick checks on synthetic whole-second and millisecond cases, including overlapping spans, an expiry-only intersection and a count that remains above target when the date ceiling falls below 180. Use no observation payload, scoring, learning or resource measurements. Preserve negative results and test seals.
+
+🟢 [Done] The calculator converts a proven earliest receipt tick `r` for observation span `[a, b)` into the excluded cutoff interval `[a − expiry, min(b − minimum_delay, r − expiry))`. It combines exclusions before counting spaced cutoffs and UTC dates. The calculation works on intervals without scanning every tick. The synthetic 270-day example with complete receipt for the final 91 days deferred until the split closes bounds capacity at **257,750 arrivals on 179 dates**, compared with **388,790 on 270 dates** when the receipt evidence is unknown. The date gate rules out that synthetic path even with room under the arrival ceiling. **335 related tests passed**, including comparisons with direct enumeration and inclusive expiry checks. Apply this rule to a candidate only when documented receipt bounds cover its selected path. Birr's dated receipt and validity evidence is still missing. [Implementation](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Tests](../tests/test_calendar_slot_ceiling.py)
+
+日本語　遅延結果の窓全体について、満了までに完全受信できなかったと確認できる区間を、到着件数とUTC日数の上限計算に反映した。270日間の合成例では、上限が388,790件・270日から257,750件・179日に低下し、日数条件で除外できた。関連335テストが通過した。Birrは取得保留とし、既存条件・負の結果・テスト封印を維持した。
+
+简体中文　到达量和 UTC 日期的上限计算现可排除延迟结果窗口内已证实无法在截止前完整接收的时段。在270天的合成示例中，上限从388,790条、270天降至257,750条、179天，因天数不足而排除。335项相关测试通过。Birr 继续暂缓获取，保留既有条件、负面结果和测试封存。

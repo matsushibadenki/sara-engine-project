@@ -251,6 +251,7 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
     ticks_per_second, with_observation_gaps, grid_mode,
 ):
     rng = Random(62)
+    receipt_rng = Random(64)
     day = 86400 * ticks_per_second
     minimum_delay = 300 * ticks_per_second
     expiry = 600 * ticks_per_second
@@ -297,14 +298,27 @@ def test_capacity_matches_direct_tick_reference_on_fragmented_catalogues(
                 for event, ready in available.items()
             )
         )
-        best = [0] * (len(cutoffs) + 1)
-        for index in range(len(cutoffs) - 1, -1, -1):
-            next_index = bisect_left(cutoffs, cutoffs[index] + spacing)
-            best[index] = max(best[index + 1], 1 + best[next_index])
-        assert catalogued_arrival_capacity(
-            envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
-            known_observation_gaps=outages, cutoff_grid=grid, outcome_on_cutoff_grid=grid_mode == "shared",
-        ) == (best[0], min(best[0], len({tick // day for tick in cutoffs})))
+        receipt_bounds = []
+        for _ in range(5):
+            first = receipt_rng.randrange(start, stop)
+            end = min(stop, first + receipt_rng.randrange(1, 200 * ticks_per_second))
+            release = end + receipt_rng.randrange(0, 450 * ticks_per_second)
+            receipt_bounds.append((first, end, release))
+        for bounds in ([], receipt_bounds):
+            eligible = [
+                tick for tick in cutoffs
+                if not any(first <= tick + expiry < release and tick + minimum_delay < end
+                           for first, end, release in bounds)
+            ]
+            best = [0] * (len(eligible) + 1)
+            for index in range(len(eligible) - 1, -1, -1):
+                next_index = bisect_left(eligible, eligible[index] + spacing)
+                best[index] = max(best[index + 1], 1 + best[next_index])
+            assert catalogued_arrival_capacity(
+                envelopes, start, stop, catalogue_scope=scope, ticks_per_second=ticks_per_second,
+                known_observation_gaps=outages, cutoff_grid=grid, outcome_on_cutoff_grid=grid_mode == "shared",
+                outcome_receipt_not_before_spans=iter(bounds),
+            ) == (best[0], min(best[0], len({tick // day for tick in eligible})))
 
 
 @pytest.mark.parametrize("gap,expected", [
@@ -334,6 +348,42 @@ def test_short_daily_captures_have_fewer_complete_outcome_windows_than_pairs():
     # An incomplete catalogue gives no independent evidence of an outage.
     captures = [(18000, 18900, None), (104400, 105300, None)]
     assert catalogued_arrival_capacity(captures, 0, stop, catalogue_scope=[(0, stop)]) == (20, 2)
+
+
+@pytest.mark.parametrize("bounds,expected", [
+    ([], (1, 1)),
+    ([(125, 126, 600_126)], (1, 1)),
+    ([(300_124, 300_125, 600_126)], (1, 1)),
+    ([(300_125, 300_126, 600_125)], (1, 1)),
+    ([(300_125, 300_126, 600_126)], (0, 0)),
+    ([(400_125, 400_126, 600_124), (400_125, 400_127, 600_126)], (0, 0)),
+    ([(600_125, 600_126, 600_126)], (0, 0)),
+    ([(600_126, 600_127, 600_127)], (1, 1)),
+])
+def test_outcome_receipt_bounds_apply_to_the_full_inclusive_window(bounds, expected):
+    stop = 600_130
+    # A qualifying pair may exist even when another tick in its window is late.
+    envelopes = [(125, 126, 125), ReceiptDelayEnvelope(390_125, 390_126, minimum_delay=1)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, stop, catalogue_scope=[(0, stop)], ticks_per_second=1000,
+        outcome_receipt_not_before_spans=bounds,
+    ) == expected
+
+
+def test_delayed_receipt_bound_can_rule_out_days_even_with_enough_arrivals():
+    stop = 270 * 86400
+    deferred_start = 179 * 86400
+    assert catalogued_arrival_capacity([], 0, stop, catalogue_scope=[]) == (388_790, 270)
+    assert catalogued_arrival_capacity(
+        [], 0, stop, catalogue_scope=[],
+        outcome_receipt_not_before_spans=[(deferred_start, stop, stop)],
+    ) == (257_750, 179)
+
+
+@pytest.mark.parametrize("bound", [(-1, 1, 10), (0, 1201, 10), (5, 5, 10), (1.0, 4, 10), (0, 4, False), (0, 4, None)])
+def test_capacity_rejects_invalid_outcome_receipt_bounds(bound):
+    with pytest.raises(ValueError, match="integer outcome receipt bound"):
+        catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[], outcome_receipt_not_before_spans=[bound])
 
 
 @pytest.mark.parametrize("gap", [(-1, 1), (0, 1.0), (False, 1), (4, 4), (4, 1201)])

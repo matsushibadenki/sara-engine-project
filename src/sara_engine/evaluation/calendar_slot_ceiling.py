@@ -110,6 +110,7 @@ def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
+    outcome_receipt_not_before_spans=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -120,6 +121,12 @@ def catalogued_arrival_capacity(
     named path, as half-open tick intervals inside the split. A cutoff is
     excluded if it or any tick of its inclusive outcome window hits a gap.
     Unknown coverage and the absence of a catalogue entry do not imply loss.
+    Each (start, stop, not_before) triple in outcome_receipt_not_before_spans
+    bounds earliest complete receipt for every observation tick in the
+    half-open span on the same path, including quiet ticks. Supply a bound
+    that applies to all possible copies. An intersecting outcome window is
+    excluded when its expiry is strictly earlier than not_before. Use the
+    observation envelopes for receipt bounds of individual current records.
     An optional cutoff_grid (anchor tick, period in ticks) restricts current
     cutoffs to a verified periodic schedule. The anchor is any tick on its
     lattice. Supply it only when every possible current cutoff obeys it,
@@ -162,6 +169,15 @@ def catalogued_arrival_capacity(
             raise ValueError("Expected an integer observation gap inside the split")
         # [cutoff + minimum_delay, cutoff + expiry] includes its final tick.
         exclusions.extend(((start, stop), (start - expiry, stop - minimum_delay)))
+    for start, stop, not_before in outcome_receipt_not_before_spans:
+        if (any(type(tick) is not int for tick in (start, stop, not_before))
+                or not split_start <= start < stop <= split_stop):
+            raise ValueError("Expected an integer outcome receipt bound for a span inside the split")
+        # The cutoff must have an intersecting window and an expiry before receipt.
+        first = start - expiry
+        cutoff_limit = min(stop - minimum_delay, not_before - expiry)
+        if first < cutoff_limit:
+            exclusions.append((first, cutoff_limit))
     for earliest, latest in continuity_break_bounds:
         if (type(earliest) is not int or type(latest) is not int
                 or not split_start <= earliest <= latest < split_stop):
