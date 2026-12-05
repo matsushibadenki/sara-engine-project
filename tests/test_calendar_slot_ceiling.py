@@ -1,4 +1,5 @@
 from bisect import bisect_left
+from itertools import combinations
 from random import Random
 
 import pytest
@@ -452,6 +453,113 @@ def test_relative_outcome_receipt_bound_covers_quiet_microseconds_off_the_outcom
     ) == (0, 0)
 
 
+@pytest.mark.parametrize("start,end,delay,expected", [
+    (300_124, 300_125, 300_002, (1, 1)),
+    (300_125, 300_126, 300_000, (1, 1)),
+    (300_125, 300_126, 300_001, (0, 0)),
+    (599_125, 599_126, 990, (1, 1)),
+    (599_125, 599_126, 1_000, (1, 1)),
+    (599_125, 599_126, 1_001, (0, 0)),
+    (600_124, 600_125, 2, (1, 1)),
+    (600_124, 600_126, 1, (0, 0)),
+    (600_125, 600_126, 0, (1, 1)),
+    (600_125, 600_126, 990, (0, 0)),
+    (600_126, 600_127, 1, (1, 1)),
+])
+def test_scheduled_delay_preserves_grid_phase_and_exact_expiry(start, end, delay, expected):
+    envelopes = [(125, 126, None), (390_125, 390_126, None)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, 600_130, catalogue_scope=[(0, 600_130)], ticks_per_second=1000,
+        cutoff_grid=(125, 1000), outcome_on_cutoff_grid=True,
+        scheduled_outcome_receipt_delay_spans=[(start, end, delay)],
+    ) == expected
+
+
+def test_scheduled_delay_retains_full_window_evidence_when_expiry_is_off_grid():
+    stop = 600_126
+    envelopes = [(125, 126, None), (350_125, 350_126, None)]
+    options = dict(
+        catalogue_scope=[(0, stop)], ticks_per_second=1000,
+        cutoff_grid=(125, 70_000), outcome_on_cutoff_grid=True,
+    )
+    evidence = [(560_125, 560_126, 40_000), (600_125, 600_126, 1)]
+    assert catalogued_arrival_capacity(
+        envelopes, 0, stop, **options, scheduled_outcome_receipt_delay_spans=evidence,
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        envelopes, 0, stop, **options, scheduled_outcome_receipt_delay_spans=evidence,
+        outcome_receipt_minimum_delay_spans=[(600_125, 600_126, 1)],
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        envelopes, 0, stop, **options,
+        scheduled_outcome_receipt_delay_spans=[(560_125, 560_126, 40_001)],
+    ) == (0, 0)
+
+
+@pytest.mark.parametrize("ticks_per_second", [1, 1000])
+def test_scheduled_delay_matches_enumeration_across_utc_midnight(ticks_per_second):
+    random = Random(85)
+    midnight = 86_400 * ticks_per_second
+    minimum_delay = 300 * ticks_per_second
+    expiry = 600 * ticks_per_second
+    spacing = 60 * ticks_per_second
+    for _ in range(160):
+        anchor = midnight - random.randrange(1, 100 * ticks_per_second)
+        period = random.choice((30 * ticks_per_second, 70 * ticks_per_second, 101 * ticks_per_second + 1))
+        cutoffs = [anchor + i * period for i in range(5)]
+        stop = cutoffs[-1] + expiry + 1
+        delays = []
+        for _ in range(4):
+            begin = random.randrange(anchor, stop)
+            end = min(stop, begin + random.randrange(1, 5 * period))
+            delays.append((begin, end, random.choice((0, 1, period, minimum_delay))))
+        eligible = [
+            cutoff for cutoff in cutoffs if not any(
+                begin <= event < end and event + delay > cutoff + expiry
+                for event in range(cutoff, cutoff + expiry + 1, period)
+                if event >= cutoff + minimum_delay
+                for begin, end, delay in delays
+            )
+        ]
+        schedules = (
+            group for size in range(len(eligible) + 1) for group in combinations(eligible, size)
+            if all(right - left >= spacing for left, right in zip(group, group[1:]))
+        )
+        arrivals = days = 0
+        for group in schedules:
+            arrivals = max(arrivals, len(group))
+            days = max(days, len({tick // midnight for tick in group}))
+        # The delay on this envelope prevents extra current cutoffs.
+        envelopes = [ReceiptDelayEnvelope(anchor, stop, minimum_delay=1)]
+        envelopes.extend((cutoff, cutoff + 1, None) for cutoff in cutoffs)
+        assert catalogued_arrival_capacity(
+            envelopes, anchor, stop, catalogue_scope=[(anchor, stop)],
+            ticks_per_second=ticks_per_second, cutoff_grid=(anchor, period), outcome_on_cutoff_grid=True,
+            scheduled_outcome_receipt_delay_spans=iter(delays),
+        ) == (arrivals, days)
+
+
+def test_required_seconds_use_the_original_990_millisecond_lower_bound():
+    stop = 365 * 86_400_000
+    options = dict(
+        catalogue_scope=[], ticks_per_second=1000,
+        cutoff_grid=(0, 1000), outcome_on_cutoff_grid=True,
+    )
+    assert catalogued_arrival_capacity([], 0, stop, **options) == (525_590, 365)
+    assert catalogued_arrival_capacity(
+        [], 0, stop, **options, scheduled_outcome_receipt_delay_spans=[(0, stop, 990)],
+    ) == (0, 0)
+
+
+def test_scheduled_delay_requires_explicit_shared_grid():
+    for grid in (None, (0, 1)):
+        with pytest.raises(ValueError, match="require a shared outcome grid"):
+            catalogued_arrival_capacity(
+                [], 0, 601, catalogue_scope=[], cutoff_grid=grid,
+                scheduled_outcome_receipt_delay_spans=[(600, 601, 1)],
+            )
+
+
 @pytest.mark.parametrize("bound", [
     (-1, 1, 1), (0, 1201, 1), (5, 5, 1), (False, 4, 1), (0, 4, -1),
     (0, 4, True), (0, 4, 1.0), (0, 4, None),
@@ -460,6 +568,11 @@ def test_capacity_rejects_invalid_relative_outcome_receipt_bounds(bound):
     with pytest.raises(ValueError, match="integer outcome receipt delay bound"):
         catalogued_arrival_capacity(
             [], 0, 1200, catalogue_scope=[], outcome_receipt_minimum_delay_spans=[bound],
+        )
+    with pytest.raises(ValueError, match="integer outcome receipt delay bound"):
+        catalogued_arrival_capacity(
+            [], 0, 1200, catalogue_scope=[], cutoff_grid=(0, 1), outcome_on_cutoff_grid=True,
+            scheduled_outcome_receipt_delay_spans=[bound],
         )
 
 

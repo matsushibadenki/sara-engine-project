@@ -111,6 +111,7 @@ def catalogued_arrival_capacity(
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
     outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
+    scheduled_outcome_receipt_delay_spans=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -139,6 +140,13 @@ def catalogued_arrival_capacity(
     including in uninspected intervals. If independently verified for
     outcomes as well, outcome_on_cutoff_grid restricts possible outcome tags
     to this same lattice. Receipt deadlines stay in the original tick units.
+    Each (start, stop, delay) triple in scheduled_outcome_receipt_delay_spans
+    gives a nonnegative minimum receipt delay for required records at the
+    shared outcome grid ticks in that half-open span. Supply it only when
+    qualifying coverage requires a valid record at each such tick and the
+    delay bound holds for every admissible copy. It supplies no timing
+    evidence between scheduled ticks. Full-window gaps and receipt bounds
+    still apply there.
     Each (earliest, latest) pair in continuity_break_bounds encloses a
     documented break in the named path. Both bounds are inclusive. The new
     regime starts at the break tick. When continuous provenance from the
@@ -160,11 +168,12 @@ def catalogued_arrival_capacity(
         period = positive_integer(period)
     if type(outcome_on_cutoff_grid) is not bool or (outcome_on_cutoff_grid and cutoff_grid is None):
         raise ValueError("A shared outcome grid requires a boolean flag and an explicit cutoff grid")
+    outcome_grid = (anchor, period) if outcome_on_cutoff_grid else None
 
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
     spans = _possible_cutoff_spans(
         candidates, split_start, split_stop, ticks_per_second,
-        outcome_grid=(anchor, period) if outcome_on_cutoff_grid else (0, 1),
+        outcome_grid=outcome_grid or (0, 1),
     )
     expiry = OUTCOME_EXPIRY * ticks_per_second
     minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
@@ -185,15 +194,12 @@ def catalogued_arrival_capacity(
         cutoff_limit = min(stop - minimum_delay, not_before - expiry)
         if first < cutoff_limit:
             exclusions.append((first, cutoff_limit))
-    for start, stop, delay in outcome_receipt_minimum_delay_spans:
-        if (any(type(tick) is not int for tick in (start, stop, delay))
-                or not split_start <= start < stop <= split_stop or delay < 0):
-            raise ValueError("Expected an integer outcome receipt delay bound inside the split")
-        if delay > 0:
-            # For cutoff c, a tick t is late only when t + delay > c + expiry.
-            # Intersect that inclusive tail with the half-open evidence span.
-            first_late_offset = max(minimum_delay, expiry - delay + 1)
-            exclusions.append((start - expiry, stop - first_late_offset))
+    exclusions.extend(_relative_outcome_exclusions(
+        outcome_receipt_minimum_delay_spans, split_start, split_stop, minimum_delay, expiry, grid=(0, 1),
+    ))
+    exclusions.extend(_relative_outcome_exclusions(
+        scheduled_outcome_receipt_delay_spans, split_start, split_stop, minimum_delay, expiry, grid=outcome_grid,
+    ))
     for earliest, latest in continuity_break_bounds:
         if (type(earliest) is not int or type(latest) is not int
                 or not split_start <= earliest <= latest < split_stop):
@@ -235,6 +241,27 @@ def catalogued_arrival_capacity(
             next_index = max(index + spacing, next_date_index)
             index = next_index
     return ArrivalCapacity(arrivals, days)
+
+
+def _relative_outcome_exclusions(bounds, split_start, split_stop, minimum_delay, expiry, *, grid):
+    for start, stop, delay in bounds:
+        if grid is None:
+            raise ValueError("Scheduled outcome receipt bounds require a shared outcome grid")
+        if (any(type(tick) is not int for tick in (start, stop, delay))
+                or not split_start <= start < stop <= split_stop or delay < 0):
+            raise ValueError("Expected an integer outcome receipt delay bound inside the split")
+
+        anchor, period = grid
+        first_event = start + (anchor - start) % period
+        last_event = stop - 1 - (stop - 1 - anchor) % period
+        # For cutoff c, a tick t is late only when t + delay > c + expiry.
+        # Required ticks and cutoffs share a phase, so their offsets are
+        # multiples of period. A period of one covers every clock tick.
+        first_late_offset = max(minimum_delay, expiry - delay + 1)
+        first_late_offset += (-first_late_offset) % period
+        last_offset = expiry - expiry % period
+        if first_event <= last_event and first_late_offset <= last_offset:
+            yield first_event - last_offset, last_event - first_late_offset + 1
 
 
 def _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope):

@@ -381,6 +381,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold both acquisitions. Boulder lacks dated deployment evidence and a local-versus-transfer gap ledger. Mallorca lacks a verified development-only file route and original value and validity timing. Preserve prior negative results and all test seals. [Capacity and decision](ROADMAP_NEXT_READINESS.md#boulder-and-mallorca-capacity-and-decision)
 
+🟢 [Done] The metadata calculator can apply an exact receipt delay to required records on a verified UTC schedule. Bounds for complete coverage between scheduled ticks still apply independently. Reproduced the conditional Boulder zero ceiling using the original 990 ms delay. [Contract and verification](ROADMAP_NEXT_READINESS.md#receipt-delay-at-required-observation-ticks)
+
 🟠 [Next] Keep independent-task qualification first. Prioritize a native record with a documented UTC completion timestamp, validity available at that timestamp, and paired interval records for acquisition and delivery. Check look-ahead in filters as well as timestamp corrections before acquisition. Keep the fixed task gates and matched event-driven scalar controls. [Qualification requirements](ROADMAP_NEXT_READINESS.md#boulder-and-mallorca-capacity-and-decision)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
