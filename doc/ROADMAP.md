@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([latest PSNM scaler audit and Jungfraujoch priority](ROADMAP_NEXT_READINESS.md#psnm-ten-second-counts-and-jungfraujoch-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Qualify an independent source ([Jungfraujoch recorder audit and Dourbes priority](ROADMAP_NEXT_READINESS.md#jungfraujoch-recorder-cutover-and-dourbes-priority)) and test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-11-27
@@ -333,7 +333,11 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ⭕️ [Pending] Hold the PSNM ten-second path. The single-tube integer record, exact UTC edges, timely validity, loss ledger and development-only access are unverified. Retain earlier negative results and the 2024-onward seal. [Scaler path](ROADMAP_NEXT_READINESS.md#psnm-scaler-path)
 
-🟠 [Next] Prioritize one fixed section of Jungfraujoch `JUNG1`. Check the 2022–2023 one-minute log schema, DCF77-to-UTC conversion, first availability of the complete count and validity, interval loss ledger, and development-only native access. Freeze the physical section before any acquisition. Keep independent-task qualification first, 2024 onward sealed and the same eligibility and scalar control requirements. [Next evidence](ROADMAP_NEXT_READINESS.md#jungfraujoch-nm64-next-evidence)
+🟢 [Done] Traced the Jungfraujoch `JUNG1` recorder change. Its new Kiel path allows at most 61 UTC dates in the 2022 fit year. Implemented an upper-bound check that excludes horizons crossing independently documented continuity breaks, including when the break falls during the wait for a delayed outcome. [Recorder and bound verification](ROADMAP_NEXT_READINESS.md#jungfraujoch-recorder-cutover-and-dourbes-priority)
+
+⭕️ [Pending] Hold the `JUNG1` native paths. The new recorder alone falls short of 180 fit dates. Earlier records still need evidence of section continuity, timely count and validity, UTC losses and development-only access. The 2024-onward test seal and earlier negative results stand. [Capacity and disposition](ROADMAP_NEXT_READINESS.md#jungfraujoch-capacity-and-disposition)
+
+🟠 [Next] Prioritize one tube of Belgium's original Dourbes `DRBS` NM64. Its technical report specifies separate minute counts and daily files. Verify that schema and physical tube mapping in 2022–2023, the instrument's UTC window and timely validity, interval loss coverage and isolated native development access. Keep 2024 onward sealed and the same eligibility and event-driven scalar comparison. [Dourbes next evidence](ROADMAP_NEXT_READINESS.md#dourbes-next-evidence)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 

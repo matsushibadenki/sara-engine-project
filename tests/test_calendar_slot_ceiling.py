@@ -361,6 +361,44 @@ def test_grid_counts_only_sampled_utc_days_for_periods_longer_than_a_day():
     ) == (3, 3)
 
 
+@pytest.mark.parametrize("scale", [1, 1000])
+def test_capacity_excludes_only_cutoffs_that_cross_every_possible_break(scale):
+    cutoff = 120 * scale
+    expiry = cutoff + 600 * scale
+    possible_bounds = (cutoff - 1, cutoff, cutoff + 1, cutoff + 60 * scale, expiry, expiry + 1)
+    for earliest in possible_bounds:
+        for latest in possible_bounds:
+            if latest < earliest:
+                continue
+            can_avoid_crossing = any(
+                not cutoff < break_tick <= expiry for break_tick in range(earliest, latest + 1)
+            )
+            assert catalogued_arrival_capacity(
+                [], 0, 1500 * scale, catalogue_scope=[], ticks_per_second=scale,
+                cutoff_grid=(cutoff, 2000 * scale), continuity_break_bounds=[(earliest, latest)],
+            ) == (int(can_avoid_crossing), int(can_avoid_crossing))
+
+
+def test_continuity_break_filters_waiting_cutoffs_even_with_no_observation_gap():
+    capacity = catalogued_arrival_capacity([], 0, 1800, catalogue_scope=[], cutoff_grid=(0, 60))
+    assert capacity == (20, 1)
+    breaks = [(960, 960), (420, 480)]
+    assert catalogued_arrival_capacity(
+        [], 0, 1800, catalogue_scope=[], cutoff_grid=(0, 60),
+        continuity_break_bounds=breaks,
+    ) == (4, 1)
+    assert catalogued_arrival_capacity(
+        [], 0, 1800, catalogue_scope=[], cutoff_grid=(0, 60),
+        continuity_break_bounds=breaks, known_observation_gaps=[(1740, 1741)],
+    ) == (3, 1)
+
+
+@pytest.mark.parametrize("bounds", [(True, 1), (0, False), (20, 19), (-1, 1), (1, 1200)])
+def test_capacity_rejects_invalid_continuity_break_bounds(bounds):
+    with pytest.raises(ValueError):
+        catalogued_arrival_capacity([], 0, 1200, catalogue_scope=[], continuity_break_bounds=[bounds])
+
+
 @pytest.mark.parametrize("grid", [(True, 1), (0, False), (0, 0), (0, 1.0), (0,), [0, 1]])
 def test_capacity_rejects_invalid_periodic_cutoff_grids(grid):
     with pytest.raises(ValueError):

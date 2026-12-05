@@ -109,6 +109,7 @@ def catalogued_arrival_ceiling(
 def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
+    continuity_break_bounds=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -123,6 +124,13 @@ def catalogued_arrival_capacity(
     cutoffs to a verified periodic schedule. The anchor is any tick on its
     lattice. Supply it only when every possible current cutoff obeys it,
     including in uninspected intervals. Outcome timing remains optimistic.
+    Each (earliest, latest) pair in continuity_break_bounds encloses a
+    documented break in the named path. Both bounds are inclusive. The new
+    regime starts at the break tick. When continuous provenance from the
+    current cutoff through expiry is required, discard a cutoff only if
+    that horizon crosses the break for every possible break tick. Equal
+    bounds specify an exact break. A possible break or a transfer outage
+    alone gives no such exclusion.
     The day bound counts all possible cutoff days and caps them by the arrival
     bound. Neither bound establishes eligible observations, history or support.
     """
@@ -139,6 +147,14 @@ def catalogued_arrival_capacity(
             raise ValueError("Expected an integer observation gap inside the split")
         # [cutoff + minimum_delay, cutoff + expiry] includes its final tick.
         exclusions.extend(((start, stop), (start - expiry, stop - minimum_delay)))
+    for earliest, latest in continuity_break_bounds:
+        if (type(earliest) is not int or type(latest) is not int
+                or not split_start <= earliest <= latest < split_stop):
+            raise ValueError("Expected inclusive integer continuity break bounds inside the split")
+        # A cutoff strictly before earliest and expiring at or after latest
+        # crosses every possible break tick, including during the wait.
+        if latest - expiry < earliest:
+            exclusions.append((latest - expiry, earliest))
     allowed = _uncovered_spans(exclusions, split_start, cutoff_stop)
     clipped = _intersect_spans(spans, allowed)
     anchor, period = 0, 1
