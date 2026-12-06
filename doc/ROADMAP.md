@@ -517,6 +517,17 @@ Report aggregate quality, performance on receipts that stayed on the current-onl
 
 简体中文：参考 Chen 等人的设计，比较仅读取当前状态、总是读取历史、仅在支持不足时读取历史三种方式。各组训练期间实际改变局部状态的次数相同，读出验证使用冻结状态。事件驱动标量对照使用同样的输入、判定规则、预算、延迟交付和到期条件。优先确认独立任务成立，保留负面结果和测试封存。
 
+#### Select history windows using event counts
+
+🔴 [Later] PHOTON groups adjacent tokens into coarse representations and limits detailed decoding to local windows. Adapt that separation to SARA's CPU event stream after the existing independent-task and causal gates pass. Use counts by event type in bounded, fixed-duration windows to prioritize which original events to read when the current-state support rule calls for history. The paper's GPU benchmarks concern language-model generation. [Ichikawa et al., ACL 2026, §2.1](https://aclanthology.org/2026.acl-long.1778/) · [AgentsPulse overview](https://agentspulse.github.io/tutorials/fujitsu-kozuchi-photon/)
+
+- Preregister the window boundaries, retained history, selection rule and read budget. Use only events and validity information available at the receipt cutoff within the same split. Keep original timestamps and order in the bounded buffer. Treat the counts as a guide to where to read, and preserve the original support and coverage rules. If the selected windows leave the evidence ambiguous, read the remaining history within the registered budget. Abstain if the evidence remains insufficient or unavailable.
+- Compare against the same support-gated readout that reads the entire registered history window. Include matched histories with the same current state, context and count summaries but different event order and delayed outcomes. Use the same selection rule, observations, budgets, delivery and expiry conditions in the event-driven scalar control. Match actual local changes during learning and freeze state for the readout comparison. Report skipped reads that change predictions, errors and abstentions by outcome class, and coverage across all eligible receipts. Count summary maintenance, selection, fallback reads and original-event storage in the total cost. Savings shared by the scalar control measure the benefit of selecting history windows.
+
+日本語　PHOTONの粗い表現と詳細処理の分離を参考に、現在状態の支持が足りないとき、固定時間窓ごとのイベント種別カウントで元の履歴の参照先を絞る。元時刻と順序を保持し、判定に必要な証拠が足りなければ予算内で残りの履歴を読み、なお不足する場合は保留する。同じ集計でも順序と遅延結果が異なるケースを含め、全履歴を読む支持不足時の方式と、同じ条件のイベント駆動スカラー対照で比較する。実際の局所変更回数を揃え、見落とし・誤り・保留と、集計維持や元履歴の保持を含む総費用を記録する。独立課題の成立確認を最優先とし、既存の因果判定条件・負の結果・テスト封印を維持する。
+
+简体中文　参考 PHOTON 将粗粒度表示与细节处理分开。当当前状态的支持不足时，用固定时间窗内各类事件的计数确定优先读取的原始历史。保留原始时间戳和顺序，证据不足时在预算内读取剩余历史，仍不足则暂不作答。纳入计数相同但顺序和延迟结果不同的样例，与支持不足时读取完整历史的方式比较，事件驱动标量对照采用相同条件。匹配实际局部状态更改次数，记录漏读、错误、暂不作答，以及维护摘要和保留原始历史的总成本。优先确认独立任务成立，保留现有因果判定条件、负面结果和测试封存。
+
 ### Event-triggered revalidation
 
 🔴 [Later] Keep a bounded record of a local decision after returning it, so that a later event can trigger a new decision when the evidence changes. Keep the dependency IDs and versions, the original cutoff and result, and either the unresolved condition or the reason for stopping, such as sufficient support, insufficient support or exhausted budget. Preserve the original receipt-time prediction for delayed evaluation. A new decision has its own input cutoff and receipt ID. Coconut illustrates a separate design choice in which a language model feeds hidden states back through its inference loop. SARA's candidate uses bounded local state and discrete events on the CPU. [Hao et al., Coconut v4](https://arxiv.org/abs/2412.06769v4) · [Existing receipt persistence and replay](SPARSE_ROUTE_DURABLE_COMMIT.md)
