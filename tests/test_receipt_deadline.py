@@ -1,12 +1,14 @@
-from itertools import combinations_with_replacement
+from itertools import combinations_with_replacement, product
 
 import pytest
 
 from sara_engine.evaluation.receipt_deadline import (
+    ReceiptCopyEvidence,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
     integration_receipt_timing,
     receipt_deadline_status,
+    record_receipt_timing,
 )
 
 
@@ -96,6 +98,83 @@ def test_validity_input_bound_requires_integer_ticks(bound):
         integration_receipt_timing(
             120, 180, record_window=(120, 180), valid=None, validity_input_not_before=bound,
         )
+
+
+@pytest.mark.parametrize("captured,ledger_complete,expected", [
+    (False, True, (False, "missing")),
+    (True, True, (True, "missing")),
+    (None, True, (None, "missing")),
+    (True, False, (True, "unknown")),
+])
+def test_empty_receipt_ledger_leaves_independent_capture_verdict_intact(
+    captured, ledger_complete, expected,
+):
+    assert record_receipt_timing(
+        "record", 900, 1000, captured=captured, copies=(), ledger_complete=ledger_complete,
+    ) == expected
+
+
+def test_receipt_copy_matching_keeps_late_replay_separate_from_timely_delivery():
+    original = ReceiptCopyEvidence("record", "first", (None, 1000), (None, 1000))
+    replay = ReceiptCopyEvidence("record", "replay", (1001, 1001), (1001, 1001))
+    for copies in ((original, replay), (replay, original)):
+        assert record_receipt_timing(
+            "record", 1000, 1000, captured=True, copies=copies,
+        ) == (True, "on_time")
+    assert record_receipt_timing(
+        "record", 1000, 1000, captured=True, copies=(replay,),
+    ) == (True, "unknown")
+    assert record_receipt_timing(
+        "record", 1000, 1000, captured=True, copies=(replay,), ledger_complete=True,
+    ) == (True, "late")
+
+
+def test_receipt_copy_matching_never_combines_components_from_different_copies():
+    timely = (None, 1000)
+    late = (1001, 1001)
+    copies = (
+        ReceiptCopyEvidence("record", "value-first", timely, late),
+        ReceiptCopyEvidence("record", "validity-first", late, timely),
+    )
+    assert record_receipt_timing(
+        "record", 1000, 1000, captured=True, copies=copies, ledger_complete=True,
+    ) == (True, "late")
+
+
+@pytest.mark.parametrize("captured,copies,error", [
+    (True, (ReceiptCopyEvidence("other", "second", (0, 10), (0, 10)),), "same source record"),
+    (True, (ReceiptCopyEvidence("record", "first", (0, 10), (0, 10)),), "unique"),
+    (False, (), "observation gap"),
+    (True, (ReceiptCopyEvidence("record", "second", (None, 8), (None, 10)),), "cannot precede"),
+    (True, (ReceiptCopyEvidence("record", "second", (None, 10), (None, 8)),), "cannot precede"),
+])
+def test_receipt_copy_matching_rejects_conflicting_or_backdated_evidence(captured, copies, error):
+    timely = ReceiptCopyEvidence("record", "first", (9, 10), (9, 10))
+    with pytest.raises(ValueError, match=error):
+        record_receipt_timing("record", 9, 10, captured=captured, copies=(timely, *copies))
+
+
+def test_first_complete_receipt_matches_all_possible_component_times():
+    intervals = list(combinations_with_replacement(range(3), 2))
+    for bounds in product(intervals, repeat=4):
+        copies = (
+            ReceiptCopyEvidence("record", "first", bounds[0], bounds[1]),
+            ReceiptCopyEvidence("record", "second", bounds[2], bounds[3]),
+        )
+        possible = {
+            min(max(value1, validity1), max(value2, validity2)) <= 1
+            for value1, validity1, value2, validity2 in product(
+                *(range(first, last + 1) for first, last in bounds)
+            )
+        }
+        expected = "unknown"
+        if possible == {True}:
+            expected = "on_time"
+        elif possible == {False}:
+            expected = "late"
+        assert record_receipt_timing(
+            "record", 0, 1, captured=None, copies=copies, ledger_complete=True,
+        ) == (None, expected)
 
 
 @pytest.mark.parametrize("earliest,latest,expected", [

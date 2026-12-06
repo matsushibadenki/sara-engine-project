@@ -1,5 +1,6 @@
 """Classify receipt availability from independently supported clock bounds."""
 
+from collections.abc import Iterable
 from typing import Literal, NamedTuple
 
 from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY
@@ -7,6 +8,21 @@ from .source_metadata_feasibility import positive_integer
 
 ReceiptStatus = Literal["on_time", "late", "unknown"]
 ReceiptBounds = tuple[int | None, int | None]
+RecordReceiptStatus = Literal["on_time", "late", "missing", "unknown"]
+
+
+class ReceiptCopyEvidence(NamedTuple):
+    """Availability bounds for the value and validity decision on one copy."""
+
+    record_id: str
+    copy_id: str
+    value_bounds: ReceiptBounds
+    validity_bounds: ReceiptBounds
+
+
+class RecordReceiptTiming(NamedTuple):
+    captured: bool | None
+    receipt: RecordReceiptStatus
 
 
 class DelayedPairTiming(NamedTuple):
@@ -154,6 +170,58 @@ def integration_receipt_timing(
         _event_receipt_status(validity_floor, cutoff, validity_bounds),
         valid,
     )
+
+
+def record_receipt_timing(
+    record_id: str,
+    observation: int,
+    deadline: int,
+    *,
+    captured: bool | None,
+    copies: Iterable[ReceiptCopyEvidence],
+    ledger_complete: bool = False,
+) -> RecordReceiptTiming:
+    """Check whether a complete copy could be used by the inclusive deadline.
+
+    Use one clock, source record (including its generation) and receiving path.
+    The caller verifies identities and provenance of the bounds, including that
+    both components belong to the same copy. Capture comes from independent
+    source evidence. None means the source ledger did not establish capture or
+    a gap. A late copy establishes lateness for the record only when the caller
+    certifies that every possible timely copy is represented in the ledger.
+    An empty exhaustive ledger gives missing receipt. A missing receipt does
+    not supply a capture verdict. The result concerns availability, regardless
+    of the validity decision's value, and does not certify window coverage.
+    """
+    if type(record_id) is not str or not record_id:
+        raise ValueError("Expected a nonempty source record ID")
+    if type(observation) is not int or type(deadline) is not int or observation > deadline:
+        raise ValueError("Expected integer observation and deadline in chronological order")
+    if (captured is not None and type(captured) is not bool) or type(ledger_complete) is not bool:
+        raise ValueError("Expected boolean capture and ledger evidence, or unknown capture")
+
+    seen = set()
+    timely = False
+    could_be_timely = False
+    for copy in copies:
+        if (type(copy) is not ReceiptCopyEvidence
+                or type(copy.record_id) is not str or copy.record_id != record_id):
+            raise ValueError("Receipt copy must name the same source record")
+        if type(copy.copy_id) is not str or not copy.copy_id or copy.copy_id in seen:
+            raise ValueError("Expected a unique nonempty receipt copy ID")
+        if captured is False:
+            raise ValueError("Receipt evidence conflicts with a certified observation gap")
+        seen.add(copy.copy_id)
+        value = _event_receipt_status(observation, deadline, copy.value_bounds)
+        validity = _event_receipt_status(observation, deadline, copy.validity_bounds)
+        timely |= value == validity == "on_time"
+        could_be_timely |= value != "late" and validity != "late"
+
+    if timely:
+        return RecordReceiptTiming(captured, "on_time")
+    if could_be_timely or not ledger_complete:
+        return RecordReceiptTiming(captured, "unknown")
+    return RecordReceiptTiming(captured, "late" if seen else "missing")
 
 
 def delayed_pair_timing(
