@@ -499,6 +499,17 @@ Treat error-based omission of local writes as a separate learning intervention. 
 
 简体中文：将依赖状态一致时复用局部读出列为后续候选，要求在延迟结果、过期和恢复时完全一致，并采用具备相同复用机制的标量对照。
 
+#### Share immutable observations across local routes
+
+🔴 [Later] WhiteMatter separates shared storage for past representations from the layer-specific information each consumer uses. Its ablation found that one common mixture with 16 projections performed worse than four distinct mixtures. In the 1.3B GPU experiment, decoding used 39.4% less peak device memory and prefill throughput was 31% of the standard Transformer baseline. Use this as a design reference for preserving specialized readouts and accounting for the work of maintaining shared data. [Zhang and Ren, §§3.1, 4.4 and 5](https://arxiv.org/html/2608.18486v2)
+
+- First trace the existing shared observer and route consumers for duplicated immutable observation fields within a single deployed arm. If there is a duplicate, compare the existing path with one shared snapshot of those fields and bounded references from the routes that use it. Require the same receipt cutoff, observation identity, schema and source versions. Keep each route's key, local counts, eligibility and receipt-time probability independently bound. Preregister reference capacity, lifetime and fallback to the existing path when identity, validity or availability is uncertain. [Shared observer accounting](R2_EVENT_WORK_ACCOUNTING.md#fair-accounting-and-limits) · [Delayed credit contract](R2_LOCAL_CREDIT_CONTRACT.md)
+- Require bitwise parity for receipt-time probabilities and delayed error increments, and exact agreement on changed writes and terminal receipt states. Cover snapshots with equal values from different receipts, distinct route histories, expiry in one route while another still needs the snapshot, and restart. Apply the same sharing rules and budgets to the event-driven scalar control, with the same inputs, actual local writes and delayed delivery. Account for snapshot creation, lookup, references, retained data, reclamation, recovery and fallback. Charge each arm its full deployed cost. Independent-task qualification comes first. Keep the existing causal and resource gates, negative results and test seals.
+
+日本語　WhiteMatterを参考に、単一の実行内で複数の経路が同じ観測データを重複保持している箇所を確認し、該当箇所だけ読み取り専用の共有候補とする。受信締切・観測ID・版を照合し、経路ごとの局所状態と受信時確率は個別に保持する。期限切れと復旧を含めて確率・誤差増分のビット一致と実更新回数の一致を検証し、イベント駆動スカラー対照にも同じ条件を適用する。独立課題の成立確認を最優先とし、既存の判定条件・負の結果・テスト封印を維持する。
+
+简体中文　参考 WhiteMatter，先确认单次运行中不同路径是否重复保留同一观测，仅将有重复的观测列为只读共享候选。核对接收截止时间、观测标识和版本，分别保留各路径的局部状态与接收时概率。在过期与恢复等情形下，逐位核对概率和误差增量并验证实际更新次数一致，事件驱动标量对照采用同样条件。优先确认独立任务成立，保留现有判定条件、负面结果和测试封存。
+
 ### Bounded inference escalation
 
 🔴 [Later] Jelinčič et al. use successive sparse, locally connected stages for denoising. Use staged local processing as a design reference for SARA's conditional readout. The paper's energy estimate is for specialized hardware on binarized Fashion-MNIST. [Jelinčič et al.](https://www.nature.com/articles/s44335-026-00075-3)
