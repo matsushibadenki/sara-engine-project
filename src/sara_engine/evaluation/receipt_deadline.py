@@ -25,6 +25,12 @@ class RecordReceiptTiming(NamedTuple):
     receipt: RecordReceiptStatus
 
 
+class FirstCompleteReceiptTiming(NamedTuple):
+    deadline_timing: RecordReceiptTiming
+    first_bounds: ReceiptBounds
+    first_copy_id: str | None
+
+
 class DelayedPairTiming(NamedTuple):
     in_outcome_range: bool
     current_receipt: ReceiptStatus
@@ -209,36 +215,107 @@ def record_receipt_timing(
     not supply a capture verdict. The result concerns availability, regardless
     of the validity decision's value, and does not certify window coverage.
     """
+    if type(ledger_complete) is not bool:
+        raise ValueError("Expected boolean ledger evidence")
+    bounds_by_copy = _record_complete_bounds(
+        record_id, observation, deadline, captured, copies, receipt_clock_offset,
+    )
+    return _record_deadline_timing(captured, deadline, ledger_complete, bounds_by_copy)
+
+
+def first_complete_receipt_timing(
+    record_id: str,
+    observation: int,
+    deadline: int,
+    *,
+    captured: bool | None,
+    copies: Iterable[ReceiptCopyEvidence],
+    ledger_complete_through: int | None = None,
+    receipt_clock_offset: ReceiptBounds | None = None,
+) -> FirstCompleteReceiptTiming:
+    """Bound the first full receipt on one path, using original integer UTC ticks.
+
+    Copy evidence uses the same clocks and provenance requirements as
+    record_receipt_timing. The optional ledger horizon is already on the
+    deadline clock. It certifies inclusion of every copy completed from
+    observation through that tick, inclusive. A ledger may also list copies
+    outside its certified span. With no horizon, unseen copies may complete at
+    observation. A missing upper bound leaves existence unconfirmed.
+
+    A first copy ID requires a completion upper bound within the ledger horizon
+    and strict precedence over every other possible completion. Ties and
+    overlapping bounds leave the identity unknown. Capture evidence and the
+    deadline classification stay separate from identity and from validity.
+    """
+    if ledger_complete_through is not None and type(ledger_complete_through) is not int:
+        raise ValueError("Expected an integer ledger horizon or None")
+    bounds_by_copy = _record_complete_bounds(
+        record_id, observation, deadline, captured, copies, receipt_clock_offset,
+    )
+    ledger_complete = ledger_complete_through is not None and ledger_complete_through >= deadline
+    timing = _record_deadline_timing(captured, deadline, ledger_complete, bounds_by_copy)
+    if captured is False:
+        return FirstCompleteReceiptTiming(timing, (None, None), None)
+
+    unseen_earliest = observation
+    if ledger_complete_through is not None:
+        unseen_earliest = max(observation, ledger_complete_through + 1)
+    known_earliest = min((lower for lower, _ in bounds_by_copy.values()), default=unseen_earliest)
+    latest, candidate = min(
+        ((upper, copy_id) for copy_id, (_, upper) in bounds_by_copy.items() if upper is not None),
+        default=(None, None),
+    )
+    first_copy_id = None
+    if (latest is not None and latest < unseen_earliest
+            and all(latest < lower for copy_id, (lower, _) in bounds_by_copy.items() if copy_id != candidate)):
+        first_copy_id = candidate
+    return FirstCompleteReceiptTiming(timing, (min(known_earliest, unseen_earliest), latest), first_copy_id)
+
+
+def _record_complete_bounds(
+    record_id: str,
+    observation: int,
+    deadline: int,
+    captured: bool | None,
+    copies: Iterable[ReceiptCopyEvidence],
+    receipt_clock_offset: ReceiptBounds | None,
+) -> dict[str, tuple[int, int | None]]:
     if type(record_id) is not str or not record_id:
         raise ValueError("Expected a nonempty source record ID")
     if type(observation) is not int or type(deadline) is not int or observation > deadline:
         raise ValueError("Expected integer observation and deadline in chronological order")
-    if (captured is not None and type(captured) is not bool) or type(ledger_complete) is not bool:
-        raise ValueError("Expected boolean capture and ledger evidence, or unknown capture")
+    if captured is not None and type(captured) is not bool:
+        raise ValueError("Expected boolean capture evidence or unknown capture")
     clock_offset = _validated_clock_offset(receipt_clock_offset)
 
-    seen = set()
-    timely = False
-    could_be_timely = False
+    bounds_by_copy = {}
     for copy in copies:
         if (type(copy) is not ReceiptCopyEvidence
                 or type(copy.record_id) is not str or copy.record_id != record_id):
             raise ValueError("Receipt copy must name the same source record")
-        if type(copy.copy_id) is not str or not copy.copy_id or copy.copy_id in seen:
+        if type(copy.copy_id) is not str or not copy.copy_id or copy.copy_id in bounds_by_copy:
             raise ValueError("Expected a unique nonempty receipt copy ID")
         if captured is False:
             raise ValueError("Receipt evidence conflicts with a certified observation gap")
-        seen.add(copy.copy_id)
-        value = _event_receipt_status(observation, deadline, copy.value_bounds, clock_offset)
-        validity = _event_receipt_status(observation, deadline, copy.validity_bounds, clock_offset)
-        timely |= value == validity == "on_time"
-        could_be_timely |= value != "late" and validity != "late"
+        value_start, value_end = _event_receipt_bounds(observation, copy.value_bounds, clock_offset)
+        validity_start, validity_end = _event_receipt_bounds(observation, copy.validity_bounds, clock_offset)
+        earliest = max(value_start, validity_start)
+        latest = None if value_end is None or validity_end is None else max(value_end, validity_end)
+        bounds_by_copy[copy.copy_id] = (earliest, latest)
+    return bounds_by_copy
 
-    if timely:
+
+def _record_deadline_timing(
+    captured: bool | None,
+    deadline: int,
+    ledger_complete: bool,
+    bounds_by_copy: dict[str, tuple[int, int | None]],
+) -> RecordReceiptTiming:
+    if any(latest is not None and latest <= deadline for _, latest in bounds_by_copy.values()):
         return RecordReceiptTiming(captured, "on_time")
-    if could_be_timely or not ledger_complete:
+    if not ledger_complete or any(earliest <= deadline for earliest, _ in bounds_by_copy.values()):
         return RecordReceiptTiming(captured, "unknown")
-    return RecordReceiptTiming(captured, "late" if seen else "missing")
+    return RecordReceiptTiming(captured, "late" if bounds_by_copy else "missing")
 
 
 def delayed_pair_timing(
@@ -278,12 +355,18 @@ def delayed_pair_timing(
 def _event_receipt_status(
     event: int, deadline: int, bounds: ReceiptBounds, clock_offset: ReceiptBounds = (0, 0),
 ) -> ReceiptStatus:
+    earliest, latest = _event_receipt_bounds(event, bounds, clock_offset)
+    if earliest > deadline:
+        return "late"
+    return "on_time" if latest is not None and latest <= deadline else "unknown"
+
+
+def _event_receipt_bounds(
+    event: int, bounds: ReceiptBounds, clock_offset: ReceiptBounds,
+) -> tuple[int, int | None]:
     if type(bounds) is not tuple or len(bounds) != 2:
         raise ValueError("Expected an (earliest, latest) receipt bounds pair")
     earliest, latest = _receipt_bounds_on_deadline_clock(*bounds, clock_offset)
     if latest is not None and latest < event:
         raise ValueError("Receipt availability cannot precede the event")
-    # Receipt cannot precede the event, even when the supplied lower bound is absent.
-    if event > deadline or (earliest is not None and earliest > deadline):
-        return "late"
-    return "on_time" if latest is not None and latest <= deadline else "unknown"
+    return event if earliest is None else max(event, earliest), latest

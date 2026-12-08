@@ -6,6 +6,7 @@ from sara_engine.evaluation.receipt_deadline import (
     ReceiptCopyEvidence,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
+    first_complete_receipt_timing,
     integration_receipt_timing,
     receipt_deadline_status,
     record_receipt_timing,
@@ -198,6 +199,100 @@ def test_unknown_clock_offset_cannot_hide_inverted_receipt_bounds():
             "record", 990, 1000, captured=True, copies=(copy,),
             receipt_clock_offset=(None, None),
         )
+
+
+@pytest.mark.parametrize("horizon,expected", [
+    (None, ((True, "on_time"), (995, 1000), None)),
+    (998, ((True, "on_time"), (999, 1000), None)),
+    (999, ((True, "on_time"), (1000, 1000), None)),
+    (1000, ((True, "on_time"), (1000, 1000), "original")),
+])
+def test_first_copy_requires_exhaustive_coverage_through_its_completion(horizon, expected):
+    original = ReceiptCopyEvidence("record", "original", (992, 992), (997, 997))
+    replay = ReceiptCopyEvidence("record", "replay", (1000, 1010), (1000, 1010))
+    for copies in ((original, replay), (replay, original)):
+        assert first_complete_receipt_timing(
+            "record", 995, 1000, captured=True, copies=iter(copies),
+            ledger_complete_through=horizon, receipt_clock_offset=(3, 3),
+        ) == expected
+
+
+@pytest.mark.parametrize("offset,expected", [
+    ((0, 0), ((True, "on_time"), (1000, 1000), None)),
+    ((-1, 1), ((True, "unknown"), (999, 1001), None)),
+    ((None, 0), ((True, "on_time"), (990, 1000), None)),
+    ((0, None), ((True, "unknown"), (1000, None), None)),
+])
+def test_first_copy_keeps_equal_batch_receipts_and_uncertain_clock_separate(offset, expected):
+    copies = (
+        ReceiptCopyEvidence("record", "first", (995, 995), (1000, 1000)),
+        ReceiptCopyEvidence("record", "second", (1000, 1000), (995, 995)),
+    )
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=True, copies=copies,
+        ledger_complete_through=1002, receipt_clock_offset=offset,
+    ) == expected
+
+
+@pytest.mark.parametrize("captured,horizon,expected", [
+    (False, 1000, ((False, "missing"), (None, None), None)),
+    (True, 1000, ((True, "missing"), (1001, None), None)),
+    (None, 999, ((None, "unknown"), (1000, None), None)),
+    (None, 800, ((None, "unknown"), (990, None), None)),
+])
+def test_first_copy_leaves_capture_gaps_independent_of_empty_receipt_ledgers(captured, horizon, expected):
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=captured, copies=(), ledger_complete_through=horizon,
+    ) == expected
+
+
+def test_first_copy_does_not_merge_separate_value_and_validity_deliveries():
+    copies = (
+        ReceiptCopyEvidence("record", "value-first", (1000, 1000), (1001, 1001)),
+        ReceiptCopyEvidence("record", "validity-first", (1002, 1002), (1000, 1000)),
+    )
+    assert first_complete_receipt_timing(
+        "record", 1000, 1000, captured=True, copies=copies, ledger_complete_through=1001,
+    ) == ((True, "late"), (1001, 1001), "value-first")
+
+
+@pytest.mark.parametrize("horizon", [True, "1000", 1000.0])
+def test_first_copy_requires_an_integer_utc_ledger_horizon(horizon):
+    with pytest.raises(ValueError, match="ledger horizon"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=None, copies=(), ledger_complete_through=horizon,
+        )
+
+
+@pytest.mark.parametrize("horizon", [None, 0, 1, 2])
+def test_first_copy_bounds_and_identity_match_enumerated_deliveries(horizon):
+    intervals = list(combinations_with_replacement(range(3), 2))
+    # Include no unseen delivery and all unobserved times through one tick
+    # after the latest known time. Later copies cannot change the first.
+    unseen = [3, *(tick for tick in range(3) if horizon is None or tick > horizon)]
+    for bounds in product(intervals, repeat=4):
+        copies = [
+            ReceiptCopyEvidence("record", "a", bounds[0], bounds[1]),
+            ReceiptCopyEvidence("record", "b", bounds[2], bounds[3]),
+        ]
+        worlds = (
+            (max(value_a, validity_a), max(value_b, validity_b), hidden)
+            for value_a, validity_a, value_b, validity_b, hidden in product(
+                *(range(lo, hi + 1) for lo, hi in bounds), unseen,
+            )
+        )
+        first_ticks = []
+        winners = set()
+        for world in worlds:
+            first_tick = min(world)
+            first_ticks.append(first_tick)
+            winners.add(tuple(copy_id for copy_id, tick in zip(("a", "b", "unseen"), world) if tick == first_tick))
+        first_id = next(iter(winners))[0] if winners in ({("a",)}, {("b",)}) else None
+        result = first_complete_receipt_timing(
+            "record", 0, 1, captured=True, copies=copies, ledger_complete_through=horizon,
+        )
+        assert result.first_bounds == (min(first_ticks), max(first_ticks))
+        assert result.first_copy_id == first_id
 
 
 @pytest.mark.parametrize("offset", [None, *combinations_with_replacement(range(-1, 2), 2)])
