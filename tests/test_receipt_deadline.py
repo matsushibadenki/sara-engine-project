@@ -154,18 +154,67 @@ def test_receipt_copy_matching_rejects_conflicting_or_backdated_evidence(capture
         record_receipt_timing("record", 9, 10, captured=captured, copies=(timely, *copies))
 
 
-def test_first_complete_receipt_matches_all_possible_component_times():
+@pytest.mark.parametrize("offset,expected", [
+    ((0, 0), "on_time"),
+    ((-5, 0), "on_time"),
+    ((-5, 1), "unknown"),
+    ((1, 1), "late"),
+    ((None, 0), "on_time"),
+    ((1, None), "late"),
+    ((None, None), "unknown"),
+])
+def test_first_complete_receipt_preserves_cutoff_with_receiver_clock_offset(offset, expected):
+    copy = ReceiptCopyEvidence("record", "copy", (995, 995), (1000, 1000))
+    assert record_receipt_timing(
+        "record", 990, 1000, captured=True, copies=(copy,), ledger_complete=True,
+        receipt_clock_offset=offset,
+    ) == (True, expected)
+
+
+def test_first_complete_receipt_checks_event_order_after_clock_conversion():
+    copy = ReceiptCopyEvidence("record", "copy", (950, 950), (955, 955))
+    assert record_receipt_timing(
+        "record", 990, 1000, captured=True, copies=(copy,), receipt_clock_offset=(40, 45),
+    ) == (True, "on_time")
+    with pytest.raises(ValueError, match="cannot precede"):
+        record_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(copy,), receipt_clock_offset=(30, 39),
+        )
+
+
+@pytest.mark.parametrize("offset", [(1, 0), (True, 0), [0, 1], (0,)])
+def test_first_complete_receipt_validates_clock_offset_even_for_empty_ledger(offset):
+    with pytest.raises(ValueError, match="clock offset"):
+        record_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(), ledger_complete=True,
+            receipt_clock_offset=offset,
+        )
+
+
+def test_unknown_clock_offset_cannot_hide_inverted_receipt_bounds():
+    copy = ReceiptCopyEvidence("record", "copy", (991, 990), (1000, 1000))
+    with pytest.raises(ValueError, match="availability"):
+        record_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(copy,),
+            receipt_clock_offset=(None, None),
+        )
+
+
+@pytest.mark.parametrize("offset", [None, *combinations_with_replacement(range(-1, 2), 2)])
+def test_first_complete_receipt_matches_all_possible_component_times(offset):
     intervals = list(combinations_with_replacement(range(3), 2))
+    clock_min, clock_max = (0, 0) if offset is None else offset
     for bounds in product(intervals, repeat=4):
         copies = (
             ReceiptCopyEvidence("record", "first", bounds[0], bounds[1]),
             ReceiptCopyEvidence("record", "second", bounds[2], bounds[3]),
         )
         possible = {
-            min(max(value1, validity1), max(value2, validity2)) <= 1
+            min(max(value1, validity1), max(value2, validity2)) + correction <= 1
             for value1, validity1, value2, validity2 in product(
                 *(range(first, last + 1) for first, last in bounds)
             )
+            for correction in range(clock_min, clock_max + 1)
         }
         expected = "unknown"
         if possible == {True}:
@@ -173,7 +222,8 @@ def test_first_complete_receipt_matches_all_possible_component_times():
         elif possible == {False}:
             expected = "late"
         assert record_receipt_timing(
-            "record", 0, 1, captured=None, copies=copies, ledger_complete=True,
+            "record", -1, 1, captured=None, copies=copies, ledger_complete=True,
+            receipt_clock_offset=offset,
         ) == (None, expected)
 
 

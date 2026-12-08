@@ -98,20 +98,9 @@ def bounded_receipt_deadline_status(
     does not infer clock correlation, record completeness or split membership.
     """
     _validate_time_bounds(earliest_deadline, latest_deadline, "deadline")
-    _validate_time_bounds(available_not_before, available_by, "availability")
-    if receipt_clock_offset is not None:
-        if type(receipt_clock_offset) is not tuple or len(receipt_clock_offset) != 2:
-            raise ValueError("Expected an (earliest, latest) receipt clock offset pair")
-        minimum_offset, maximum_offset = receipt_clock_offset
-        _validate_time_bounds(minimum_offset, maximum_offset, "clock offset")
-        available_not_before = (
-            available_not_before + minimum_offset
-            if available_not_before is not None and minimum_offset is not None else None
-        )
-        available_by = (
-            available_by + maximum_offset
-            if available_by is not None and maximum_offset is not None else None
-        )
+    available_not_before, available_by = _receipt_bounds_on_deadline_clock(
+        available_not_before, available_by, _validated_clock_offset(receipt_clock_offset),
+    )
 
     if available_by is not None and earliest_deadline is not None and available_by <= earliest_deadline:
         return "on_time"
@@ -126,6 +115,26 @@ def _validate_time_bounds(earliest: int | None, latest: int | None, name: str) -
         raise ValueError(f"Expected an integer {name} bound or None")
     if earliest is not None and latest is not None and earliest > latest:
         raise ValueError(f"Earliest {name} exceeds latest {name}")
+
+
+def _validated_clock_offset(offset: ReceiptBounds | None) -> ReceiptBounds:
+    if offset is None:
+        return 0, 0
+    if type(offset) is not tuple or len(offset) != 2:
+        raise ValueError("Expected an (earliest, latest) receipt clock offset pair")
+    _validate_time_bounds(*offset, "clock offset")
+    return offset
+
+
+def _receipt_bounds_on_deadline_clock(
+    earliest: int | None, latest: int | None, offset: ReceiptBounds,
+) -> ReceiptBounds:
+    _validate_time_bounds(earliest, latest, "availability")
+    minimum, maximum = offset
+    return (
+        earliest + minimum if earliest is not None and minimum is not None else None,
+        latest + maximum if latest is not None and maximum is not None else None,
+    )
 
 
 def integration_receipt_timing(
@@ -180,15 +189,22 @@ def record_receipt_timing(
     captured: bool | None,
     copies: Iterable[ReceiptCopyEvidence],
     ledger_complete: bool = False,
+    receipt_clock_offset: ReceiptBounds | None = None,
 ) -> RecordReceiptTiming:
     """Check whether a complete copy could be used by the inclusive deadline.
 
-    Use one clock, source record (including its generation) and receiving path.
+    Use one source record (including its generation) and receiving path.
+    Times must use the same tick unit. Supply independently verified bounds
+    to add to every receipt-clock timestamp to obtain deadline-clock time.
+    The bounds must enclose clock error over every supplied receipt interval.
+    None for the pair means times are already on the deadline clock. A None
+    endpoint leaves that side of the conversion unknown.
     The caller verifies identities and provenance of the bounds, including that
     both components belong to the same copy. Capture comes from independent
     source evidence. None means the source ledger did not establish capture or
     a gap. A late copy establishes lateness for the record only when the caller
-    certifies that every possible timely copy is represented in the ledger.
+    certifies that every possible timely copy through the original deadline
+    on the deadline clock is represented in the ledger.
     An empty exhaustive ledger gives missing receipt. A missing receipt does
     not supply a capture verdict. The result concerns availability, regardless
     of the validity decision's value, and does not certify window coverage.
@@ -199,6 +215,7 @@ def record_receipt_timing(
         raise ValueError("Expected integer observation and deadline in chronological order")
     if (captured is not None and type(captured) is not bool) or type(ledger_complete) is not bool:
         raise ValueError("Expected boolean capture and ledger evidence, or unknown capture")
+    clock_offset = _validated_clock_offset(receipt_clock_offset)
 
     seen = set()
     timely = False
@@ -212,8 +229,8 @@ def record_receipt_timing(
         if captured is False:
             raise ValueError("Receipt evidence conflicts with a certified observation gap")
         seen.add(copy.copy_id)
-        value = _event_receipt_status(observation, deadline, copy.value_bounds)
-        validity = _event_receipt_status(observation, deadline, copy.validity_bounds)
+        value = _event_receipt_status(observation, deadline, copy.value_bounds, clock_offset)
+        validity = _event_receipt_status(observation, deadline, copy.validity_bounds, clock_offset)
         timely |= value == validity == "on_time"
         could_be_timely |= value != "late" and validity != "late"
 
@@ -258,12 +275,15 @@ def delayed_pair_timing(
     )
 
 
-def _event_receipt_status(event: int, deadline: int, bounds: ReceiptBounds) -> ReceiptStatus:
+def _event_receipt_status(
+    event: int, deadline: int, bounds: ReceiptBounds, clock_offset: ReceiptBounds = (0, 0),
+) -> ReceiptStatus:
     if type(bounds) is not tuple or len(bounds) != 2:
         raise ValueError("Expected an (earliest, latest) receipt bounds pair")
-    earliest, latest = bounds
-    status = receipt_deadline_status(deadline, available_not_before=earliest, available_by=latest)
+    earliest, latest = _receipt_bounds_on_deadline_clock(*bounds, clock_offset)
     if latest is not None and latest < event:
         raise ValueError("Receipt availability cannot precede the event")
     # Receipt cannot precede the event, even when the supplied lower bound is absent.
-    return "late" if event > deadline else status
+    if event > deadline or (earliest is not None and earliest > deadline):
+        return "late"
+    return "on_time" if latest is not None and latest <= deadline else "unknown"
