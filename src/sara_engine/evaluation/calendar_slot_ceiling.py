@@ -110,6 +110,7 @@ def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
+    require_outcome_record: bool = True,
     outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
     scheduled_outcome_receipt_delay_spans=(),
 ) -> ArrivalCapacity:
@@ -140,6 +141,11 @@ def catalogued_arrival_capacity(
     including in uninspected intervals. If independently verified for
     outcomes as well, outcome_on_cutoff_grid restricts possible outcome tags
     to this same lattice. Receipt deadlines stay in the original tick units.
+    Set require_outcome_record to False only for a task where a fully covered
+    quiet outcome window can supply a result. This keeps possible current
+    cutoffs even with no possible future event. The full window is still
+    subject to the same expiry and evidence-based exclusions. An event
+    catalogue alone supplies no coverage proof or absence label.
     Each (start, stop, delay) triple in scheduled_outcome_receipt_delay_spans
     gives a nonnegative minimum receipt delay for required records at the
     shared outcome grid ticks in that half-open span. Supply it only when
@@ -168,12 +174,14 @@ def catalogued_arrival_capacity(
         period = positive_integer(period)
     if type(outcome_on_cutoff_grid) is not bool or (outcome_on_cutoff_grid and cutoff_grid is None):
         raise ValueError("A shared outcome grid requires a boolean flag and an explicit cutoff grid")
+    if type(require_outcome_record) is not bool:
+        raise ValueError("Expected a boolean outcome record requirement")
     outcome_grid = (anchor, period) if outcome_on_cutoff_grid else None
 
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
     spans = _possible_cutoff_spans(
         candidates, split_start, split_stop, ticks_per_second,
-        outcome_grid=outcome_grid or (0, 1),
+        outcome_grid=outcome_grid or (0, 1), require_outcome_record=require_outcome_record,
     )
     expiry = OUTCOME_EXPIRY * ticks_per_second
     minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
@@ -308,7 +316,9 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop, *, ticks_per_sec
     return _spaced_cutoff_count(spans, split_start, MIN_CUTOFF_SPACING * ticks_per_second)
 
 
-def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second, *, outcome_grid=(0, 1)):
+def _possible_cutoff_spans(
+    envelopes, split_start, split_stop, ticks_per_second, *, outcome_grid=(0, 1), require_outcome_record=True,
+):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
 
@@ -334,6 +344,8 @@ def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second,
         earliest = start if available_not_before is None else max(start, available_not_before)
         if minimum_delay == 0 and earliest < stop:
             current_spans.append((earliest, stop))
+        if not require_outcome_record:
+            continue
 
         # Both tags share the lattice when period is greater than one, so
         # their difference is a multiple of period. Receipt time is still
@@ -348,7 +360,11 @@ def _possible_cutoff_spans(envelopes, split_start, split_stop, ticks_per_second,
         if first < cutoff_stop:
             outcome_spans.append((first, cutoff_stop))
 
-    yield from _intersect_spans(_merged_spans(current_spans), _merged_spans(outcome_spans))
+    current_spans = _merged_spans(current_spans)
+    if require_outcome_record:
+        yield from _intersect_spans(current_spans, _merged_spans(outcome_spans))
+    else:
+        yield from current_spans
 
 
 def _intersect_spans(left, right):

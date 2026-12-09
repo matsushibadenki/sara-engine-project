@@ -12,6 +12,7 @@ from sara_engine.evaluation.calendar_slot_ceiling import (
     delayed_arrival_ceiling,
     integration_receipt_envelope,
 )
+from sara_engine.evaluation.capture_coverage import delayed_outcome_coverage
 
 
 def test_calendar_slot_ceiling_includes_both_dates_and_leap_day():
@@ -52,6 +53,97 @@ def test_delayed_ceiling_requires_timely_current_and_delayed_result():
     assert delayed_arrival_ceiling([(120, 121, 120), (419, 420, None)], 0, 1000) == 0
     assert delayed_arrival_ceiling([(120, 121, None), (720, 721, None)], 0, 1000) == 1
     assert delayed_arrival_ceiling([(120, 121, None), (721, 722, None)], 0, 1000) == 0
+
+
+def test_event_absence_capacity_keeps_quiet_window_only_with_possible_current_receipt():
+    scope = ((0, 601),)
+    current = (0, 1, 0)
+    assert catalogued_arrival_capacity([current], 0, 601, catalogue_scope=scope) == (0, 0)
+    assert catalogued_arrival_capacity(
+        [current], 0, 601, catalogue_scope=scope, require_outcome_record=False,
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        [(0, 1, 1)], 0, 601, catalogue_scope=scope, require_outcome_record=False,
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        [], 0, 601, catalogue_scope=scope, require_outcome_record=False,
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        [current], 0, 600, catalogue_scope=((0, 600),), require_outcome_record=False,
+    ) == (0, 0)
+
+
+def test_possible_quiet_window_still_requires_expiry_coverage_to_verify_absence():
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, 601, catalogue_scope=((0, 601),), require_outcome_record=False,
+    ) == (1, 1)
+    coverage = dict(
+        observation_spans=((300, 600),), receipt_spans=((300, 600, 600),), expiry_observation_covered=True,
+    )
+    assert not delayed_outcome_coverage(0, 0, 601, expiry_receipt_available_by=None, **coverage).verified
+    assert delayed_outcome_coverage(0, 0, 601, expiry_receipt_available_by=600, **coverage).verified
+
+
+@pytest.mark.parametrize("gap,expected", [((299, 300), 1), ((300, 301), 0), ((600, 601), 0), ((601, 602), 1)])
+def test_event_absence_capacity_preserves_inclusive_observation_gap_exclusions(gap, expected):
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, 602, catalogue_scope=((0, 602),),
+        require_outcome_record=False, known_observation_gaps=[gap],
+    ) == (expected, expected)
+
+
+@pytest.mark.parametrize("options,expected", [
+    ({"outcome_receipt_not_before_spans": ((600, 601, 600),)}, 1),
+    ({"outcome_receipt_not_before_spans": ((600, 601, 601),)}, 0),
+    ({"outcome_receipt_minimum_delay_spans": ((600, 601, 1),)}, 0),
+    ({"continuity_break_bounds": ((200, 200),)}, 0),
+])
+def test_event_absence_capacity_preserves_receipt_and_continuity_exclusions(options, expected):
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, 601, catalogue_scope=((0, 601),), require_outcome_record=False, **options,
+    ) == (expected, expected)
+
+
+@pytest.mark.parametrize("value", [0, "False", None])
+def test_outcome_record_requirement_must_be_boolean(value):
+    with pytest.raises(ValueError, match="outcome record requirement"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=[], require_outcome_record=value)
+
+
+@pytest.mark.parametrize("gap", [None, 0, 299, 300, 600, 660])
+@pytest.mark.parametrize("requires_record", [True, False])
+def test_event_capacity_matches_direct_enumeration_of_records_and_quiet_windows(gap, requires_record):
+    stop = 1001
+    ticks = (0, 59, 60, 299, 300, 600, 660)
+    gaps = () if gap is None else ((gap, gap + 1),)
+    for count in range(len(ticks) + 1):
+        for records in combinations(ticks, count):
+            eligible = set()
+            for cutoff in records:
+                start, expiry = cutoff + 300, cutoff + 600
+                if expiry >= stop or gap == cutoff or (gap is not None and start <= gap <= expiry):
+                    continue
+                if not requires_record or any(start <= event <= expiry for event in records):
+                    eligible.add(cutoff)
+            ceiling = max(
+                len(schedule)
+                for size in range(len(eligible) + 1)
+                for schedule in combinations(sorted(eligible), size)
+                if all(later - earlier >= 60 for earlier, later in zip(schedule, schedule[1:]))
+            )
+            assert catalogued_arrival_capacity(
+                [(tick, tick + 1, tick) for tick in records], 0, stop, catalogue_scope=((0, stop),),
+                require_outcome_record=requires_record, known_observation_gaps=gaps,
+            ) == (ceiling, int(ceiling > 0))
+
+
+def test_sparse_burst_calendar_does_not_prune_all_event_absence_cutoffs():
+    stop = 270 * 86_400
+    records = [(tick, tick + 1, tick) for burst in range(0, stop, 900) for tick in range(burst, burst + 300, 60)]
+    assert catalogued_arrival_capacity(records, 0, stop, catalogue_scope=((0, stop),)) == (0, 0)
+    assert catalogued_arrival_capacity(
+        records, 0, stop, catalogue_scope=((0, stop),), require_outcome_record=False,
+    ) == (129_600, 270)
 
 
 def test_delayed_ceiling_keeps_unknown_and_timely_copies_and_spaces_across_gaps():
