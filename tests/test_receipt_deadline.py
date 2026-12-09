@@ -2,12 +2,15 @@ from itertools import combinations, combinations_with_replacement, product
 
 import pytest
 
+from sara_engine.evaluation.calendar_slot_ceiling import catalogued_arrival_capacity
 from sara_engine.evaluation.receipt_deadline import (
     ReceiptCopyEvidence,
+    ReceiptRecordEvidence,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
     first_complete_receipt_timing,
     integration_receipt_timing,
+    receipt_arrival_envelopes,
     receipt_deadline_status,
     record_receipt_timing,
 )
@@ -397,6 +400,97 @@ def test_corrected_ledger_coverage_matches_all_admissible_offsets(offset):
                     "record", observation, deadline, captured=True, copies=(),
                     ledger_coverage_spans=spans, ledger_clock_offset=offset,
                 ) == ((True, status), (first_uncovered, None), None)
+
+
+@pytest.mark.parametrize("coverage,offset,expiry_copy,expected", [
+    (((0, 601),), None, (600, 600), (1, 1)),
+    (((0, 601),), None, (601, 601), (0, 0)),
+    (((0, 601),), None, None, (0, 0)),
+    (((0, 600), (601, 800)), None, (601, 601), (1, 1)),
+    (((0, 601),), (0, None), (601, 601), (1, 1)),
+    (((-1, 601),), (0, 1), (601, 601), (0, 0)),
+])
+def test_same_record_receipt_evidence_constrains_calendar_capacity(coverage, offset, expiry_copy, expected):
+    current = ReceiptRecordEvidence("current", 0, True, (
+        ReceiptCopyEvidence("current", "original", (0, 0), (0, 0)),
+    ))
+    copies = () if expiry_copy is None else (
+        ReceiptCopyEvidence("outcome", "original", expiry_copy, expiry_copy),
+    )
+    outcome = ReceiptRecordEvidence("outcome", 600, True, copies)
+    envelopes = receipt_arrival_envelopes(
+        (current, outcome), ledger_coverage_spans=coverage, ledger_clock_offset=offset,
+    )
+    assert catalogued_arrival_capacity(envelopes, 0, 601, catalogue_scope=((0, 601),)) == expected
+
+
+def test_catalogue_scope_stays_independent_of_receiving_ledger_coverage():
+    current = ReceiptRecordEvidence("current", 0, None, ())
+    gap = ReceiptRecordEvidence("gap", 599, False, ())
+    captured = ReceiptRecordEvidence("another-record", 599, True, (
+        ReceiptCopyEvidence("another-record", "original", (599, 599), (600, 600)),
+    ))
+    assert tuple(receipt_arrival_envelopes((current, gap, captured))) == ((0, 1, 0, 0), (599, 600, 599, 0))
+    assert catalogued_arrival_capacity(
+        receipt_arrival_envelopes((current, gap), ledger_coverage_spans=((1, 601),)),
+        0, 601, catalogue_scope=((0, 600),),
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        receipt_arrival_envelopes((current, gap), ledger_coverage_spans=((1, 601),)),
+        0, 601, catalogue_scope=((0, 601),),
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        receipt_arrival_envelopes((current, gap, captured)), 0, 601, catalogue_scope=((0, 601),),
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        receipt_arrival_envelopes((current, gap, captured)), 0, 600, catalogue_scope=((0, 600),),
+    ) == (0, 0)
+
+
+def test_receipt_arrival_envelopes_reject_duplicate_ids_and_conflicting_gaps():
+    first = ReceiptRecordEvidence("id", 0, None, ())
+    second = ReceiptRecordEvidence("id", 1, True, ())
+    with pytest.raises(ValueError, match="unique source record ID"):
+        list(receipt_arrival_envelopes((first, second)))
+
+    gap = ReceiptRecordEvidence("gap", 1, False, (
+        ReceiptCopyEvidence("gap", "copy", (1, 1), (1, 1)),
+    ))
+    with pytest.raises(ValueError, match="certified observation gap"):
+        list(receipt_arrival_envelopes((gap,)))
+
+    mismatched_copy = ReceiptRecordEvidence("id", 0, True, (
+        ReceiptCopyEvidence("other", "copy", (0, 0), (0, 0)),
+    ))
+    with pytest.raises(ValueError, match="same source record"):
+        list(receipt_arrival_envelopes((mismatched_copy,)))
+
+
+@pytest.mark.parametrize("coverage", [(), ((0, 3),), ((0, 1), (2, 4)), ((1, 3), (0, 1)), ((-2, 4),)])
+@pytest.mark.parametrize("ledger_offset", [None, (-1, 0), (0, 1), (1, 1), (None, 0)])
+@pytest.mark.parametrize("copy_offset", [None, (0, 1), (None, None)])
+def test_bulk_receipt_lower_bounds_match_individual_checks(coverage, ledger_offset, copy_offset):
+    records = []
+    cases = product(range(4), (True, None), ((), (0,), (1,), (0, 2)))
+    for index, (observation, captured, delays) in enumerate(cases):
+        record_id = str(index)
+        copies = []
+        for delay in delays:
+            value_tick, validity_tick = observation, observation + delay
+            copies.append(ReceiptCopyEvidence(
+                record_id, str(delay), (value_tick, value_tick), (validity_tick, validity_tick),
+            ))
+        records.append(ReceiptRecordEvidence(record_id, observation, captured, copies))
+    expected = []
+    for record_id, observation, captured, copies in records:
+        timing = first_complete_receipt_timing(
+            record_id, observation, observation, captured=captured, copies=copies, ledger_coverage_spans=coverage,
+            ledger_clock_offset=ledger_offset, receipt_clock_offset=copy_offset,
+        )
+        expected.append((observation, observation + 1, timing.first_bounds[0], 0))
+    assert list(receipt_arrival_envelopes(
+        records, ledger_coverage_spans=iter(coverage), ledger_clock_offset=ledger_offset, receipt_clock_offset=copy_offset,
+    )) == expected
 
 
 @pytest.mark.parametrize("ledger,covered", [

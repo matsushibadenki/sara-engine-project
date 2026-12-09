@@ -1,9 +1,10 @@
 """Classify receipt availability from independently supported clock bounds."""
 
-from collections.abc import Iterable
+from bisect import bisect_right
+from collections.abc import Iterable, Iterator, Sequence
 from typing import Literal, NamedTuple
 
-from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY, _merged_spans
+from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY, ReceiptDelayEnvelope, _merged_spans
 from .source_metadata_feasibility import positive_integer
 
 ReceiptStatus = Literal["on_time", "late", "unknown"]
@@ -18,6 +19,15 @@ class ReceiptCopyEvidence(NamedTuple):
     copy_id: str
     value_bounds: ReceiptBounds
     validity_bounds: ReceiptBounds
+
+
+class ReceiptRecordEvidence(NamedTuple):
+    """One native record ID with separate observation and receiving evidence."""
+
+    record_id: str
+    observation: int
+    captured: bool | None
+    copies: Iterable[ReceiptCopyEvidence]
 
 
 class RecordReceiptTiming(NamedTuple):
@@ -218,7 +228,7 @@ def record_receipt_timing(
     if type(ledger_complete) is not bool:
         raise ValueError("Expected boolean ledger evidence")
     bounds_by_copy = _record_complete_bounds(
-        record_id, observation, deadline, captured, copies, receipt_clock_offset,
+        record_id, observation, deadline, captured, copies, _validated_clock_offset(receipt_clock_offset),
     )
     return _record_deadline_timing(captured, deadline, ledger_complete, bounds_by_copy)
 
@@ -263,15 +273,16 @@ def first_complete_receipt_timing(
     if ledger_clock_offset is not None and ledger_coverage_spans is None:
         raise ValueError("A ledger clock offset requires explicit coverage spans")
     bounds_by_copy = _record_complete_bounds(
-        record_id, observation, deadline, captured, copies, receipt_clock_offset,
+        record_id, observation, deadline, captured, copies, _validated_clock_offset(receipt_clock_offset),
     )
     unseen_earliest = observation
     if ledger_complete_through is not None:
         unseen_earliest = max(observation, ledger_complete_through + 1)
     elif ledger_coverage_spans is not None:
-        unseen_earliest = _first_uncovered_receipt_tick(
-            observation, ledger_coverage_spans, _validated_clock_offset(ledger_clock_offset),
+        coverage = _utc_ledger_coverage(
+            ledger_coverage_spans, _validated_clock_offset(ledger_clock_offset),
         )
+        unseen_earliest = _first_uncovered_receipt_tick(observation, coverage)
     timing = _record_deadline_timing(captured, deadline, unseen_earliest > deadline, bounds_by_copy)
     if captured is False:
         return FirstCompleteReceiptTiming(timing, (None, None), None)
@@ -288,9 +299,54 @@ def first_complete_receipt_timing(
     return FirstCompleteReceiptTiming(timing, (min(known_earliest, unseen_earliest), latest), first_copy_id)
 
 
-def _first_uncovered_receipt_tick(
-    observation: int, coverage_spans: Iterable[tuple[int, int]], clock_offset: ReceiptBounds,
-) -> int:
+def receipt_arrival_envelopes(
+    records: Iterable[ReceiptRecordEvidence],
+    *,
+    ledger_coverage_spans: Iterable[tuple[int, int]] = (),
+    ledger_clock_offset: ReceiptBounds | None = None,
+    receipt_clock_offset: ReceiptBounds | None = None,
+) -> Iterator[ReceiptDelayEnvelope]:
+    """Supply exact-tag receipt lower bounds for a metadata capacity ceiling.
+
+    Use one series, selected path and exact UTC tick unit. Supply each native
+    ID once with all its known copies. The shared half-open ledger coverage
+    must be exhaustive for every supplied record over those receipt ticks.
+    The clock bounds must apply to the respective evidence for every record.
+    Include records of uncertain capture to keep them possible. Omit an
+    envelope only for an independently confirmed observation gap. An empty
+    but exhaustive ledger can postpone the earliest possible receipt past a
+    covered prefix without establishing that any copy eventually arrived.
+
+    When calling catalogued_arrival_capacity, supply the independently
+    exhaustive source catalogue scope. Receipt coverage alone cannot prove
+    that unlisted observations were absent. An individual observation gap
+    also cannot establish the absence of every record at the same tick.
+    """
+    coverage = _utc_ledger_coverage(
+        ledger_coverage_spans, _validated_clock_offset(ledger_clock_offset),
+    )
+    copy_offset = _validated_clock_offset(receipt_clock_offset)
+    seen = set()
+    for record in records:
+        if type(record) is not ReceiptRecordEvidence:
+            raise ValueError("Expected receipt record evidence")
+        record_id, observation, captured, copies = record
+        bounds_by_copy = _record_complete_bounds(
+            record_id, observation, observation, captured, copies, copy_offset,
+        )
+        if record_id in seen:
+            raise ValueError("Expected a unique source record ID in the catalogue")
+        seen.add(record_id)
+        if captured is False:
+            continue
+        unseen_earliest = _first_uncovered_receipt_tick(observation, coverage)
+        known_earliest = min((lower for lower, _ in bounds_by_copy.values()), default=unseen_earliest)
+        yield ReceiptDelayEnvelope(observation, observation + 1, min(known_earliest, unseen_earliest))
+
+
+def _utc_ledger_coverage(
+    coverage_spans: Iterable[tuple[int, int]], clock_offset: ReceiptBounds,
+) -> list[tuple[int, int]]:
     spans = []
     for span in coverage_spans:
         if (type(span) is not tuple or len(span) != 2
@@ -300,18 +356,23 @@ def _first_uncovered_receipt_tick(
 
     minimum, maximum = clock_offset
     if minimum is None or maximum is None:
-        return observation
+        return []
 
-    first_uncovered = observation
+    coverage = []
     for start, stop in _merged_spans(spans):
         # Every possible raw timestamp for a UTC tick must be in the union.
         utc_start, utc_stop = start + maximum, stop + minimum
-        if utc_start >= utc_stop:
-            continue
-        if utc_start > first_uncovered:
-            break
-        first_uncovered = max(first_uncovered, utc_stop)
-    return first_uncovered
+        if utc_start < utc_stop:
+            coverage.append((utc_start, utc_stop))
+    return coverage
+
+
+def _first_uncovered_receipt_tick(observation: int, coverage: Sequence[tuple[int, int]]) -> int:
+    # UTC spans are sorted, disjoint and nonadjacent after conversion.
+    index = bisect_right(coverage, observation, key=lambda span: span[0]) - 1
+    if index >= 0:
+        return max(observation, coverage[index][1])
+    return observation
 
 
 def _record_complete_bounds(
@@ -320,7 +381,7 @@ def _record_complete_bounds(
     deadline: int,
     captured: bool | None,
     copies: Iterable[ReceiptCopyEvidence],
-    receipt_clock_offset: ReceiptBounds | None,
+    clock_offset: ReceiptBounds,
 ) -> dict[str, tuple[int, int | None]]:
     if type(record_id) is not str or not record_id:
         raise ValueError("Expected a nonempty source record ID")
@@ -328,8 +389,6 @@ def _record_complete_bounds(
         raise ValueError("Expected integer observation and deadline in chronological order")
     if captured is not None and type(captured) is not bool:
         raise ValueError("Expected boolean capture evidence or unknown capture")
-    clock_offset = _validated_clock_offset(receipt_clock_offset)
-
     bounds_by_copy = {}
     for copy in copies:
         if (type(copy) is not ReceiptCopyEvidence
