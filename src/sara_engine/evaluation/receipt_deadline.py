@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 from typing import Literal, NamedTuple
 
-from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY
+from .calendar_slot_ceiling import MIN_OUTCOME_DELAY, OUTCOME_EXPIRY, _merged_spans
 from .source_metadata_feasibility import positive_integer
 
 ReceiptStatus = Literal["on_time", "late", "unknown"]
@@ -232,6 +232,7 @@ def first_complete_receipt_timing(
     copies: Iterable[ReceiptCopyEvidence],
     ledger_complete_through: int | None = None,
     ledger_coverage_spans: Iterable[tuple[int, int]] | None = None,
+    ledger_clock_offset: ReceiptBounds | None = None,
     receipt_clock_offset: ReceiptBounds | None = None,
 ) -> FirstCompleteReceiptTiming:
     """Bound the first full receipt on one path, using original integer UTC ticks.
@@ -240,8 +241,13 @@ def first_complete_receipt_timing(
     record_receipt_timing. The optional ledger horizon is already on the
     deadline clock. It certifies inclusion of every copy completed from
     observation through that tick, inclusive. Alternatively, supply half-open
-    ledger_coverage_spans on that same clock. Each span must cover all copies
-    completed inside it. A ledger may list copies outside certified coverage.
+    ledger_coverage_spans. Each span must cover all copies completed inside
+    it. Spans are on the deadline clock unless ledger_clock_offset supplies
+    independent bounds to add to the ledger clock in the same tick unit.
+    The bounds must hold across the supplied spans, including drift and
+    timestamp precision. Only ticks covered under every admissible offset
+    count. A None endpoint means no coverage can be certified. A ledger may
+    list copies outside certified coverage.
     With no coverage at observation, unseen copies may complete at that tick.
     A missing upper bound leaves existence unconfirmed.
 
@@ -254,6 +260,8 @@ def first_complete_receipt_timing(
         raise ValueError("Expected an integer ledger horizon or None")
     if ledger_complete_through is not None and ledger_coverage_spans is not None:
         raise ValueError("Specify either the ledger horizon or coverage spans")
+    if ledger_clock_offset is not None and ledger_coverage_spans is None:
+        raise ValueError("A ledger clock offset requires explicit coverage spans")
     bounds_by_copy = _record_complete_bounds(
         record_id, observation, deadline, captured, copies, receipt_clock_offset,
     )
@@ -261,7 +269,9 @@ def first_complete_receipt_timing(
     if ledger_complete_through is not None:
         unseen_earliest = max(observation, ledger_complete_through + 1)
     elif ledger_coverage_spans is not None:
-        unseen_earliest = _first_uncovered_receipt_tick(observation, ledger_coverage_spans)
+        unseen_earliest = _first_uncovered_receipt_tick(
+            observation, ledger_coverage_spans, _validated_clock_offset(ledger_clock_offset),
+        )
     timing = _record_deadline_timing(captured, deadline, unseen_earliest > deadline, bounds_by_copy)
     if captured is False:
         return FirstCompleteReceiptTiming(timing, (None, None), None)
@@ -279,7 +289,7 @@ def first_complete_receipt_timing(
 
 
 def _first_uncovered_receipt_tick(
-    observation: int, coverage_spans: Iterable[tuple[int, int]],
+    observation: int, coverage_spans: Iterable[tuple[int, int]], clock_offset: ReceiptBounds,
 ) -> int:
     spans = []
     for span in coverage_spans:
@@ -288,11 +298,19 @@ def _first_uncovered_receipt_tick(
             raise ValueError("Expected an increasing integer ledger coverage span")
         spans.append(span)
 
+    minimum, maximum = clock_offset
+    if minimum is None or maximum is None:
+        return observation
+
     first_uncovered = observation
-    for start, stop in sorted(spans):
-        if start > first_uncovered:
+    for start, stop in _merged_spans(spans):
+        # Every possible raw timestamp for a UTC tick must be in the union.
+        utc_start, utc_stop = start + maximum, stop + minimum
+        if utc_start >= utc_stop:
+            continue
+        if utc_start > first_uncovered:
             break
-        first_uncovered = max(first_uncovered, stop)
+        first_uncovered = max(first_uncovered, utc_stop)
     return first_uncovered
 
 

@@ -3846,3 +3846,17 @@ These calendar ceilings grant complete immediate receipt and a possible event at
 日本語　受信台帳の網羅区間を複数指定できるようにした。観測以降の最初の空白を使って、初回コピーと期限内未受信を判定する。復旧後の記録が期限内に届いたことを確認できても、先行区間に空白があれば初回IDを保留する。新規10,368通りの全列挙照合を含む関連463テストが通過した。独立課題の既存条件、負の結果、テスト封印を維持した。
 
 简体中文　首次完整接收判定支持多个已证实的接收台账覆盖区间。根据观测后首个未覆盖的 UTC 时刻判断首次接收及截止前是否缺收。恢复后证实有及时副本时，若较早区间存在缺口，首次接收标识仍保留未知。相关463项测试通过，其中包括新增的10,368组穷举对照。保留独立任务的既有条件、负面结果与测试封存。
+
+### Receiver clock uncertainty in ledger coverage
+
+**Verification contract.** Use hand-defined receipt metadata and finite enumeration. Accept one independently evidenced additive ledger-to-UTC offset interval that applies over the full supplied coverage, including drift and timestamp precision, in the same integer tick unit as the cutoff. Merge adjacent and overlapping raw half-open spans before conversion. For each merged `[start, stop)` and inclusive offset interval `[minimum, maximum]`, certify UTC coverage only in `[start + maximum, stop + minimum)`. Empty intervals and offsets with either endpoint unknown certify no corresponding coverage. Validate every span, even when the offset is unknown. Require explicit spans when an offset is supplied. The legacy inclusive horizon and spans without an offset remain on the deadline clock. Copy-time correction and capture evidence are independent of ledger coverage.
+
+Use synthetic boundary cases for gaps at observation and at the deadline, later resumption, uncertain first-copy identity despite timely copy evidence, separate copy clocks, and malformed or unknown bounds. Enumerate every subset of four raw ledger ticks against all ordered offset bounds from −2 through +2 and all observation/deadline pairs on a nine-tick UTC grid. Compare with direct testing of every admissible correction at each UTC tick. Keep the original deadlines, fixed source gates, negative results and test seals. No observation payloads are needed.
+
+🟢 [Done] The checker uses UTC coverage guaranteed across the ledger clock correction range. A coverage gap at the cutoff leaves missing or late receipt unresolved. A known timely copy still establishes deadline compliance. First-copy identity also requires coverage from observation through that copy's latest possible completion. The related suite passed **497 tests**, including direct enumeration of **10,800 ledger coverage, offset and deadline combinations**. [Receipt checker](../src/sara_engine/evaluation/receipt_deadline.py) · [Tests](../tests/test_receipt_deadline.py)
+
+⭕️ [Pending] Independent-task qualification still requires a same-ID capture and receiving ledger with a documented UTC clock bound, or direct certified UTC coverage, and development-only access. No observation payloads were acquired. The 180 eligible fit days, 70,212 timely arrivals and matched event-driven scalar comparison conditions remain fixed. Earlier negative results and test seals stay in force.
+
+日本語　受信台帳の時計補正の全範囲で網羅を確認できるUTC区間だけを採用する。締切に網羅の空白があれば未受信や遅延の確定を保留する。確認済みコピーで期限内の到着を判定できても、初回IDの確定には観測からそのコピーの最も遅い完了時刻までの網羅が必要となる。10,800通りの照合を含む関連497テストが通過した。独立課題の成立確認を最優先とし、180有効日・70,212件、イベント駆動スカラー対照の条件、既存の負の結果とテスト封印を維持した。観測データ本体は取得していない。
+
+简体中文　只采用在接收台账时钟校正范围内始终有覆盖的 UTC 区间。若截止时刻存在覆盖缺口，则缺收或迟到保持待定。已知副本可证实及时送达。首次副本标识还需要从观测时刻到该副本最晚可能完成时刻的完整覆盖。相关497项测试通过，其中包括10,800组穷举核对。独立任务资格仍是首要事项，并保留180个有效日、70,212条及时到达记录、事件驱动标量对照条件、既有负面结果与测试封存。未获取观测数据本体。

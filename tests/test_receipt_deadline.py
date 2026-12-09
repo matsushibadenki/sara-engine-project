@@ -312,6 +312,93 @@ def test_ledger_spans_cannot_be_combined_with_the_prefix_horizon():
         )
 
 
+@pytest.mark.parametrize("spans,offset,first_uncovered,status", [
+    (((990, 1001),), (0, 1), 990, "unknown"),
+    (((989, 1000), (1001, 1010)), (0, 1), 1000, "unknown"),
+    (((989, 1001),), (0, 1), 1001, "missing"),
+    (((994, 997), (988, 994), (997, 1001), (989, 995)), (0, 2), 1001, "missing"),
+    (((990, 991),), (-1, 1), 990, "unknown"),
+    (((989, 1010),), (None, 0), 990, "unknown"),
+    (((989, 1010),), (0, None), 990, "unknown"),
+    (((989, 1010),), (None, None), 990, "unknown"),
+])
+def test_receiver_clock_offset_certifies_only_guaranteed_utc_ticks(spans, offset, first_uncovered, status):
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=True, copies=(),
+        ledger_coverage_spans=iter(spans), ledger_clock_offset=offset,
+    ) == ((True, status), (first_uncovered, None), None)
+
+
+@pytest.mark.parametrize("raw_stop,expected", [
+    (1002, ((True, "on_time"), (1000, 1000), None)),
+    (1003, ((True, "on_time"), (1000, 1000), "original")),
+])
+def test_receiver_ledger_and_copy_clocks_are_aligned_independently(raw_stop, expected):
+    copy = ReceiptCopyEvidence("record", "original", (997, 997), (997, 997))
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=True, copies=(copy,),
+        ledger_coverage_spans=((990, raw_stop),), ledger_clock_offset=(-2, 0),
+        receipt_clock_offset=(3, 3),
+    ) == expected
+
+
+@pytest.mark.parametrize("raw_stop,status,first_uncovered", [
+    (1000, "unknown", 1000),
+    (1001, "late", 1001),
+])
+def test_late_copy_requires_corrected_coverage_through_deadline(raw_stop, status, first_uncovered):
+    copy = ReceiptCopyEvidence("record", "late", (1005, 1005), (1005, 1005))
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=True, copies=(copy,),
+        ledger_coverage_spans=((989, raw_stop),), ledger_clock_offset=(0, 1),
+    ) == ((True, status), (first_uncovered, 1005), None)
+
+
+@pytest.mark.parametrize("offset", [(1, 0), (True, 0), [0, 1], (0,)])
+def test_invalid_ledger_clock_offset_is_rejected_even_for_empty_spans(offset):
+    with pytest.raises(ValueError, match="clock offset"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(), ledger_coverage_spans=(), ledger_clock_offset=offset,
+        )
+
+
+@pytest.mark.parametrize("horizon", [None, 1000])
+def test_ledger_clock_offset_requires_explicit_spans(horizon):
+    with pytest.raises(ValueError, match="requires explicit coverage spans"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(),
+            ledger_complete_through=horizon, ledger_clock_offset=(0, 0),
+        )
+
+
+def test_unknown_ledger_clock_offset_cannot_hide_invalid_spans():
+    with pytest.raises(ValueError, match="ledger coverage span"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(),
+            ledger_coverage_spans=((990, 1001), (1005, 1005)), ledger_clock_offset=(None, None),
+        )
+
+
+@pytest.mark.parametrize("offset", list(combinations_with_replacement(range(-2, 3), 2)))
+def test_corrected_ledger_coverage_matches_all_admissible_offsets(offset):
+    minimum, maximum = offset
+    for count in range(5):
+        for ticks in combinations(range(4), count):
+            raw_coverage = set(ticks)
+            spans = tuple((tick, tick + 1) for tick in ticks)
+            covered_utc = {
+                tick for tick in range(-2, 6)
+                if all(tick - correction in raw_coverage for correction in range(minimum, maximum + 1))
+            }
+            for observation, deadline in combinations_with_replacement(range(-2, 7), 2):
+                first_uncovered = next(tick for tick in range(observation, 7) if tick not in covered_utc)
+                status = "missing" if first_uncovered > deadline else "unknown"
+                assert first_complete_receipt_timing(
+                    "record", observation, deadline, captured=True, copies=(),
+                    ledger_coverage_spans=spans, ledger_clock_offset=offset,
+                ) == ((True, status), (first_uncovered, None), None)
+
+
 @pytest.mark.parametrize("ledger,covered", [
     ({"ledger_complete_through": None}, set()),
     *(({"ledger_complete_through": horizon}, set(range(horizon + 1))) for horizon in range(3)),
