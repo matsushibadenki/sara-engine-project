@@ -2,12 +2,14 @@ from itertools import combinations, combinations_with_replacement, product
 
 import pytest
 
-from sara_engine.evaluation.calendar_slot_ceiling import catalogued_arrival_capacity
+from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope, catalogued_arrival_capacity
 from sara_engine.evaluation.receipt_deadline import (
     ReceiptCopyEvidence,
     ReceiptRecordEvidence,
+    ReceiverReceiptEvidence,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
+    first_complete_receipt_across_receivers,
     first_complete_receipt_timing,
     integration_receipt_timing,
     receipt_arrival_envelopes,
@@ -257,6 +259,135 @@ def test_first_copy_does_not_merge_separate_value_and_validity_deliveries():
     assert first_complete_receipt_timing(
         "record", 1000, 1000, captured=True, copies=copies, ledger_complete_through=1001,
     ) == ((True, "late"), (1001, 1001), "value-first")
+
+
+@pytest.mark.parametrize("second_clock,expected", [
+    ((-2, -2), ((True, "on_time"), (998, 998), ("west", "original"))),
+    ((0, 0), ((True, "on_time"), (1000, 1000), None)),
+    ((0, 2), ((True, "on_time"), (1000, 1000), None)),
+    ((1, 2), ((True, "on_time"), (1000, 1000), ("east", "original"))),
+])
+def test_first_copy_across_receivers_accounts_for_each_clock(second_clock, expected):
+    paths = (
+        ReceiverReceiptEvidence(
+            "east", (ReceiptCopyEvidence("record", "original", (995, 995), (997, 997)),),
+            ((980, 998),), (3, 3), (3, 3),
+        ),
+        ReceiverReceiptEvidence(
+            "west", (ReceiptCopyEvidence("record", "original", (997, 997), (1000, 1000)),),
+            ((980, 1004),), receipt_clock_offset=second_clock,
+        ),
+    )
+    for receivers in (paths, paths[::-1]):
+        assert first_complete_receipt_across_receivers(
+            "record", 990, 1000, captured=True, receivers=iter(receivers), receiver_roster_complete=True,
+        ) == expected
+
+
+@pytest.mark.parametrize("covered,roster,late,expected", [
+    (True, True, True, ((True, "late"), (601, 601), ("east", "replay"))),
+    (False, True, True, ((True, "unknown"), (600, 601), None)),
+    (True, False, True, ((True, "unknown"), (600, 601), None)),
+    (True, True, False, ((True, "on_time"), (600, 600), ("east", "replay"))),
+    (False, True, False, ((True, "on_time"), (600, 600), None)),
+    (True, False, False, ((True, "on_time"), (600, 600), None)),
+])
+def test_receiver_gap_or_unlisted_receiver_preserves_capacity(covered, roster, late, expected):
+    receipt_tick = 601 if late else 600
+    copy = ReceiptCopyEvidence("outcome", "replay", (receipt_tick, receipt_tick), (receipt_tick, receipt_tick))
+    # Clock uncertainty removes the first UTC tick from one receiver's coverage.
+    ledger_offset = (0, 0 if covered else 1)
+    paths = (
+        ReceiverReceiptEvidence("east", (copy,), ((600, 602),)),
+        ReceiverReceiptEvidence("west", (), ((600, 602),), ledger_clock_offset=ledger_offset),
+    )
+    assert first_complete_receipt_timing(
+        "outcome", 600, 600, captured=True, copies=(copy,), ledger_coverage_spans=((600, 602),),
+    ).deadline_timing.receipt == ("late" if late else "on_time")
+
+    receipt = first_complete_receipt_across_receivers(
+        "outcome", 600, 600, captured=True, receivers=paths, receiver_roster_complete=roster,
+    )
+    assert receipt == expected
+    envelopes = (ReceiptDelayEnvelope(0, 1, 0), ReceiptDelayEnvelope(600, 601, receipt.first_bounds[0]))
+    expected_capacity = (0, 0) if covered and roster and late else (1, 1)
+    assert catalogued_arrival_capacity(envelopes, 0, 601, catalogue_scope=((0, 601),)) == expected_capacity
+
+
+def test_receivers_cannot_supply_half_a_copy_and_capture_stays_separate():
+    paths = (
+        ReceiverReceiptEvidence(
+            "east", (ReceiptCopyEvidence("record", "copy", (0, 0), (1, 1)),), ((0, 3),),
+        ),
+        ReceiverReceiptEvidence(
+            "west", (ReceiptCopyEvidence("record", "copy", (1, 1), (0, 0)),), ((0, 3),),
+        ),
+    )
+    assert first_complete_receipt_across_receivers(
+        "record", 0, 0, captured=True, receivers=paths, receiver_roster_complete=True,
+    ) == ((True, "late"), (1, 1), None)
+    empty_paths = tuple(path._replace(copies=()) for path in paths)
+    assert first_complete_receipt_across_receivers(
+        "record", 0, 0, captured=None, receivers=empty_paths, receiver_roster_complete=True,
+    ) == ((None, "missing"), (3, None), None)
+    assert first_complete_receipt_across_receivers(
+        "record", 0, 0, captured=False, receivers=empty_paths, receiver_roster_complete=True,
+    ) == ((False, "missing"), (None, None), None)
+
+
+@pytest.mark.parametrize("receivers,roster,error", [
+    ((), True, "at least one"),
+    ((("east", ()),), True, "receiver receipt evidence"),
+    ((ReceiverReceiptEvidence("", ()),), True, "receiver ID"),
+    ((ReceiverReceiptEvidence("east", ()), ReceiverReceiptEvidence("east", ())), True, "receiver ID"),
+    ((ReceiverReceiptEvidence("east", ()),), 1, "boolean receiver roster"),
+    ((ReceiverReceiptEvidence("east", (
+        ReceiptCopyEvidence("another-record", "copy", (0, 0), (0, 0)),
+    )),), True, "same source record"),
+])
+def test_multi_receiver_receipt_rejects_invalid_evidence(receivers, roster, error):
+    with pytest.raises(ValueError, match=error):
+        first_complete_receipt_across_receivers(
+            "record", 0, 0, captured=True, receivers=receivers, receiver_roster_complete=roster,
+        )
+
+
+def test_multi_receiver_first_receipt_matches_enumerated_deliveries():
+    ticks = (0, 1, 2)
+    coverage_sets = [set(covered) for count in range(4) for covered in combinations(ticks, count)]
+    for east_coverage, west_coverage in product(coverage_sets, repeat=2):
+        for east_copy, west_copy in product((None, *ticks), repeat=2):
+            paths = []
+            variants = []
+            observed = []
+            for receiver_id, covered, known in (
+                ("east", east_coverage, east_copy), ("west", west_coverage, west_copy),
+            ):
+                copies = ()
+                if known is not None:
+                    copies = (ReceiptCopyEvidence("record", "logged", (known, known), (known, known)),)
+                    observed.append((known, receiver_id, "logged"))
+                paths.append(ReceiverReceiptEvidence(receiver_id, copies, tuple((t, t + 1) for t in covered)))
+                variants.append([None, *((t, receiver_id, "unseen") for t in (*ticks, 3) if t not in covered)])
+
+            first_times = []
+            first_ids = set()
+            for unseen in product(*variants):
+                arrivals = [*observed, *(item for item in unseen if item is not None)]
+                first_time = min((arrival[0] for arrival in arrivals), default=None)
+                first_times.append(first_time)
+                winners = [arrival[1:] for arrival in arrivals if arrival[0] == first_time]
+                first_ids.add(winners[0] if len(winners) == 1 else None)
+            earliest = min(t for t in first_times if t is not None)
+            latest = None if None in first_times else max(first_times)
+            first_id = next(iter(first_ids)) if len(first_ids) == 1 else None
+            if earliest > 1:
+                status = "late" if observed else "missing"
+            else:
+                status = "on_time" if latest is not None and latest <= 1 else "unknown"
+            assert first_complete_receipt_across_receivers(
+                "record", 0, 1, captured=True, receivers=paths, receiver_roster_complete=True,
+            ) == ((True, status), (earliest, latest), first_id)
 
 
 @pytest.mark.parametrize("horizon", [True, "1000", 1000.0])

@@ -41,6 +41,22 @@ class FirstCompleteReceiptTiming(NamedTuple):
     first_copy_id: str | None
 
 
+class ReceiverReceiptEvidence(NamedTuple):
+    """Same-record copies and covered receipt ticks on one eligible path."""
+
+    receiver_id: str
+    copies: Iterable[ReceiptCopyEvidence]
+    ledger_coverage_spans: Iterable[tuple[int, int]] = ()
+    ledger_clock_offset: ReceiptBounds | None = None
+    receipt_clock_offset: ReceiptBounds | None = None
+
+
+class MultiReceiverReceiptTiming(NamedTuple):
+    deadline_timing: RecordReceiptTiming
+    first_bounds: ReceiptBounds
+    first_copy: tuple[str, str] | None
+
+
 class DelayedPairTiming(NamedTuple):
     in_outcome_range: bool
     current_receipt: ReceiptStatus
@@ -297,6 +313,81 @@ def first_complete_receipt_timing(
             and all(latest < lower for copy_id, (lower, _) in bounds_by_copy.items() if copy_id != candidate)):
         first_copy_id = candidate
     return FirstCompleteReceiptTiming(timing, (min(known_earliest, unseen_earliest), latest), first_copy_id)
+
+
+def first_complete_receipt_across_receivers(
+    record_id: str,
+    observation: int,
+    deadline: int,
+    *,
+    captured: bool | None,
+    receivers: Iterable[ReceiverReceiptEvidence],
+    receiver_roster_complete: bool,
+) -> MultiReceiverReceiptTiming:
+    """Check alternative paths for the first complete copy of a native record.
+
+    Use a nonempty roster of independently eligible paths. A receiver with
+    no covered spans leaves completions on that path possible. If the roster
+    is incomplete, unlisted paths can complete as early as observation.
+    Each receiver supplies its own copy and ledger clock bounds as in
+    first_complete_receipt_timing. IDs resolve to (receiver ID, copy ID).
+    A known complete copy can prove timeliness without an exhaustive roster,
+    but establishing the first copy also requires precedence on every path.
+    """
+    if type(receiver_roster_complete) is not bool:
+        raise ValueError("Expected boolean receiver roster evidence")
+    timings = {}
+    for receiver in receivers:
+        if type(receiver) is not ReceiverReceiptEvidence:
+            raise ValueError("Expected receiver receipt evidence")
+        receiver_id = receiver.receiver_id
+        if type(receiver_id) is not str or not receiver_id or receiver_id in timings:
+            raise ValueError("Expected a unique nonempty receiver ID")
+        timings[receiver_id] = first_complete_receipt_timing(
+            record_id, observation, deadline, captured=captured, copies=receiver.copies,
+            ledger_coverage_spans=receiver.ledger_coverage_spans,
+            ledger_clock_offset=receiver.ledger_clock_offset,
+            receipt_clock_offset=receiver.receipt_clock_offset,
+        )
+    if not timings:
+        raise ValueError("Expected at least one eligible receiver")
+
+    statuses = {timing.deadline_timing.receipt for timing in timings.values()}
+    if not receiver_roster_complete:
+        statuses.add("unknown")
+    # An on-time copy witnesses availability. Otherwise an unknown path
+    # takes precedence over proven lateness or absence on other paths.
+    status_order: tuple[RecordReceiptStatus, ...] = ("on_time", "unknown", "late", "missing")
+    status = next(status for status in status_order if status in statuses)
+    deadline_timing = RecordReceiptTiming(captured, status)
+    if captured is False:
+        return MultiReceiverReceiptTiming(deadline_timing, (None, None), None)
+
+    lower = min(
+        (timing.first_bounds[0] for timing in timings.values() if timing.first_bounds[0] is not None),
+        default=observation,
+    )
+    if not receiver_roster_complete:
+        lower = observation
+    known_upper = {
+        receiver_id: timing.first_bounds[1]
+        for receiver_id, timing in timings.items()
+        if timing.first_bounds[1] is not None
+    }
+    first_receiver = min(known_upper, key=known_upper.__getitem__, default=None)
+    if first_receiver is None:
+        return MultiReceiverReceiptTiming(deadline_timing, (lower, None), None)
+
+    upper = known_upper[first_receiver]
+    first_local_copy = timings[first_receiver].first_copy_id
+    first_copy = None
+    if receiver_roster_complete and first_local_copy is not None and all(
+        timing.first_bounds[0] is not None and upper < timing.first_bounds[0]
+        for receiver_id, timing in timings.items()
+        if receiver_id != first_receiver
+    ):
+        first_copy = first_receiver, first_local_copy
+    return MultiReceiverReceiptTiming(deadline_timing, (lower, upper), first_copy)
 
 
 def receipt_arrival_envelopes(
