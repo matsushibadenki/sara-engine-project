@@ -110,7 +110,7 @@ def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
-    require_outcome_record: bool = True,
+    require_outcome_record: bool = True, outcome_envelopes=None, outcome_catalogue_scope=None,
     outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
     scheduled_outcome_receipt_delay_spans=(),
 ) -> ArrivalCapacity:
@@ -146,6 +146,14 @@ def catalogued_arrival_capacity(
     cutoffs even with no possible future event. The full window is still
     subject to the same expiry and evidence-based exclusions. An event
     catalogue alone supplies no coverage proof or absence label.
+    Supply outcome_envelopes and outcome_catalogue_scope together when the
+    outcome rule uses a distinct inventory. Catalogue_scope then describes
+    only current records and outcome_catalogue_scope only outcome records.
+    The same envelope and clock rules apply to both roles. Each keeps
+    uninspected ticks possible independently. With no separate outcome
+    inventory, the current inventory also supplies possible outcomes.
+    Observation gaps and continuity breaks must still apply wherever used
+    across the two roles. An outcome receipt bound applies only to outcomes.
     Each (start, stop, delay) triple in scheduled_outcome_receipt_delay_spans
     gives a nonnegative minimum receipt delay for required records at the
     shared outcome grid ticks in that half-open span. Supply it only when
@@ -176,12 +184,20 @@ def catalogued_arrival_capacity(
         raise ValueError("A shared outcome grid requires a boolean flag and an explicit cutoff grid")
     if type(require_outcome_record) is not bool:
         raise ValueError("Expected a boolean outcome record requirement")
+    if (outcome_envelopes is None) != (outcome_catalogue_scope is None):
+        raise ValueError("Specify outcome envelopes and an outcome catalogue scope together")
     outcome_grid = (anchor, period) if outcome_on_cutoff_grid else None
 
     candidates = _catalogued_envelopes(envelopes, split_start, split_stop, catalogue_scope)
+    outcome_candidates = None
+    if outcome_envelopes is not None:
+        outcome_candidates = _catalogued_envelopes(
+            outcome_envelopes, split_start, split_stop, outcome_catalogue_scope,
+        )
     spans = _possible_cutoff_spans(
         candidates, split_start, split_stop, ticks_per_second,
         outcome_grid=outcome_grid or (0, 1), require_outcome_record=require_outcome_record,
+        outcome_envelopes=outcome_candidates,
     )
     expiry = OUTCOME_EXPIRY * ticks_per_second
     minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
@@ -318,6 +334,7 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop, *, ticks_per_sec
 
 def _possible_cutoff_spans(
     envelopes, split_start, split_stop, ticks_per_second, *, outcome_grid=(0, 1), require_outcome_record=True,
+    outcome_envelopes=None,
 ):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
@@ -328,7 +345,14 @@ def _possible_cutoff_spans(
     earliest_offset = minimum_outcome_delay + (-minimum_outcome_delay) % period
     current_spans = []
     outcome_spans = []
-    for envelope in envelopes:
+    if outcome_envelopes is None:
+        candidates = ((envelope, True, True) for envelope in envelopes)
+    else:
+        candidates = chain(
+            ((envelope, True, False) for envelope in envelopes),
+            ((envelope, False, True) for envelope in outcome_envelopes),
+        )
+    for envelope, is_current, is_outcome in candidates:
         if isinstance(envelope, ReceiptDelayEnvelope):
             start, stop, available_not_before, minimum_delay = envelope
         else:
@@ -342,9 +366,9 @@ def _possible_cutoff_spans(
         if type(minimum_delay) is not int or minimum_delay < 0:
             raise ValueError("Expected a nonnegative integer minimum receipt delay")
         earliest = start if available_not_before is None else max(start, available_not_before)
-        if minimum_delay == 0 and earliest < stop:
+        if is_current and minimum_delay == 0 and earliest < stop:
             current_spans.append((earliest, stop))
-        if not require_outcome_record:
+        if not require_outcome_record or not is_outcome:
             continue
 
         # Both tags share the lattice when period is greater than one, so

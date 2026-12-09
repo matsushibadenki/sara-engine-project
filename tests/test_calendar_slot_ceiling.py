@@ -146,6 +146,106 @@ def test_sparse_burst_calendar_does_not_prune_all_event_absence_cutoffs():
     ) == (129_600, 270)
 
 
+def test_typed_catalogues_keep_current_records_and_outcome_records_in_their_roles():
+    scope = ((0, 901),)
+    current = [(0, 1, 0)]
+    outcomes = [(300, 301, 300), (600, 601, 600)]
+    assert catalogued_arrival_capacity(current + outcomes, 0, 901, catalogue_scope=scope) == (2, 1)
+    assert catalogued_arrival_capacity(
+        current, 0, 901, catalogue_scope=scope, outcome_envelopes=outcomes, outcome_catalogue_scope=scope,
+    ) == (1, 1)
+    current.append((300, 301, 300))
+    assert catalogued_arrival_capacity(
+        current, 0, 901, catalogue_scope=scope, outcome_envelopes=[], outcome_catalogue_scope=scope,
+    ) == (0, 0)
+    assert catalogued_arrival_capacity(
+        current, 0, 901, catalogue_scope=scope,
+        require_outcome_record=False, outcome_envelopes=[], outcome_catalogue_scope=scope,
+    ) == (2, 1)
+
+
+@pytest.mark.parametrize("current_scope,outcome_scope,expected", [
+    (((0, 601),), ((0, 601),), 0),
+    (((1, 601),), ((0, 601),), 0),
+    (((0, 601),), ((0, 600),), 0),
+    (((1, 601),), ((0, 600),), 1),
+])
+def test_typed_catalogues_keep_independent_uninspected_ticks(current_scope, outcome_scope, expected):
+    assert catalogued_arrival_capacity(
+        [], 0, 601, catalogue_scope=iter(current_scope),
+        outcome_envelopes=(), outcome_catalogue_scope=iter(outcome_scope),
+    ) == (expected, expected)
+
+
+@pytest.mark.parametrize("tick,release,split_stop,expected", [
+    (299, 299, 602, 0), (300, 600, 602, 1), (600, 600, 602, 1), (601, 601, 602, 0),
+    (300, 601, 602, 0), (599, 599, 600, 0),
+])
+def test_typed_catalogues_keep_outcome_clock_boundaries(tick, release, split_stop, expected):
+    scope = ((0, split_stop),)
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, split_stop, catalogue_scope=scope,
+        outcome_envelopes=[(tick, tick + 1, release)], outcome_catalogue_scope=scope,
+    ) == (expected, expected)
+
+
+def test_typed_catalogues_preserve_timely_alternatives_and_validate_each_inventory():
+    scope = ((0, 601),)
+    outcomes = [ReceiptDelayEnvelope(300, 301, minimum_delay=301), (300, 301, 600)]
+    assert catalogued_arrival_capacity(
+        iter([(0, 1, 0)]), 0, 601, catalogue_scope=scope,
+        outcome_envelopes=iter(outcomes), outcome_catalogue_scope=scope,
+    ) == (1, 1)
+    with pytest.raises(ValueError, match="observation envelope inside the split"):
+        catalogued_arrival_capacity(
+            [(0, 1, 0)], 0, 601, catalogue_scope=scope,
+            outcome_envelopes=[(601, 602, None)], outcome_catalogue_scope=scope,
+        )
+
+
+@pytest.mark.parametrize("arguments", [{"outcome_envelopes": ()}, {"outcome_catalogue_scope": ()}])
+def test_explicit_outcome_inventory_requires_explicit_scope(arguments):
+    with pytest.raises(ValueError, match="outcome envelopes and an outcome catalogue scope together"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=(), **arguments)
+
+
+@pytest.mark.parametrize("current_hole", [None, 1, 60])
+@pytest.mark.parametrize("outcome_hole", [None, 300, 600])
+def test_typed_capacity_matches_enumerated_schedules(current_hole, outcome_hole):
+    stop = 721
+    current_scope = ((0, stop),) if current_hole is None else ((0, current_hole), (current_hole + 1, stop))
+    outcome_scope = ((0, stop),) if outcome_hole is None else ((0, outcome_hole), (outcome_hole + 1, stop))
+    current_ticks = (0, 60, 120)
+    outcome_ticks = (300, 361, 660)
+    for current_size in range(4):
+        for current in combinations(current_ticks, current_size):
+            ready_current = {tick for tick in current if tick != 60}
+            if current_hole is not None:
+                ready_current.add(current_hole)
+            for outcome_size in range(4):
+                for outcome in combinations(outcome_ticks, outcome_size):
+                    ready_outcomes = [(tick, 661 if tick == 361 else tick) for tick in outcome]
+                    if outcome_hole is not None:
+                        ready_outcomes.append((outcome_hole, outcome_hole))
+                    eligible = sorted(
+                        cutoff for cutoff in ready_current
+                        if cutoff + 600 < stop and any(
+                            cutoff + 300 <= tick <= cutoff + 600 and ready <= cutoff + 600
+                            for tick, ready in ready_outcomes
+                        )
+                    )
+                    ceiling = max(
+                        len(schedule) for size in range(len(eligible) + 1) for schedule in combinations(eligible, size)
+                        if all(right - left >= 60 for left, right in zip(schedule, schedule[1:]))
+                    )
+                    assert catalogued_arrival_capacity(
+                        [(tick, tick + 1, tick + int(tick == 60)) for tick in current],
+                        0, stop, catalogue_scope=current_scope,
+                        outcome_envelopes=[(tick, tick + 1, 661 if tick == 361 else tick) for tick in outcome],
+                        outcome_catalogue_scope=outcome_scope,
+                    ) == (ceiling, int(ceiling > 0))
+
+
 def test_delayed_ceiling_keeps_unknown_and_timely_copies_and_spaces_across_gaps():
     spans = [(0, 1, 700), (40, 41, None), (300, 341, 640)]
     assert delayed_arrival_ceiling(spans, 0, 700) == 1
