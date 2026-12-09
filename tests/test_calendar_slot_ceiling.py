@@ -246,6 +246,93 @@ def test_typed_capacity_matches_enumerated_schedules(current_hole, outcome_hole)
                     ) == (ceiling, int(ceiling > 0))
 
 
+@pytest.mark.parametrize("event,available_by,expected", [
+    (299, 299, 1), (300, 300, 0), (300, 600, 0), (600, 600, 0),
+    (300, 601, 1), (600, 601, 1), (601, 601, 1),
+])
+def test_confirmed_receipt_excludes_absence_only_by_inclusive_expiry(event, available_by, expected):
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, 602, catalogue_scope=((0, 602),), require_outcome_record=False,
+        confirmed_outcome_receipts=[(event, available_by)],
+    ) == (expected, expected)
+
+
+@pytest.mark.parametrize("certificate", [
+    (False, 600), (300, True), (300, None), (300.0, 600), (-1, 600), (601, 601), (300, 299),
+])
+def test_absence_capacity_rejects_invalid_confirmed_receipts(certificate):
+    with pytest.raises(ValueError, match="outcome tick in the split and an upper receipt bound"):
+        catalogued_arrival_capacity(
+            [], 0, 601, catalogue_scope=(), require_outcome_record=False, confirmed_outcome_receipts=[certificate],
+        )
+
+
+def test_absence_capacity_rejects_required_outcomes_and_conflicting_grid_evidence():
+    with pytest.raises(ValueError, match="absence class requires optional outcome records"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=(), confirmed_outcome_receipts=[(300, 300)])
+    with pytest.raises(ValueError, match="on the shared outcome grid"):
+        catalogued_arrival_capacity(
+            [], 0, 601, catalogue_scope=(), require_outcome_record=False, confirmed_outcome_receipts=[(301, 301)],
+            cutoff_grid=(0, 60), outcome_on_cutoff_grid=True,
+        )
+
+
+def test_possible_outcome_without_a_timely_receipt_certificate_keeps_absence_possible():
+    scope = ((0, 601),)
+    current = [(0, 1, 0)]
+    possible_outcome = [(300, 301, 300)]
+    assert catalogued_arrival_capacity(
+        current, 0, 601, catalogue_scope=scope, outcome_envelopes=possible_outcome, outcome_catalogue_scope=scope,
+    ) == (1, 1)
+    assert catalogued_arrival_capacity(
+        current, 0, 601, catalogue_scope=scope, require_outcome_record=False,
+        outcome_envelopes=possible_outcome, outcome_catalogue_scope=scope,
+    ) == (1, 1)
+
+
+@pytest.mark.parametrize("scale", [1, 1000])
+@pytest.mark.parametrize("trim_split", [False, True])
+def test_absence_capacity_matches_enumerated_schedules_across_midnight(scale, trim_split):
+    midnight = 86_400
+    start, stop = midnight - 61, midnight + (600 if trim_split else 661)
+    current_ticks = [midnight + offset for offset in (-61, -60, -1, 0, 59, 60)]
+    receipts = [(midnight + event, midnight + receipt) for event, receipt in (
+        (239, 239), (240, 240), (299, 600), (300, 600), (539, 539), (599, 599),
+    )]
+    for count in range(len(receipts) + 1):
+        for confirmed in combinations(receipts, count):
+            eligible = [
+                tick for tick in current_ticks
+                if tick + 600 < stop and not any(
+                    tick + 300 <= event <= tick + 600 and receipt <= tick + 600
+                    for event, receipt in confirmed
+                )
+            ]
+            schedules = [
+                schedule for size in range(len(eligible) + 1) for schedule in combinations(eligible, size)
+                if all(right - left >= 60 for left, right in zip(schedule, schedule[1:]))
+            ]
+            expected = (
+                max(map(len, schedules)),
+                max(len({tick // 86_400 for tick in schedule}) for schedule in schedules),
+            )
+            assert catalogued_arrival_capacity(
+                ((tick * scale, tick * scale + 1, tick * scale) for tick in current_ticks),
+                start * scale, stop * scale, catalogue_scope=((start * scale, stop * scale),),
+                ticks_per_second=scale, require_outcome_record=False,
+                confirmed_outcome_receipts=((event * scale, receipt * scale) for event, receipt in confirmed),
+            ) == expected
+
+
+def test_confirmed_outcome_calendar_can_rule_out_negative_support_despite_capacity():
+    stop = 270 * 86_400
+    assert catalogued_arrival_capacity([], 0, stop, catalogue_scope=[], require_outcome_record=False) == (388_790, 270)
+    confirmed = ((tick, tick) for tick in range(300, stop, 300))
+    assert catalogued_arrival_capacity(
+        [], 0, stop, catalogue_scope=[], require_outcome_record=False, confirmed_outcome_receipts=confirmed,
+    ) == (0, 0)
+
+
 def test_delayed_ceiling_keeps_unknown_and_timely_copies_and_spaces_across_gaps():
     spans = [(0, 1, 700), (40, 41, None), (300, 341, 640)]
     assert delayed_arrival_ceiling(spans, 0, 700) == 1

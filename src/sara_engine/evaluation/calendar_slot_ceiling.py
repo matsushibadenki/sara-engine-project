@@ -112,7 +112,7 @@ def catalogued_arrival_capacity(
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
     require_outcome_record: bool = True, outcome_envelopes=None, outcome_catalogue_scope=None,
     outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
-    scheduled_outcome_receipt_delay_spans=(),
+    scheduled_outcome_receipt_delay_spans=(), confirmed_outcome_receipts=(),
 ) -> ArrivalCapacity:
     """Bound arrivals and distinct UTC days with full expiry inside the split.
 
@@ -146,6 +146,13 @@ def catalogued_arrival_capacity(
     cutoffs even with no possible future event. The full window is still
     subject to the same expiry and evidence-based exclusions. An event
     catalogue alone supplies no coverage proof or absence label.
+    In that mode, pass confirmed_outcome_receipts to bound the absence class
+    alone. Each (event, available_by) pair certifies a valid qualifying event
+    in the split and an upper bound for its complete receipt on the chosen
+    path. Exclude cutoffs whose inclusive outcome window contains the event
+    and whose expiry is at or after available_by. Omit uncertain events and
+    unknown receipt upper bounds. Remaining cutoffs still require separate
+    coverage and outcome checks before they can supply absence labels.
     Supply outcome_envelopes and outcome_catalogue_scope together when the
     outcome rule uses a distinct inventory. Catalogue_scope then describes
     only current records and outcome_catalogue_scope only outcome records.
@@ -224,6 +231,18 @@ def catalogued_arrival_capacity(
     exclusions.extend(_relative_outcome_exclusions(
         scheduled_outcome_receipt_delay_spans, split_start, split_stop, minimum_delay, expiry, grid=outcome_grid,
     ))
+    for event, available_by in confirmed_outcome_receipts:
+        if require_outcome_record:
+            raise ValueError("Bounding the absence class requires optional outcome records")
+        if (type(event) is not int or type(available_by) is not int
+                or not split_start <= event < split_stop or available_by < event):
+            raise ValueError("Expected an integer outcome tick in the split and an upper receipt bound")
+        if outcome_grid is not None and (event - anchor) % period:
+            raise ValueError("Confirmed outcome must be on the shared outcome grid")
+        # Receipt by expiry implies that the event is also at or before expiry.
+        first, stop = available_by - expiry, event - minimum_delay + 1
+        if first < stop:
+            exclusions.append((first, stop))
     for earliest, latest in continuity_break_bounds:
         if (type(earliest) is not int or type(latest) is not int
                 or not split_start <= earliest <= latest < split_stop):
