@@ -1,4 +1,4 @@
-from itertools import combinations_with_replacement, product
+from itertools import combinations, combinations_with_replacement, product
 
 import pytest
 
@@ -264,12 +264,66 @@ def test_first_copy_requires_an_integer_utc_ledger_horizon(horizon):
         )
 
 
-@pytest.mark.parametrize("horizon", [None, 0, 1, 2])
-def test_first_copy_bounds_and_identity_match_enumerated_deliveries(horizon):
+@pytest.mark.parametrize("spans,expected", [
+    (((1001, 1100),), ((True, "on_time"), (990, 1000), None)),
+    (((990, 995), (996, 1100)), ((True, "on_time"), (995, 1000), None)),
+    (((990, 1000),), ((True, "on_time"), (1000, 1000), None)),
+    (((994, 1000), (990, 995), (1000, 1001), (980, 990)),
+     ((True, "on_time"), (1000, 1000), "original")),
+])
+def test_first_copy_with_ledger_spans_and_separately_aligned_receipts(spans, expected):
+    copies = (
+        ReceiptCopyEvidence("record", "original", (993, 993), (997, 997)),
+        ReceiptCopyEvidence("record", "replay", (1000, 1010), (1000, 1010)),
+    )
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=True, copies=copies,
+        ledger_coverage_spans=iter(spans), receipt_clock_offset=(3, 3),
+    ) == expected
+
+
+@pytest.mark.parametrize("captured,spans,expected", [
+    (True, (), ((True, "unknown"), (990, None), None)),
+    (True, ((990, 1000), (1001, 1010)), ((True, "unknown"), (1000, None), None)),
+    (True, ((990, 1001), (1001, 1010)), ((True, "missing"), (1010, None), None)),
+    (False, ((990, 1001),), ((False, "missing"), (None, None), None)),
+    (None, ((990, 1001),), ((None, "missing"), (1001, None), None)),
+])
+def test_ledger_spans_keep_missing_receipts_and_capture_separate(captured, spans, expected):
+    assert first_complete_receipt_timing(
+        "record", 990, 1000, captured=captured, copies=(), ledger_coverage_spans=spans,
+    ) == expected
+
+
+@pytest.mark.parametrize("span", [(1004, 1004), (1004, 900), (False, 1), (None, 5000), (1004,), [1, 2]])
+def test_ledger_spans_reject_malformed_evidence_even_after_a_gap(span):
+    with pytest.raises(ValueError, match="ledger coverage span"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(),
+            ledger_coverage_spans=((999, 1001), span),
+        )
+
+
+def test_ledger_spans_cannot_be_combined_with_the_prefix_horizon():
+    with pytest.raises(ValueError, match="either the ledger horizon or coverage spans"):
+        first_complete_receipt_timing(
+            "record", 990, 1000, captured=True, copies=(),
+            ledger_complete_through=1000, ledger_coverage_spans=(),
+        )
+
+
+@pytest.mark.parametrize("ledger,covered", [
+    ({"ledger_complete_through": None}, set()),
+    *(({"ledger_complete_through": horizon}, set(range(horizon + 1))) for horizon in range(3)),
+] + [
+    ({"ledger_coverage_spans": tuple((tick, tick + 1) for tick in covered)}, set(covered))
+    for count in range(4) for covered in combinations(range(3), count)
+])
+def test_first_copy_bounds_and_identity_match_enumerated_deliveries(ledger, covered):
     intervals = list(combinations_with_replacement(range(3), 2))
     # Include no unseen delivery and all unobserved times through one tick
     # after the latest known time. Later copies cannot change the first.
-    unseen = [3, *(tick for tick in range(3) if horizon is None or tick > horizon)]
+    unseen = [3, *(tick for tick in range(3) if tick not in covered)]
     for bounds in product(intervals, repeat=4):
         copies = [
             ReceiptCopyEvidence("record", "a", bounds[0], bounds[1]),
@@ -289,10 +343,17 @@ def test_first_copy_bounds_and_identity_match_enumerated_deliveries(horizon):
             winners.add(tuple(copy_id for copy_id, tick in zip(("a", "b", "unseen"), world) if tick == first_tick))
         first_id = next(iter(winners))[0] if winners in ({("a",)}, {("b",)}) else None
         result = first_complete_receipt_timing(
-            "record", 0, 1, captured=True, copies=copies, ledger_complete_through=horizon,
+            "record", 0, 1, captured=True, copies=copies, **ledger,
         )
-        assert result.first_bounds == (min(first_ticks), max(first_ticks))
+        lower, upper = min(first_ticks), max(first_ticks)
+        assert result.first_bounds == (lower, upper)
         assert result.first_copy_id == first_id
+        expected = "unknown"
+        if upper <= 1:
+            expected = "on_time"
+        elif lower > 1:
+            expected = "late"
+        assert result.deadline_timing == (True, expected)
 
 
 @pytest.mark.parametrize("offset", [None, *combinations_with_replacement(range(-1, 2), 2)])

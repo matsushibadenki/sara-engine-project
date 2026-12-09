@@ -3834,3 +3834,15 @@ These calendar ceilings grant complete immediate receipt and a possible event at
 日本語　Utahの信号5306は現地の押しボタン記録とサーバー取得を区別できる仕様がある。2019年の暦上限は365日・525,590件。仮に10分ごとの一括受信だけなら上限52,559件、15分なら遅延結果の組は0件だが、実運用の到着上限には使っていない。RailState Albionは照合に使える検知IDと稼働履歴を持つが、通信断中の観測と後日送信を含む初回完全受信の台帳は未確認。2025年の暦上限は365日・525,590件で、単一センサーの実件数は不明。両候補とも初回完全受信と観測欠測・転送中断を同じIDで確定できず、取得を保留した。既存条件・負の結果・テスト封印を維持した。
 
 简体中文　Utah 5306号信号的规范区分控制器按钮记录与服务器获取。2019年日历上限为365天、525,590条。若只在十分钟批次完整接收，上限为52,559条，十五分钟批次则无及时结果配对。这些是假设情形。RailState Albion 提供检测标识及运行历史，但尚未核实覆盖离线采集和补传的首次完整接收台账。2025年日历上限为365天、525,590条，单传感器实际条数未知。两者均未证实可按同一标识区分观测缺测与传输中断并核实首次完整接收，因此暂缓获取。保留既有条件、负面结果和测试封存。
+
+### First-receipt checks with gaps in ledger coverage
+
+**Verification contract.** Use only hand-defined receipt metadata and finite enumeration. Accept zero or more independently certified half-open receiver-ledger spans in the original UTC tick unit. Each span covers all complete copies within that interval on one record's receiving path. Compute the earliest tick at or after observation outside the union. A recorded timely copy still proves timeliness. A gap through the inclusive deadline keeps an absent or apparently late receipt unresolved. A first-copy ID requires an upper completion bound strictly earlier than the first uncovered tick and every competitor's lower bound. A later covered span cannot bridge an earlier gap. Source capture evidence stays independent. Keep the existing inclusive-horizon API and reject simultaneous specification of the two coverage forms. In tests use overlapping, adjacent, out-of-order and malformed spans, uncovered observation and deadline ticks, coverage resuming after an outage, and independently converted receiver timestamps. Enumerate every coverage subset of a three-tick period against two-copy receipt bounds. Leave the fixed source gates, original deadlines, negative results and test seals in force.
+
+🟢 [Done] The checker accepts certified ledger intervals and uses the first uncovered UTC tick when deciding lateness, missing receipt and first-copy identity. Coverage can resume after a logging outage while first identity stays unresolved. A timely copy still proves delivery by the deadline. The related suite passed **463 tests**, including comparison with direct enumeration for **10,368 new two-copy interval and coverage combinations**. The original contiguous-horizon API and its checks still pass. [Receipt checker](../src/sara_engine/evaluation/receipt_deadline.py) · [Tests](../tests/test_receipt_deadline.py)
+
+⭕️ [Pending] Independent-task qualification still requires a real same-ID source and receiving ledger plus independently isolated development access. No new observation payloads were acquired. Previous negative results and test seals remain in force.
+
+日本語　受信台帳の網羅区間を複数指定できるようにした。観測以降の最初の空白を使って、初回コピーと期限内未受信を判定する。復旧後の記録が期限内に届いたことを確認できても、先行区間に空白があれば初回IDを保留する。新規10,368通りの全列挙照合を含む関連463テストが通過した。独立課題の既存条件、負の結果、テスト封印を維持した。
+
+简体中文　首次完整接收判定支持多个已证实的接收台账覆盖区间。根据观测后首个未覆盖的 UTC 时刻判断首次接收及截止前是否缺收。恢复后证实有及时副本时，若较早区间存在缺口，首次接收标识仍保留未知。相关463项测试通过，其中包括新增的10,368组穷举对照。保留独立任务的既有条件、负面结果与测试封存。

@@ -231,6 +231,7 @@ def first_complete_receipt_timing(
     captured: bool | None,
     copies: Iterable[ReceiptCopyEvidence],
     ledger_complete_through: int | None = None,
+    ledger_coverage_spans: Iterable[tuple[int, int]] | None = None,
     receipt_clock_offset: ReceiptBounds | None = None,
 ) -> FirstCompleteReceiptTiming:
     """Bound the first full receipt on one path, using original integer UTC ticks.
@@ -238,28 +239,33 @@ def first_complete_receipt_timing(
     Copy evidence uses the same clocks and provenance requirements as
     record_receipt_timing. The optional ledger horizon is already on the
     deadline clock. It certifies inclusion of every copy completed from
-    observation through that tick, inclusive. A ledger may also list copies
-    outside its certified span. With no horizon, unseen copies may complete at
-    observation. A missing upper bound leaves existence unconfirmed.
+    observation through that tick, inclusive. Alternatively, supply half-open
+    ledger_coverage_spans on that same clock. Each span must cover all copies
+    completed inside it. A ledger may list copies outside certified coverage.
+    With no coverage at observation, unseen copies may complete at that tick.
+    A missing upper bound leaves existence unconfirmed.
 
-    A first copy ID requires a completion upper bound within the ledger horizon
-    and strict precedence over every other possible completion. Ties and
-    overlapping bounds leave the identity unknown. Capture evidence and the
-    deadline classification stay separate from identity and from validity.
+    A first copy ID requires a completion upper bound before the first
+    uncovered tick and strict precedence over every other possible completion.
+    Ties and overlapping bounds leave the identity unknown. Capture evidence
+    and the deadline classification stay separate from identity and validity.
     """
     if ledger_complete_through is not None and type(ledger_complete_through) is not int:
         raise ValueError("Expected an integer ledger horizon or None")
+    if ledger_complete_through is not None and ledger_coverage_spans is not None:
+        raise ValueError("Specify either the ledger horizon or coverage spans")
     bounds_by_copy = _record_complete_bounds(
         record_id, observation, deadline, captured, copies, receipt_clock_offset,
     )
-    ledger_complete = ledger_complete_through is not None and ledger_complete_through >= deadline
-    timing = _record_deadline_timing(captured, deadline, ledger_complete, bounds_by_copy)
-    if captured is False:
-        return FirstCompleteReceiptTiming(timing, (None, None), None)
-
     unseen_earliest = observation
     if ledger_complete_through is not None:
         unseen_earliest = max(observation, ledger_complete_through + 1)
+    elif ledger_coverage_spans is not None:
+        unseen_earliest = _first_uncovered_receipt_tick(observation, ledger_coverage_spans)
+    timing = _record_deadline_timing(captured, deadline, unseen_earliest > deadline, bounds_by_copy)
+    if captured is False:
+        return FirstCompleteReceiptTiming(timing, (None, None), None)
+
     known_earliest = min((lower for lower, _ in bounds_by_copy.values()), default=unseen_earliest)
     latest, candidate = min(
         ((upper, copy_id) for copy_id, (_, upper) in bounds_by_copy.items() if upper is not None),
@@ -270,6 +276,24 @@ def first_complete_receipt_timing(
             and all(latest < lower for copy_id, (lower, _) in bounds_by_copy.items() if copy_id != candidate)):
         first_copy_id = candidate
     return FirstCompleteReceiptTiming(timing, (min(known_earliest, unseen_earliest), latest), first_copy_id)
+
+
+def _first_uncovered_receipt_tick(
+    observation: int, coverage_spans: Iterable[tuple[int, int]],
+) -> int:
+    spans = []
+    for span in coverage_spans:
+        if (type(span) is not tuple or len(span) != 2
+                or any(type(tick) is not int for tick in span) or span[0] >= span[1]):
+            raise ValueError("Expected an increasing integer ledger coverage span")
+        spans.append(span)
+
+    first_uncovered = observation
+    for start, stop in sorted(spans):
+        if start > first_uncovered:
+            break
+        first_uncovered = max(first_uncovered, stop)
+    return first_uncovered
 
 
 def _record_complete_bounds(
