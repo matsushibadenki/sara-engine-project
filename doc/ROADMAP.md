@@ -633,6 +633,16 @@ The paper evaluates population search with global response-level rewards on GPU-
 
 简体中文：在局部状态副本上配对比较编辑效果，分别验证故障恢复与完好状态的改进。将可用随机种子重现的分支局部状态离线搜索列为后续候选。
 
+### Read-only comparison of local route state
+
+🔴 [Later] Theta's model comparisons motivate separating similarity in stored state from agreement in behavior. Use a separately registered, read-only audit of saved development snapshots to check whether a comparison based on local counts can miss consequential differences. Keep the values typed and bound to the route role, schema, and receipt boundary. Compare a counts-only summary with the exact recorded fields, including allocation and any recorded history or eligibility. Preserve the distinction between an unallocated key and allocated zero counts. [Theta, §§5.1–5.3](https://weightspacelabs.ai/theta/#results) · [Existing snapshot contract](../src/sara_engine/evaluation/route_snapshot_contract.py)
+
+Compare pairs with the same current state, context and counts. Report summaries that agree while the saved receipt-time probabilities, delayed error increments or actual changed writes differ. Use only paired evidence available for the same inputs and receipt conditions, with the same comparison applied to the event-driven scalar control. Record missing fields as unavailable. Preserve the exact state and its digest for verification. Keep independent-task qualification first and retain the existing causal gates, negative findings and sealed tests.
+
+日本語　独立課題の成立確認を優先する。将来は保存済み開発スナップショットを読み取り専用で比較し、現在状態・文脈・局所カウントが同じでも、割り当て、履歴、適格性の違いに伴って受信時確率・遅延誤差増分・実変更数が異なる例を調べる。同じ条件をイベント駆動スカラー対照にも適用し、既存の負の結果とテスト封印を維持する。
+
+简体中文　优先确认独立任务成立。将来可对已保存的开发期快照进行只读比较，检查当前状态、上下文和局部计数相同时，分配状态、历史或资格迹的差异是否伴随接收时概率、延迟误差增量或实际写入次数的变化。对事件驱动标量对照采用相同条件，保留既有负面结果及测试封存。
+
 ### Reconstruct local arithmetic from a written specification
 
 Adopt the iWSP reconstruction audit as a research and implementation target for SARA's local readout. The paper tests whether a fresh session can rebuild a model from a short description. SARA can apply a stricter, numerical check to its deterministic local arithmetic. [Mehta et al., arXiv v1](https://arxiv.org/html/2611.18114v1)
