@@ -1,5 +1,5 @@
 from bisect import bisect_left
-from itertools import combinations
+from itertools import combinations, product
 from random import Random
 
 import pytest
@@ -53,6 +53,78 @@ def test_delayed_ceiling_requires_timely_current_and_delayed_result():
     assert delayed_arrival_ceiling([(120, 121, 120), (419, 420, None)], 0, 1000) == 0
     assert delayed_arrival_ceiling([(120, 121, None), (720, 721, None)], 0, 1000) == 1
     assert delayed_arrival_ceiling([(120, 121, None), (721, 722, None)], 0, 1000) == 0
+
+
+@pytest.mark.parametrize("outcomes,scope_end,split_stop,expected", [
+    ([(301, 302, 301)], 601, 601, (0, 0)),
+    ([(300, 301, 600)], 601, 601, (1, 1)),
+    ([(300, 301, 601), (301, 302, 301)], 601, 601, (0, 0)),
+    ([ReceiptDelayEnvelope(300, 301, minimum_delay=300)], 601, 601, (1, 1)),
+    ([ReceiptDelayEnvelope(300, 301, minimum_delay=301)], 601, 601, (0, 0)),
+    ([], 300, 601, (1, 1)),
+    ([(300, 301, 300)], 600, 600, (0, 0)),
+])
+def test_exact_outcome_requires_receipt_at_the_registered_offset(outcomes, scope_end, split_stop, expected):
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0)], 0, split_stop, catalogue_scope=((0, split_stop),),
+        outcome_envelopes=outcomes, outcome_catalogue_scope=((0, scope_end),), exact_outcome=True,
+    ) == expected
+
+
+@pytest.mark.parametrize("scale", [1, 1000])
+@pytest.mark.parametrize("period,shared", [(None, False), (60, True), (70, True), (70, False)])
+def test_exact_outcome_capacity_matches_schedules_across_midnight(scale, period, shared):
+    day = 86_400 * scale
+    start = day - 90 * scale + 1
+    stop = day + 650 * scale
+    cutoffs = [start + offset * scale for offset in (0, 29, 60, 91, 120)]
+    current = [(tick, tick + 1, tick) for tick in cutoffs]
+    grid = None if period is None else (start, period * scale)
+    scope = ((start, stop),)
+    for choices in product(range(3), repeat=len(cutoffs)):
+        records = {}
+        for cutoff, choice in zip(cutoffs, choices):
+            outcome = cutoff + 300 * scale
+            if outcome >= stop or choice == 0:
+                continue
+            records[outcome] = cutoff + 600 * scale + (choice == 2)
+            if outcome + 1 < stop:
+                records[outcome + 1] = outcome + 1
+        eligible = []
+        for cutoff in cutoffs:
+            outcome = cutoff + 300 * scale
+            expiry = cutoff + 600 * scale
+            if expiry >= stop or records.get(outcome, expiry + 1) > expiry:
+                continue
+            if grid is not None and (cutoff - grid[0]) % grid[1]:
+                continue
+            if shared and (outcome - grid[0]) % grid[1]:
+                continue
+            eligible.append(cutoff)
+        schedules = [
+            schedule for size in range(len(eligible) + 1) for schedule in combinations(eligible, size)
+            if all(b - a >= 60 * scale for a, b in zip(schedule, schedule[1:]))
+        ]
+        expected = (max(map(len, schedules)), max(len({tick // day for tick in s}) for s in schedules))
+        assert catalogued_arrival_capacity(
+            current, start, stop, catalogue_scope=scope,
+            outcome_envelopes=[(tick, tick + 1, release) for tick, release in records.items()],
+            outcome_catalogue_scope=scope, ticks_per_second=scale, cutoff_grid=grid,
+            outcome_on_cutoff_grid=shared, exact_outcome=True,
+        ) == expected
+
+
+@pytest.mark.parametrize("options", [{"exact_outcome": 1}, {"exact_outcome": True, "require_outcome_record": False}])
+def test_exact_outcome_rejects_ambiguous_settings(options):
+    with pytest.raises(ValueError, match="exact outcome requires"):
+        catalogued_arrival_capacity([], 0, 601, catalogue_scope=(), **options)
+
+
+def test_exact_outcome_retains_documented_full_window_gaps():
+    assert catalogued_arrival_capacity(
+        [(0, 1, 0), (300, 301, 300)], 0, 601, catalogue_scope=((0, 601),),
+        exact_outcome=True, known_observation_gaps=((600, 601),),
+    ) == (0, 0)
 
 
 def test_event_absence_capacity_keeps_quiet_window_only_with_possible_current_receipt():

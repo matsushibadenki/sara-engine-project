@@ -110,7 +110,8 @@ def catalogued_arrival_capacity(
     envelopes, split_start, split_stop, *, catalogue_scope, ticks_per_second: int = 1,
     known_observation_gaps=(), cutoff_grid: tuple[int, int] | None = None,
     continuity_break_bounds=(), outcome_on_cutoff_grid: bool = False,
-    require_outcome_record: bool = True, outcome_envelopes=None, outcome_catalogue_scope=None,
+    require_outcome_record: bool = True, exact_outcome: bool = False,
+    outcome_envelopes=None, outcome_catalogue_scope=None,
     outcome_receipt_not_before_spans=(), outcome_receipt_minimum_delay_spans=(),
     scheduled_outcome_receipt_delay_spans=(), confirmed_outcome_receipts=(),
 ) -> ArrivalCapacity:
@@ -141,6 +142,9 @@ def catalogued_arrival_capacity(
     including in uninspected intervals. If independently verified for
     outcomes as well, outcome_on_cutoff_grid restricts possible outcome tags
     to this same lattice. Receipt deadlines stay in the original tick units.
+    Set exact_outcome to True when the registered result requires a record
+    exactly MIN_OUTCOME_DELAY seconds after cutoff. The inclusive receipt
+    deadline and all explicitly supplied full-window exclusions stay in force.
     Set require_outcome_record to False only for a task where a fully covered
     quiet outcome window can supply a result. This keeps possible current
     cutoffs even with no possible future event. The full window is still
@@ -191,6 +195,8 @@ def catalogued_arrival_capacity(
         raise ValueError("A shared outcome grid requires a boolean flag and an explicit cutoff grid")
     if type(require_outcome_record) is not bool:
         raise ValueError("Expected a boolean outcome record requirement")
+    if type(exact_outcome) is not bool or (exact_outcome and not require_outcome_record):
+        raise ValueError("An exact outcome requires a boolean flag and a required outcome record")
     if (outcome_envelopes is None) != (outcome_catalogue_scope is None):
         raise ValueError("Specify outcome envelopes and an outcome catalogue scope together")
     outcome_grid = (anchor, period) if outcome_on_cutoff_grid else None
@@ -204,7 +210,7 @@ def catalogued_arrival_capacity(
     spans = _possible_cutoff_spans(
         candidates, split_start, split_stop, ticks_per_second,
         outcome_grid=outcome_grid or (0, 1), require_outcome_record=require_outcome_record,
-        outcome_envelopes=outcome_candidates,
+        outcome_envelopes=outcome_candidates, exact_outcome=exact_outcome,
     )
     expiry = OUTCOME_EXPIRY * ticks_per_second
     minimum_delay = MIN_OUTCOME_DELAY * ticks_per_second
@@ -353,13 +359,14 @@ def delayed_arrival_ceiling(envelopes, split_start, split_stop, *, ticks_per_sec
 
 def _possible_cutoff_spans(
     envelopes, split_start, split_stop, ticks_per_second, *, outcome_grid=(0, 1), require_outcome_record=True,
-    outcome_envelopes=None,
+    outcome_envelopes=None, exact_outcome=False,
 ):
     if type(split_start) is not int or type(split_stop) is not int or split_start >= split_stop:
         raise ValueError("Expected an increasing integer split")
 
     minimum_outcome_delay = MIN_OUTCOME_DELAY * ticks_per_second
     outcome_expiry = OUTCOME_EXPIRY * ticks_per_second
+    maximum_outcome_delay = minimum_outcome_delay if exact_outcome else outcome_expiry
     anchor, period = outcome_grid
     earliest_offset = minimum_outcome_delay + (-minimum_outcome_delay) % period
     current_spans = []
@@ -393,7 +400,8 @@ def _possible_cutoff_spans(
         # Both tags share the lattice when period is greater than one, so
         # their difference is a multiple of period. Receipt time is still
         # compared against the exact inclusive expiry.
-        latest_offset = (outcome_expiry - minimum_delay) // period * period
+        latest_offset = min(maximum_outcome_delay, outcome_expiry - minimum_delay)
+        latest_offset -= latest_offset % period
         first_event = start + (anchor - start) % period
         last_event = stop - 1 - (stop - 1 - anchor) % period
         if first_event > last_event or earliest_offset > latest_offset:

@@ -99,3 +99,23 @@ def test_confirmed_receipts_exclude_negative_support_despite_calendar_and_arriva
     assert {check.condition for check in screen.checks if check.ceiling < check.minimum} == {
         "fit_negative_arrivals", "fit_negative_utc_days",
     }
+
+
+@pytest.mark.parametrize("exact,expected_status,expected_capacity", [
+    (False, "not_ruled_out", (333_240, 180)),
+    (True, "excluded", (0, 0)),
+])
+def test_shared_grid_cannot_substitute_a_later_sample_for_the_exact_outcome(exact, expected_status, expected_capacity):
+    fit_stop = 180 * 86_400
+    confirmation_stop = 270 * 86_400
+    options = dict(catalogue_scope=(), cutoff_grid=(0, 70), outcome_on_cutoff_grid=True, exact_outcome=exact)
+    fit = catalogued_arrival_capacity([], 0, fit_stop, **options)
+    confirmation = catalogued_arrival_capacity([], fit_stop, confirmation_stop, **options)
+    screen = screen_development_capacity(
+        outer_utc_days=270, fit=SplitCapacity(fit), confirmation=SplitCapacity(confirmation),
+    )
+    assert screen.status == expected_status
+    assert (fit.cutoffs + confirmation.cutoffs, fit.utc_days) == expected_capacity
+    if exact:
+        assert {check.ceiling for check in screen.checks if "positive" in check.condition
+                or "negative" in check.condition} == {0}
