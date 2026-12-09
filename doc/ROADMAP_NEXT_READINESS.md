@@ -3930,3 +3930,60 @@ Report exclusion when any supported ceiling is below its fixed minimum. Equality
 日本語　開発期間の外枠270日、訓練180有効日、開発全体70,212件、訓練の各クラス500件・20日、確認の各クラス200件・10日を、上限から一括判定する。合成例では全体条件を満たし得ても負例の上限が0件なら除外した。また、確認の両クラスが個別に200件に届き得ても、確認全体の上限が200件なら両クラスを同時に満たせない。関連668テストが通過した。実データでの独立課題の成立確認を最優先とし、観測データ本体は取得せず、既存条件・負の結果・テスト封印を維持した。
 
 简体中文　使用上限统一筛查开发期270个日历日、拟合期180个有效日、开发期70,212条、拟合期每类500条和20天、确认期每类200条和10天。合成例中，总体容量足够但阴性上限为零时排除候选。即使确认期两类分别可能达到200条，确认期总上限为200条时也无法同时满足。相关668项测试通过。实际独立任务资格仍是首要事项。未获取观测数据本体，保留既有条件、负面结果和测试封存。
+
+### Oklahoma Mesonet Norman rainfall receipt screen
+
+**Scope before the capacity run.** Screen the Oklahoma Mesonet Norman `NRMN` primary tipping-bucket series only. Use UTC 2022 fit and 2023 confirmation and seal 2024 onward. Keep the retired `NORM` site, secondary gauge and other stations out. Inspect official site and QA records, the operator's archive format and access rules, the documented station-to-center path and LoggerNet receipt documentation, and the MADIS surface documentation only as a potential independent receipt cross-check. Use up to 16 targeted specification, report or catalogue documents. Open no daily observations, archive previews, live query results, raw station files or test records. No login, purchase or acquisition request.
+
+For the conditional task, use the exact native cumulative liquid-rain value at the original five-minute cutoff. Compare the first required report at cutoff + 300 seconds within the unchanged 300–600-second outcome horizon. An increase from the same gauge is positive, equality is negative, and a lower value, missing report, unverified substitution or an uncovered window supplies no label. Keep the full expiry in the split and start eligible current tags at 00:05 UTC so the previous day's accumulation at the 00:00 tag is not used as a post-reset current value. Keep the outcome horizon strictly before the next midnight. This is a metadata-only task screen. Keep the existing same-state and cutoff-known context, eight-event history and gap rules, actual update counts and event-driven scalar controls. Apply the fixed 270-date outer, 180 eligible fit date and 70,212 development arrival screens and the original per-class split thresholds. Calculate a generous immediate-receipt case separately from any supported receiver-specific exclusion. A rounded observation tag, a later QA flag or a file export time supplies no per-record receipt proof.
+
+#### Public evidence and the record join
+
+- **Station and instrument.** The station catalogue identifies `NRMN` as station 121, commissioned on 2002-07-01. It lists the separately located `NORM` as station 69, retired on 2002-07-30. The `NRMN` row carries the far-future date `20991231` in the decommission column. The commissioning record and available station ID support the chosen calendar envelope. They supply no daily uptime for 2022–2023. The April 2021 QA report shows distinct service tickets for the primary and secondary gauge tops at `NRMN`. No serial-number continuity timeline for the selected primary gauge or per-interval replacement or substitution manifest was verified for the screened years. [Station catalogue](https://api.mesonet.org/index.php/export/station_location_soil_information) · [Catalogue fields](https://mesonet.org/about/mesonet-sites/site-location-variable-descriptions) · [Retired sites](https://www.mesonet.org/about/mesonet-sites/retired-sites) · [Gauge service tickets](https://content.mesonet.org/mesonet/quality_assurance_reports/April_2021.pdf#page=2)
+- **Observation and validity.** The operating specification describes bucket-tip counting since UTC midnight. Archive `RAIN` expresses cumulative liquid precipitation in millimeters. `STID` or `STNM` with the UTC base time and `TIME` identifies the published observation slot. The 00:00 UTC row carries the prior day's accumulation. The format separates QA rejection (`-999`), sensor absent (`-998`), missing calibration (`-997`) and station report missing (`-996`). It defines a native minute tag with no logger table record number, gauge serial, QA decision timestamp or first-complete-receipt field. The operator documents subsequent QA reassessment. QA failure and a missing station report can be separated at the publication layer. A missing report alone leaves a gap in the source-versus-transfer attribution. Snow or ice can register only after thaw, so the outcome addresses measured liquid entering the gauge. [Operating specification](https://doi.org/10.1175/JTECH1976.1) · [MDF/MTS format and quality codes](https://www.mesonet.org/about/data-descriptions/mdf-mts-files) · [QA procedure](https://journals.ametsoc.org/abstract/journals/atot/17/4/1520-0426_2000_017_0474_qapito_2_0_co_2.xml)
+- **First complete receipt.** The vendor's deployment description distinguishes stored five-minute summaries from polling and relay to LoggerNet at the center. LoggerNet transaction code `41` timestamps receipt and storage for a device, table and range of record numbers. Codes `20`–`25` distinguish record holes and their recovery or loss, and code `28` identifies a failed poll. A native table export with timestamp and record number could supply the join to an exhaustive, clock-bounded transaction ledger. The first matching code `41` entry across the required receivers and covered interval would bound the first cache receipt. Confirmation would also require the contemporaneous QA decision and a mapping across logger or table changes. No public `NRMN` 2022–2023 transaction ledger, native-table-to-MTS crosswalk, earliest-completion clock bound or separate source-gap ledger was verified. MADIS documents first-ingest retrieval and later recovery, which concern its downstream path. No mapping from that interface to the station's first complete copy or to the original validity decision was verified. [Deployment and relay path](https://s.campbellsci.com/documents/marcom/case-studies/11okmesonet.pdf) · [Transaction log format](https://help.campbellsci.com/loggernet-manual/ln_manual/log_files/transaction_log_format.htm) · [Native record export options](https://help.campbellsci.com/loggernet-manual/ln_manual/custom_collection.htm) · [MADIS first-ingest and recovery](https://madisqa.ncep.noaa.gov/madis_sfc.shtml)
+- **Development-only access.** The Mesonet defines MTS files per station and UTC date, allowing a development-only selection at the archive format level. The published research access policy specifies a request procedure and may restrict fees and redistribution. LoggerNet also supports date- and record-range collection in its general interface. Neither interface establishes access to the historical native gauge, reception and original-validity ledgers as a joined, development-only export. No archive files or query results containing observations were opened. [Archive formats](https://mesonet.org/about/data-descriptions) · [Data access policy](https://www.mesonet.org/about/data-access-and-pricing)
+
+#### Fixed gates and decision
+
+| Case | Fit total, UTC dates | Confirmation total, UTC dates | Development total | Numeric screen |
+| --- | ---: | ---: | ---: | --- |
+| Every five-minute record complete and valid at its original tag | 104,025, 365 | 104,025, 365 | 208,050 | `not_ruled_out` |
+| Sole receiving path transfers the completed record by radio after the original tag | 0, 0 | 0, 0 | 0 | `excluded` |
+
+The optimistic grid contains 285 cutoff positions per UTC day, from 00:05 through 23:45, and 730 outer UTC dates. For each class the only supported bound in that scenario is the full split ceiling. This leaves the required 500 examples on 20 dates in fit and 200 examples on 10 dates in confirmation numerically possible. There is no counted class support or same-state history contrast. In the other case the record is complete at the source boundary and then travels by radio. One microsecond of minimum delay suffices to remove all original cutoffs on that path. This is a deliberately small bound for post-closure radio transmission under the historical 4,800-bit/s description. It does not assign that device configuration, send phase or timing to all records in 2022–2023, or constrain an independently available local copy. [Radio and processing architecture](https://doi.org/10.1175/JTECH1976.1) · [Capacity calculator](../src/sara_engine/evaluation/calendar_slot_ceiling.py) · [Fixed development screen](../src/sara_engine/evaluation/development_capacity_screen.py)
+
+```python
+from datetime import date
+from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope, catalogued_arrival_capacity
+from sara_engine.evaluation.development_capacity_screen import SplitCapacity, screen_development_capacity
+
+scale = 1_000_000
+day, cadence = 86_400 * scale, 300 * scale
+epoch = date(1970, 1, 1)
+start, split, stop = [(date(year, 1, 1) - epoch).days * day for year in (2022, 2023, 2024)]
+
+def capacity(first, end, minimum_delay):
+    return catalogued_arrival_capacity(
+        (ReceiptDelayEnvelope(tick + cadence, tick + day, minimum_delay=minimum_delay)
+         for tick in range(first, end, day)),
+        first, end, catalogue_scope=((first, end),), cutoff_grid=(0, cadence),
+        outcome_on_cutoff_grid=True, outcome_envelopes=((first, end, None),),
+        outcome_catalogue_scope=((first, end),),
+        continuity_break_bounds=((tick, tick) for tick in range(first + day, end, day)),
+        ticks_per_second=scale,
+    )
+
+for minimum_delay in (0, 1):
+    print(screen_development_capacity(
+        outer_utc_days=(stop - start) // day,
+        fit=SplitCapacity(total=capacity(start, split, minimum_delay)),
+        confirmation=SplitCapacity(total=capacity(split, stop, minimum_delay)),
+    ).status)
+```
+
+⭕️ [Pending] Hold acquisition and independent qualification. The two synthetic capacity cases reproduced the expected statuses and the related suite passed **668 tests**. Actual 180 eligible fit days, 70,212 timely arrivals and both-class support are unresolved. Keep the native record join, development-only access, fixed comparison gates, earlier negative results and 2024-onward test seal in force.
+
+日本語　Oklahoma MesonetのNorman `NRMN` 主雨量計を対象とし、2022年を訓練、2023年を確認に固定した。公開仕様にはUTC観測時刻と品質コードがあり、LoggerNetは受信済みの元レコード番号範囲を記録できる。対象期間の受信台帳、元記録との対応、締切時の品質判定と観測欠測・転送中断の区別は確認できなかった。即時受信を仮定した上限は訓練365日・104,025件、開発全体208,050件。観測終了後の無線転送だけを使う条件では0件。両クラスの支持は未確認で、取得を保留した。観測データ本体は取得せず、既存条件・負の結果・2024年以降のテスト封印を維持した。
+
+简体中文　筛查 Oklahoma Mesonet 的 Norman `NRMN` 主雨量计，固定2022年为拟合期、2023年为确认期。公开规范给出 UTC 观测时刻和质量代码，LoggerNet 可记录已接收的原生记录编号范围。目标年份的接收台账、原生记录映射、截止时的质量判断及观测缺测与传输中断的区分未获证实。假设即时接收，拟合期上限为365天、104,025条，开发期总上限为208,050条。若只在观测结束后通过无线传输，及时记录上限为零。两类支持仍未核实，暂缓获取。未获取观测数据，保留既有条件、负面结果和2024年起的测试封存。
