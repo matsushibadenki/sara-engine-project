@@ -51,6 +51,16 @@ class ReceiverReceiptEvidence(NamedTuple):
     receipt_clock_offset: ReceiptBounds | None = None
 
 
+class MultiReceiverRecordEvidence(NamedTuple):
+    """Source capture and the receiving roster for one original record."""
+
+    record_id: str
+    observation: int
+    captured: bool | None
+    receivers: Iterable[ReceiverReceiptEvidence]
+    receiver_roster_complete: bool
+
+
 class MultiReceiverReceiptTiming(NamedTuple):
     deadline_timing: RecordReceiptTiming
     first_bounds: ReceiptBounds
@@ -435,6 +445,34 @@ def receipt_arrival_envelopes(
         yield ReceiptDelayEnvelope(observation, observation + 1, min(known_earliest, unseen_earliest))
 
 
+def multi_receiver_arrival_envelopes(
+    records: Iterable[MultiReceiverRecordEvidence],
+) -> Iterator[ReceiptDelayEnvelope]:
+    """Translate per-record receiving evidence into a calendar ceiling input.
+
+    Use one source series and exact UTC tick unit. Validate each record and
+    its eligible paths using first_complete_receipt_across_receivers. With an
+    incomplete roster, an unseen path can receive at the observation tick.
+    Only a certified observation gap is omitted. The caller supplies source
+    catalogue scope separately from all receipt ledger coverage.
+    """
+    seen = set()
+    for record in records:
+        if type(record) is not MultiReceiverRecordEvidence:
+            raise ValueError("Expected multi-receiver record evidence")
+        record_id, observation, captured, receivers, roster_complete = record
+        timing = first_complete_receipt_across_receivers(
+            record_id, observation, observation, captured=captured,
+            receivers=receivers, receiver_roster_complete=roster_complete,
+        )
+        if record_id in seen:
+            raise ValueError("Expected a unique source record ID in the catalogue")
+        seen.add(record_id)
+        earliest, _ = timing.first_bounds
+        if earliest is not None:
+            yield ReceiptDelayEnvelope(observation, observation + 1, earliest)
+
+
 def _utc_ledger_coverage(
     coverage_spans: Iterable[tuple[int, int]], clock_offset: ReceiptBounds,
 ) -> list[tuple[int, int]]:
@@ -519,17 +557,22 @@ def delayed_pair_timing(
     current_bounds: ReceiptBounds = (None, None),
     outcome_bounds: ReceiptBounds = (None, None),
     ticks_per_second: int = 1,
+    exact_outcome: bool = False,
 ) -> DelayedPairTiming:
-    """Check exact event ticks and receipt bounds on one verified access path.
+    """Check event ticks and independently verified complete-receipt bounds.
 
     Each bounds pair is (earliest, latest) on the same clock as the events.
     All timestamps use the supplied clock rate, defaulting to whole seconds.
-    The caller verifies the path and source identity and keeps the full history
+    The caller verifies path eligibility and source identity and keeps the full history
     in the same split. Use the separate coverage check for window completeness.
     The full inclusive outcome window must stay inside the half-open split.
+    With exact_outcome, only the observation at +300 seconds is eligible.
+    Both modes keep the inclusive +600-second receipt deadline.
     """
     if any(type(value) is not int for value in (current, outcome, split_start, split_stop)):
         raise ValueError("Expected exact integer event times and split boundaries")
+    if type(exact_outcome) is not bool:
+        raise ValueError("Expected a boolean exact outcome requirement")
     ticks_per_second = positive_integer(ticks_per_second)
     expiry = current + OUTCOME_EXPIRY * ticks_per_second
     if not (split_start <= current and expiry < split_stop and split_start <= outcome < split_stop):
@@ -537,8 +580,10 @@ def delayed_pair_timing(
 
     current_status = _event_receipt_status(current, current, current_bounds)
     outcome_status = _event_receipt_status(outcome, expiry, outcome_bounds)
+    first_outcome_tick = current + MIN_OUTCOME_DELAY * ticks_per_second
+    last_outcome_tick = first_outcome_tick if exact_outcome else expiry
     return DelayedPairTiming(
-        current + MIN_OUTCOME_DELAY * ticks_per_second <= outcome <= expiry,
+        first_outcome_tick <= outcome <= last_outcome_tick,
         current_status,
         outcome_status,
     )

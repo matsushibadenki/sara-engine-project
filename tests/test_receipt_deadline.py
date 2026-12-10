@@ -4,6 +4,7 @@ import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope, catalogued_arrival_capacity
 from sara_engine.evaluation.receipt_deadline import (
+    MultiReceiverRecordEvidence,
     ReceiptCopyEvidence,
     ReceiptRecordEvidence,
     ReceiverReceiptEvidence,
@@ -12,6 +13,7 @@ from sara_engine.evaluation.receipt_deadline import (
     first_complete_receipt_across_receivers,
     first_complete_receipt_timing,
     integration_receipt_timing,
+    multi_receiver_arrival_envelopes,
     receipt_arrival_envelopes,
     receipt_deadline_status,
     record_receipt_timing,
@@ -388,6 +390,112 @@ def test_multi_receiver_first_receipt_matches_enumerated_deliveries():
             assert first_complete_receipt_across_receivers(
                 "record", 0, 1, captured=True, receivers=paths, receiver_roster_complete=True,
             ) == ((True, status), (earliest, latest), first_id)
+            assert list(multi_receiver_arrival_envelopes(
+                [MultiReceiverRecordEvidence("record", 0, True, iter(paths), True)],
+            )) == [ReceiptDelayEnvelope(0, 1, earliest)]
+
+
+@pytest.mark.parametrize("scale", (1, 1000))
+@pytest.mark.parametrize(
+    "obs_delta,receipt_delta,second_path,roster,verified,possible",
+    [
+        (0, 0, "covered", True, True, True),
+        (0, 1, "covered", True, False, False),
+        (0, 1, "gap_at_expiry", True, False, True),
+        (0, 1, "covered", False, False, True),
+        (1, 0, "covered", True, False, False),
+    ],
+)
+def test_exact_pair_and_ceiling_with_multiple_receiving_paths(
+    scale, obs_delta, receipt_delta, second_path, roster, verified, possible,
+):
+    expiry = 600 * scale
+    observation = 300 * scale + obs_delta
+    completion = expiry + receipt_delta
+    east = ReceiverReceiptEvidence(
+        "east", (ReceiptCopyEvidence("outcome", "copy", (observation, observation), (completion, completion)),),
+        ((observation, expiry + 1),),
+    )
+    # The west ledger runs two ticks ahead of UTC.
+    west_stop = expiry + 1 if second_path == "covered" else expiry
+    west = ReceiverReceiptEvidence(
+        "west", (), ((observation + 2, west_stop + 2),), ledger_clock_offset=(-2, -2),
+    )
+    current_copy = ReceiptCopyEvidence("current", "copy", (0, 0), (0, 0))
+    records = (
+        MultiReceiverRecordEvidence("current", 0, True, (ReceiverReceiptEvidence("east", (current_copy,)),), False),
+        MultiReceiverRecordEvidence("outcome", observation, True, (east, west), roster),
+    )
+    outcome = first_complete_receipt_across_receivers(
+        "outcome", observation, expiry, captured=True, receivers=(east, west), receiver_roster_complete=roster,
+    )
+    timing = delayed_pair_timing(
+        0, observation, 0, expiry + 1, current_bounds=(0, 0), outcome_bounds=outcome.first_bounds,
+        ticks_per_second=scale, exact_outcome=True,
+    )
+    assert timing.verified is verified
+    if obs_delta:
+        assert not timing.in_outcome_range and timing.outcome_receipt == "on_time"
+        assert delayed_pair_timing(
+            0, observation, 0, expiry + 1, current_bounds=(0, 0), outcome_bounds=outcome.first_bounds,
+            ticks_per_second=scale,
+        ).verified
+    if possible and not verified:
+        assert timing.in_outcome_range and timing.outcome_receipt == "unknown"
+    assert catalogued_arrival_capacity(
+        multi_receiver_arrival_envelopes(records), 0, expiry + 1,
+        catalogue_scope=((0, expiry + 1),), ticks_per_second=scale, exact_outcome=True,
+    ) == (int(possible), int(possible))
+
+
+def test_multi_receiver_envelopes_preserve_capture_and_catalogue_scope():
+    receivers = (ReceiverReceiptEvidence("east", (), ((0, 301),)),)
+    unknown_capture = MultiReceiverRecordEvidence("current", 0, None, receivers, False)
+    confirmed_gap = MultiReceiverRecordEvidence("outcome", 300, False, receivers, True)
+    records = (unknown_capture, confirmed_gap)
+    assert list(multi_receiver_arrival_envelopes(records)) == [ReceiptDelayEnvelope(0, 1, 0)]
+    for scope, expected in [(((0, 300),), (1, 1)), (((0, 601),), (0, 0))]:
+        assert catalogued_arrival_capacity(
+            multi_receiver_arrival_envelopes(records), 0, 601, catalogue_scope=scope, exact_outcome=True,
+        ) == expected
+
+
+def test_exact_outcome_can_arrive_on_time_while_current_validity_is_late():
+    records = (
+        MultiReceiverRecordEvidence("current", 0, True, (ReceiverReceiptEvidence(
+            "east", (ReceiptCopyEvidence("current", "copy", (0, 0), (23, 23)),), ((0, 24),),
+        ),), True),
+        MultiReceiverRecordEvidence("outcome", 300, True, (ReceiverReceiptEvidence(
+            "west", (ReceiptCopyEvidence("outcome", "copy", (323, 323), (323, 323)),), ((300, 324),),
+        ),), True),
+    )
+    envelopes = tuple(multi_receiver_arrival_envelopes(records))
+    assert envelopes == (ReceiptDelayEnvelope(0, 1, 23), ReceiptDelayEnvelope(300, 301, 323))
+    assert delayed_pair_timing(
+        0, 300, 0, 601, current_bounds=(23, 23), outcome_bounds=(323, 323), exact_outcome=True,
+    ) == (True, "late", "on_time")
+    assert catalogued_arrival_capacity(
+        envelopes, 0, 601, catalogue_scope=((0, 601),), exact_outcome=True,
+    ) == (0, 0)
+
+
+def test_multi_receiver_envelopes_reject_duplicate_original_ids_and_wrong_copies():
+    empty = (ReceiverReceiptEvidence("east", ()),)
+    gap = MultiReceiverRecordEvidence("id", 0, False, empty, True)
+    record = MultiReceiverRecordEvidence("id", 1, True, empty, True)
+    with pytest.raises(ValueError, match="unique source record ID"):
+        list(multi_receiver_arrival_envelopes((gap, record)))
+
+    with pytest.raises(ValueError, match="same source record"):
+        list(multi_receiver_arrival_envelopes((record._replace(receivers=(
+            ReceiverReceiptEvidence("east", (ReceiptCopyEvidence("other", "copy", (1, 1), (1, 1)),)),
+        )),)))
+
+
+@pytest.mark.parametrize("exact_outcome", (1, None, "true"))
+def test_delayed_pair_requires_a_boolean_exact_outcome_option(exact_outcome):
+    with pytest.raises(ValueError, match="boolean exact outcome requirement"):
+        delayed_pair_timing(0, 300, 0, 601, exact_outcome=exact_outcome)
 
 
 @pytest.mark.parametrize("horizon", [True, "1000", 1000.0])
