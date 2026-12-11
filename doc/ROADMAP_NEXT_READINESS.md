@@ -4863,3 +4863,49 @@ Verified the three capacity scenarios and nine CLI process cases, including alte
 日本語　Timmins CTMSの公開目録とSWOB仕様を確認した。DatamartとHPFXは同じ観測の公開経路で、保持は30日。余裕を含む32日をすべて有効・即時受信と仮定しても、訓練21日・開発46,060件が上限となる。長期の時別値では5分ちょうど後の観測がなく、上限は0件。元の締切時の有効性と経路別の初回完全受信を照合できる長期の公開経路は未確認。目録から固定上限を再現するCLIを追加し、関連テスト782件が通過した。観測本体は取得せず、既存の負の結果とテスト封印を維持した。
 
 简体中文　核对了 Timmins CTMS 的公开目录与 SWOB 规范。Datamart 与 HPFX 是同一观测的发布路径，保留期为 30 天。即使将含边界余量的 32 天全部视为有效且即时接收，拟合期上限为 21 天、开发期为 46,060 条。长期逐小时产品无法提供恰好五分钟后的观测，上限为零。尚未查实长期公开途径能关联原截止时有效性与各路径首次完整接收。新增基于目录复现固定上限的 CLI，782 项相关测试通过。未获取观测载荷，保留既有负面结果与测试封存。
+
+### Eidet Sphensor temperature and receipt provenance
+
+**Scope fixed before the capacity run.** Use public project reports, instrument documentation and release catalogues for one deployment and channel, COLLECTiEF Eidet Omsorgssenter (`B1`), Sphensor `22040215`, room air temperature. Use UTC `[2023-01-01, 2024-01-01)` for fit and `[2024-01-01, 2024-10-01)` for confirmation. Reserve October 1, 2024 onward. Record the selected serial's development extent as unknown unless a public device-specific inventory establishes it. Run the existing offline manifest CLI once with the documented evidence and once with continuous development coverage and immediate valid receipt assumed. Leave catalogue completeness unspecified and do not impose a regular grid on irregular native observation tags. Keep the exact +300-second result, +600-second inclusive receipt, split-contained expiry and 60-second cutoff spacing. Apply the same 270 outer dates, 180 valid fit dates, 70,212 development arrivals and both-class minima. Use no observation payloads, receiver logs, learning, scoring or sealed records.
+
+- **Native series and cutoff.** The project evaluated 40,561 temperature observations for serial `22040215` in a September–October 2022 sample. This predates both proposed splits. The project describes nominal minute transmissions with irregular raw timestamps. The architecture specifies the UTC measurement instant on the sensor-to-gateway and gateway-to-MQTT links. The manufacturer distinguishes configurable sampling from transmission. The deployed settings, measurement window, clock uncertainty and time at which value and validity were fixed for this serial during development remain unverified. Retain the original timestamps and values. The sample's aggregate statistics leave exact-state recurrence and contrasting histories unverified. [Project sample, pp. 97–98](https://collectief.geonardo.com/assets/content/publication/D5.2_CSTB.pdf#page=97) · [Architecture, pp. 69 and 73](https://collectief-project.eu/assets/content/publication/D3.1_Cluster-edge_archictectural_scheme.pdf#page=69) · [Instrument manual, p. 32](https://www.lsi-lastem.com/wp-content/uploads/INSTUM_04291_en_compressed.pdf#page=32)
+- **Validity, receipt and gaps.** The repository rows store sensor and gateway identifiers and a server arrival timestamp. Their measurement payload carries the observation timestamp and result. The database `Id` is a row key. The public specification leaves its link to a stable original record ID across gateways and retries unverified, along with first complete receipt, receiver-journal coverage and validity by the cutoff. The family manual documents dated local buffering during radio outages. The data paper documents losses from radio and power problems, timeline alignment and API extraction. These causes make a missing row ambiguous. Exact UTC intervals for capture gaps and for transfer loss for this serial remain unverified. [Repository schema, p. 86](https://collectief.geonardo.com/assets/content/publication/D5.2_CSTB.pdf#page=86) · [Instrument manual, p. 32](https://www.lsi-lastem.com/wp-content/uploads/INSTUM_04291_en_compressed.pdf#page=32) · [Data paper, pp. 10–12](https://re.public.polimi.it/retrieve/69e235c4-0b2d-489d-8a6e-747abb10feb8/COLLECTiEF%20dataset%20supporting%20thermal%2C%20air-quality%20and%20visual%20comfort%20assessments.pdf#page=10)
+- **Development isolation.** The project report documents a serial-specific endpoint with start and end dates. Current access, retention and exact date-filter semantics are unverified. The restricted IEQ release lists an aggregate period of 2022-08-31 through 2024-10-20 and requires an NDA. The paper describes zone-level UTC CSV exports with aligned timestamps and limited interpolation, without per-record receipt fields in the published layout. Neither the catalogue nor paper establishes this serial's particular 2023–2024 inventory or a native development-only export. The separate open BMS release packages its time series together in `data.zip`. A mapping from those values to original Sphensor records and their receipts was not established. [Serial query, pp. 88–89](https://collectief.geonardo.com/assets/content/publication/D5.2_CSTB.pdf#page=88) · [IEQ catalogue](https://zenodo.org/records/16810954) · [Zone CSV structure](https://re.public.polimi.it/retrieve/69e235c4-0b2d-489d-8a6e-747abb10feb8/COLLECTiEF%20dataset%20supporting%20thermal%2C%20air-quality%20and%20visual%20comfort%20assessments.pdf#page=6) · [BMS catalogue](https://zenodo.org/records/18370400)
+
+| Offline input | Outer UTC dates | Fit dates / cutoffs | Confirmation dates / cutoffs | Development cutoffs |
+| --- | ---: | ---: | ---: | ---: |
+| Documented metadata, device-specific UTC extent unresolved | — | — | — | — |
+| Conditional envelope, unrestricted tags and immediate valid receipt | 639 | 365 / 525,590 | 274 / 394,550 | 920,140 |
+
+🟢 [Done] The offline CLI left capacity unset for the documented metadata. The conditional envelope did not rule out the fixed numeric gates. Its per-class ceilings use the overall split capacities, so class counts, their dates, and matched histories at the same current state and in the same cutoff-known context remain unverified. An exact +300-second pair still depends on the original tags. **782 related tests passed.**
+
+Run the documented case with the following metadata. To reproduce the optimistic case, change the development entry's `utc_span` to `[1672531200, 1727740800]`. The sealed entry represents only the reservation within the advertised catalogue, and the policy keeps all later dates sealed. [Offline CLI](../scripts/eval/manifest_capacity_screen.py)
+
+```sh
+PYTHONPATH=src python3.10 -B -m scripts.eval.manifest_capacity_screen <<'JSON'
+{
+  "development": [{
+    "entry_id": "eidet-22040215",
+    "deployment_id": "COLLECTiEF:Eidet:22040215",
+    "channel_id": "air-temperature",
+    "utc_span": null
+  }],
+  "sealed": [{
+    "entry_id": "sealed-release-boundary",
+    "deployment_id": "COLLECTiEF:Eidet:22040215",
+    "channel_id": null,
+    "utc_span": [1727740800, 1729468800]
+  }],
+  "historical": [],
+  "fit_span": [1672531200, 1704067200],
+  "confirmation_span": [1704067200, 1727740800],
+  "catalogue_scope": []
+}
+JSON
+```
+
+⭕️ [Pending] Hold acquisition. The most useful follow-up is a dated inventory for this serial tied to its UTC clock and original measurement and status rules, alongside a native ID join covering retries and all eligible receiver paths. It must also establish a development-only date filter and identify intervals where the source and receiver ledgers are exhaustive. If the material establishes a minimum positive delay on every eligible current-record path, rerun the fixed cutoff check with that bound before any acquisition decision. Preserve all previous negative results and test seals.
+
+日本語　EidetのSphensor `22040215`の室温を公開資料で監査した。観測時刻、測定結果の状態、サーバー到着時刻を別々に記録する仕様と、機器番号・日付範囲で絞るAPI仕様を確認した。対象機器の開発期間中の目録、締切時に確定した有効性、経路別の初回完全受信と欠測の照合は未確認。即時有効受信を仮定した上限は訓練365日・開発920,140件で、実際の180有効日・70,212件、同一状態・文脈での履歴差と両クラスの支持は未確認。取得を保留し、旧来の負の結果とテスト封印を維持した。
+
+简体中文　依据公开资料审查了 Eidet 的 Sphensor `22040215` 室温序列。文档分别描述观测时标、测量状态和服务器到达时间，也规定按设备序列号及日期查询的接口。该设备在开发期的目录、截止时有效性，以及各路径首次完整接收与缺测之间的关联仍待确认。假设所有可用记录即时有效接收，上限为 365 个拟合日和 920,140 个开发截点。实际 180 个有效日、70,212 条到达，以及相同当前状态与上下文下的不同历史和两类支持仍未验证。暂缓获取，保留既有负面结果和测试封存。
