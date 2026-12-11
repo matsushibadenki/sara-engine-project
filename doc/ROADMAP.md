@@ -537,6 +537,16 @@ Phase 33 already exercised local coincidence and structured branches on designed
 
 简体中文　采用论文中的同系统对照作为设计参考，在当前状态和观测时已知的上下文相同的情况下，检查冻结表示是否保留历史差异，以及交换历史是否影响预测。在开发数据上固定匹配规则，选择匹配时不访问结果。标量对照采用同一诊断，优先确认独立任务成立，保留现有判定条件、负面结果和测试封存。
 
+#### Outcome-preserving changes to incidental cues
+
+🔴 [Later] StepJEPA's audit found that moving irrelevant branches in an earlier synthetic deduction generator sharply reduced several baselines' accuracy even though the correct answers stayed the same. Add this check to a future preregistered development-only synthetic control for the existing history comparison. Change one incidental cue, such as the position of an irrelevant event within the history, while keeping the exact current state, cutoff-known context, relevant history and delayed outcome fixed. Verify outcome invariance independently of the learner using the generator's rule. Balance the cue assignments across both classes and preserve the registered timing, history length and support requirements. [StepJEPA v3, Appendix F](https://arxiv.org/html/2611.40377v3)
+
+Compare frozen predictions and abstentions on each original and modified pair, then report these alongside the existing matched-history swaps that test sensitivity to relevant history. Give the event-driven scalar control the same inputs and conditions, and match actual local writes in the parent learning comparison. Use the diagnostic to flag possible cue dependence before interpreting synthetic gains. Qualifying the independent delayed-outcome task remains first. Preserve earlier negative results and all test seals.
+
+日本語　結果を変えない無関係な手掛かりだけを変え、予測や保留が動くかを開発用の合成対照で調べる。結果が変わらないことは生成規則で独立に確認し、両クラスで手掛かりを均衡させる。関係する履歴の交換とは別に報告し、イベント駆動スカラー対照にも同じ条件を適用する。独立課題を最優先とし、既存の負の結果とテスト封印を維持する。
+
+简体中文　在开发期的合成对照中，只改变不影响结果的无关线索，检查预测或暂不作答是否变化。用生成规则独立确认结果不变，并在两个类别中平衡线索分配。与交换相关历史的结果分别报告，事件驱动标量对照采用相同条件。优先确认独立任务成立，保留既有负面结果与测试封存。
+
 #### Order-sensitive state tracking
 
 Peng et al. compare cumulative multiplication in order-sensitive and commutative groups. Their RWKV-7 results motivate a test for state tracking under reordered events. The paper evaluates a matrix-valued recurrence with trained parameters, while the SARA diagnostic uses integer event symbols and ordered scalar transitions. The paper's performance figures apply to its own models and hardware. [RWKV-7, §§4.1, 7.6 and 8](https://arxiv.org/html/2503.14456v2#S7.SS6)
