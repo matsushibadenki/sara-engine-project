@@ -67,6 +67,32 @@ class MultiReceiverReceiptTiming(NamedTuple):
     first_copy: tuple[str, str] | None
 
 
+class NativeObservationEvidence(NamedTuple):
+    """One original revision with a source validity verdict and delivery evidence."""
+
+    series_id: str
+    receipt: MultiReceiverRecordEvidence
+    valid: bool | None
+
+
+class ExactPairReceiptTiming(NamedTuple):
+    exact_outcome_tick: bool
+    current: MultiReceiverReceiptTiming
+    outcome: MultiReceiverReceiptTiming
+    current_valid: bool | None
+    outcome_valid: bool | None
+
+    @property
+    def timely_valid_pair(self) -> bool:
+        return (
+            self.exact_outcome_tick
+            and self.current_valid is True
+            and self.outcome_valid is True
+            and self.current.deadline_timing == (True, "on_time")
+            and self.outcome.deadline_timing == (True, "on_time")
+        )
+
+
 class DelayedPairTiming(NamedTuple):
     in_outcome_range: bool
     current_receipt: ReceiptStatus
@@ -460,17 +486,23 @@ def multi_receiver_arrival_envelopes(
     for record in records:
         if type(record) is not MultiReceiverRecordEvidence:
             raise ValueError("Expected multi-receiver record evidence")
-        record_id, observation, captured, receivers, roster_complete = record
-        timing = first_complete_receipt_across_receivers(
-            record_id, observation, observation, captured=captured,
-            receivers=receivers, receiver_roster_complete=roster_complete,
-        )
+        record_id, observation = record.record_id, record.observation
+        timing = _multi_receiver_record_timing(record, observation)
         if record_id in seen:
             raise ValueError("Expected a unique source record ID in the catalogue")
         seen.add(record_id)
         earliest, _ = timing.first_bounds
         if earliest is not None:
             yield ReceiptDelayEnvelope(observation, observation + 1, earliest)
+
+
+def _multi_receiver_record_timing(
+    record: MultiReceiverRecordEvidence, deadline: int,
+) -> MultiReceiverReceiptTiming:
+    return first_complete_receipt_across_receivers(
+        record.record_id, record.observation, deadline, captured=record.captured,
+        receivers=record.receivers, receiver_roster_complete=record.receiver_roster_complete,
+    )
 
 
 def _utc_ledger_coverage(
@@ -548,6 +580,56 @@ def _record_deadline_timing(
     return RecordReceiptTiming(captured, "late" if bounds_by_copy else "missing")
 
 
+def exact_pair_receipt_timing(
+    current: NativeObservationEvidence,
+    outcome: NativeObservationEvidence,
+    split_start: int,
+    split_stop: int,
+    *,
+    ticks_per_second: int = 1,
+) -> ExactPairReceiptTiming:
+    """Check a same-series pair against the original +300 and +600 seconds.
+
+    The caller evidences the series identity, including the continuity epoch,
+    and binds the native validity verdict and all copies to the same original
+    revision. None means the validity verdict is unknown. A later revision or
+    retrospective quality flag cannot supply that verdict. Require independent
+    capture evidence in addition to a timely copy. A timely copy can witness
+    availability while the first copy's identity remains unknown.
+
+    This check covers the two named observations. Full-window coverage,
+    history, labels and support still require independent checks.
+    """
+    for evidence in (current, outcome):
+        if (type(evidence) is not NativeObservationEvidence
+                or type(evidence.receipt) is not MultiReceiverRecordEvidence):
+            raise ValueError("Expected native observation and receipt evidence")
+        if type(evidence.series_id) is not str or not evidence.series_id:
+            raise ValueError("Expected a nonempty source series ID")
+        if type(evidence.receipt.record_id) is not str or not evidence.receipt.record_id:
+            raise ValueError("Expected a nonempty source record ID")
+        if evidence.valid is not None and type(evidence.valid) is not bool:
+            raise ValueError("Expected boolean native validity or unknown validity")
+        if evidence.receipt.captured is False and evidence.valid is True:
+            raise ValueError("Valid observation conflicts with a certified observation gap")
+    if current.series_id != outcome.series_id:
+        raise ValueError("Current and outcome must name the same source series")
+    if current.receipt.record_id == outcome.receipt.record_id:
+        raise ValueError("Current and outcome must name distinct source records")
+
+    cutoff = current.receipt.observation
+    required_outcome, expiry = _delayed_pair_window(
+        cutoff, outcome.receipt.observation, split_start, split_stop, ticks_per_second,
+    )
+    return ExactPairReceiptTiming(
+        outcome.receipt.observation == required_outcome,
+        _multi_receiver_record_timing(current.receipt, cutoff),
+        _multi_receiver_record_timing(outcome.receipt, expiry),
+        current.valid,
+        outcome.valid,
+    )
+
+
 def delayed_pair_timing(
     current: int,
     outcome: int,
@@ -569,24 +651,29 @@ def delayed_pair_timing(
     With exact_outcome, only the observation at +300 seconds is eligible.
     Both modes keep the inclusive +600-second receipt deadline.
     """
-    if any(type(value) is not int for value in (current, outcome, split_start, split_stop)):
-        raise ValueError("Expected exact integer event times and split boundaries")
     if type(exact_outcome) is not bool:
         raise ValueError("Expected a boolean exact outcome requirement")
-    ticks_per_second = positive_integer(ticks_per_second)
-    expiry = current + OUTCOME_EXPIRY * ticks_per_second
-    if not (split_start <= current and expiry < split_stop and split_start <= outcome < split_stop):
-        raise ValueError("Events and the inclusive outcome window must stay inside one split")
-
+    first_outcome_tick, expiry = _delayed_pair_window(current, outcome, split_start, split_stop, ticks_per_second)
     current_status = _event_receipt_status(current, current, current_bounds)
     outcome_status = _event_receipt_status(outcome, expiry, outcome_bounds)
-    first_outcome_tick = current + MIN_OUTCOME_DELAY * ticks_per_second
     last_outcome_tick = first_outcome_tick if exact_outcome else expiry
     return DelayedPairTiming(
         first_outcome_tick <= outcome <= last_outcome_tick,
         current_status,
         outcome_status,
     )
+
+
+def _delayed_pair_window(
+    current: int, outcome: int, split_start: int, split_stop: int, ticks_per_second: int,
+) -> tuple[int, int]:
+    if any(type(value) is not int for value in (current, outcome, split_start, split_stop)):
+        raise ValueError("Expected exact integer event times and split boundaries")
+    ticks_per_second = positive_integer(ticks_per_second)
+    expiry = current + OUTCOME_EXPIRY * ticks_per_second
+    if not (split_start <= current and expiry < split_stop and split_start <= outcome < split_stop):
+        raise ValueError("Events and the inclusive outcome window must stay inside one split")
+    return current + MIN_OUTCOME_DELAY * ticks_per_second, expiry
 
 
 def _event_receipt_status(

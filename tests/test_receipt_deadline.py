@@ -5,11 +5,13 @@ import pytest
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope, catalogued_arrival_capacity
 from sara_engine.evaluation.receipt_deadline import (
     MultiReceiverRecordEvidence,
+    NativeObservationEvidence,
     ReceiptCopyEvidence,
     ReceiptRecordEvidence,
     ReceiverReceiptEvidence,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
+    exact_pair_receipt_timing,
     first_complete_receipt_across_receivers,
     first_complete_receipt_timing,
     integration_receipt_timing,
@@ -434,6 +436,20 @@ def test_exact_pair_and_ceiling_with_multiple_receiving_paths(
         ticks_per_second=scale, exact_outcome=True,
     )
     assert timing.verified is verified
+    current_evidence, outcome_evidence = (
+        NativeObservationEvidence("site:sensor:epoch", record, True) for record in records
+    )
+    joined = exact_pair_receipt_timing(
+        current_evidence, outcome_evidence, 0, expiry + 1, ticks_per_second=scale,
+    )
+    assert joined.timely_valid_pair is verified
+    assert joined.exact_outcome_tick is timing.in_outcome_range
+    assert joined.current.deadline_timing == (True, "on_time")
+    assert joined.current.first_copy is None  # Known timely copy, incomplete roster.
+    assert joined.outcome == outcome
+    assert joined.outcome.first_copy == (
+        ("east", "copy") if second_path == "covered" and roster and not receipt_delta else None
+    )
     if obs_delta:
         assert not timing.in_outcome_range and timing.outcome_receipt == "on_time"
         assert delayed_pair_timing(
@@ -474,6 +490,11 @@ def test_exact_outcome_can_arrive_on_time_while_current_validity_is_late():
     assert delayed_pair_timing(
         0, 300, 0, 601, current_bounds=(23, 23), outcome_bounds=(323, 323), exact_outcome=True,
     ) == (True, "late", "on_time")
+    current, outcome = (NativeObservationEvidence("site:sensor:epoch", record, True) for record in records)
+    joined = exact_pair_receipt_timing(current, outcome, 0, 601)
+    assert joined.current.deadline_timing == (True, "late")
+    assert joined.outcome.deadline_timing == (True, "on_time")
+    assert not joined.timely_valid_pair
     assert catalogued_arrival_capacity(
         envelopes, 0, 601, catalogue_scope=((0, 601),), exact_outcome=True,
     ) == (0, 0)
@@ -490,6 +511,87 @@ def test_multi_receiver_envelopes_reject_duplicate_original_ids_and_wrong_copies
         list(multi_receiver_arrival_envelopes((record._replace(receivers=(
             ReceiverReceiptEvidence("east", (ReceiptCopyEvidence("other", "copy", (1, 1), (1, 1)),)),
         )),)))
+
+
+@pytest.fixture
+def native_pair():
+    def observation(record_id, tick, completion):
+        paths = (ReceiverReceiptEvidence(
+            "receiver", (ReceiptCopyEvidence(record_id, "copy", (tick, tick), (completion, completion)),),
+            ((tick, completion + 1),),
+        ),)
+        return NativeObservationEvidence(
+            "site:sensor:epoch", MultiReceiverRecordEvidence(record_id, tick, True, paths, True), True,
+        )
+
+    return observation("current", 0, 0), observation("outcome", 300, 600)
+
+
+@pytest.mark.parametrize("valid,captured", [(False, True), (None, True), (True, None)])
+@pytest.mark.parametrize("side", ["current", "outcome"])
+def test_exact_pair_requires_confirmed_capture_and_positive_native_validity(native_pair, valid, captured, side):
+    current, outcome = native_pair
+    original = current if side == "current" else outcome
+    changed = original._replace(valid=valid, receipt=original.receipt._replace(captured=captured))
+    pair = (changed, outcome) if side == "current" else (current, changed)
+    timing = exact_pair_receipt_timing(*pair, 0, 601)
+    assert timing.exact_outcome_tick
+    assert getattr(timing, side).deadline_timing == (captured, "on_time")
+    assert getattr(timing, side + "_valid") is valid
+    assert not timing.timely_valid_pair
+
+
+@pytest.mark.parametrize("captured", [True, False, None])
+def test_exact_pair_separates_missing_receipt_from_observation_gap(native_pair, captured):
+    current, outcome = native_pair
+    empty_receiver = outcome.receipt.receivers[0]._replace(copies=())
+    outcome = outcome._replace(
+        valid=None, receipt=outcome.receipt._replace(captured=captured, receivers=(empty_receiver,)),
+    )
+    timing = exact_pair_receipt_timing(current, outcome, 0, 601)
+    assert timing.outcome.deadline_timing == (captured, "missing")
+    assert timing.outcome.first_copy is None
+    assert not timing.timely_valid_pair
+
+
+def test_exact_pair_cannot_complete_value_and_verdict_using_different_copies(native_pair):
+    current, outcome = native_pair
+    split_copies = (
+        ReceiverReceiptEvidence("east", (ReceiptCopyEvidence("outcome", "value", (300, 300), (601, 601)),),
+                                ((300, 602),)),
+        ReceiverReceiptEvidence("west", (ReceiptCopyEvidence("outcome", "validity", (601, 601), (300, 300)),),
+                                ((300, 602),)),
+    )
+    outcome = outcome._replace(receipt=outcome.receipt._replace(receivers=split_copies))
+    assert exact_pair_receipt_timing(current, outcome, 0, 601).outcome.deadline_timing == (True, "late")
+
+
+def test_exact_pair_rejects_mismatched_source_series_and_record_ids(native_pair):
+    current, outcome = native_pair
+    with pytest.raises(ValueError, match="same source series"):
+        exact_pair_receipt_timing(current, outcome._replace(series_id="site:sensor:replacement"), 0, 601)
+    with pytest.raises(ValueError, match="distinct source records"):
+        exact_pair_receipt_timing(
+            current, outcome._replace(receipt=outcome.receipt._replace(record_id="current")), 0, 601,
+        )
+    wrong_copy = ReceiptCopyEvidence("current", "copy", (300, 300), (600, 600))
+    receiver = outcome.receipt.receivers[0]._replace(copies=(wrong_copy,))
+    with pytest.raises(ValueError, match="same source record"):
+        exact_pair_receipt_timing(
+            current, outcome._replace(receipt=outcome.receipt._replace(receivers=(receiver,))), 0, 601,
+        )
+
+
+def test_exact_pair_rejects_invalid_native_evidence_and_split_end(native_pair):
+    current, outcome = native_pair
+    with pytest.raises(ValueError, match="boolean native validity"):
+        exact_pair_receipt_timing(current._replace(valid=1), outcome, 0, 601)
+    with pytest.raises(ValueError, match="certified observation gap"):
+        exact_pair_receipt_timing(
+            current._replace(receipt=current.receipt._replace(captured=False)), outcome, 0, 601,
+        )
+    with pytest.raises(ValueError, match="inside one split"):
+        exact_pair_receipt_timing(current, outcome, 0, 600)
 
 
 @pytest.mark.parametrize("exact_outcome", (1, None, "true"))
