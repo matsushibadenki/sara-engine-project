@@ -663,6 +663,16 @@ The paper evaluates population search with global response-level rewards on GPU-
 
 简体中文：在局部状态副本上配对比较编辑效果，分别验证故障恢复与完好状态的改进。将可用随机种子重现的分支局部状态离线搜索列为后续候选。
 
+#### Fixed and recent references for local-update evaluation
+
+🔴 [Later] Maeda's MeJA preprint uses an initial reference for behavior it aims to preserve and a moving reference for decisions it allows to adapt. Use this distinction in a future preregistered, read-only evaluation of local updates. Freeze supported, unchanged dependencies and their pre-change reference before replay. At fixed checkpoints, report per-dependency probability error and retention against that reference, including rare supported histories. On changed dependencies, report delayed-outcome error and recovery against the existing outcome and time criteria. Also report changes since the previous scheduled checkpoint on matched examples. Small changes between adjacent checkpoints can accumulate, so keep the original reference visible throughout. [MeJA preprint, §§2.2, 3.4 and 5](https://github.com/AwakeningOS/meja/blob/main/paper/paper_en.md) · [Existing recovery and retention evidence](SPARSE_ROUTE_MEMORY_FACTORIAL_V4.md)
+
+Give the event-driven scalar control the same cases, delayed outcomes, checkpoints and actual local-write budget. Keep the diagnostic separate from candidate selection and scoring during learning. The preprint reports GPU-based Transformer post-training, with single-seed long runs and an official Instruct comparison trained on a different corpus. Use the evaluation idea within SARA's existing CPU-local design. Qualify the independent task first and preserve the causal gates, historical failures, negative results and test seals.
+
+日本語　MeJAの固定基準と移動基準を参考に、変化していない依存関係は更新前からの累積劣化を、変化した依存関係は遅延結果に対する回復を調べる。直前のチェックポイントとの差も記録し、小さな変化の積み重ねを見逃さない。診断は学習時の選択から分離し、イベント駆動スカラー対照にも同じ入力・遅延結果・実更新回数を適用する。独立課題の成立確認を最優先とし、既存の因果判定条件・失敗・負の結果・テスト封印を維持する。
+
+简体中文　参考 MeJA 的固定与滚动基准。对未变化的依赖检查相对于更新前的累积退化，对发生变化的依赖按延迟结果检查恢复。另行记录与上一个检查点的差异，以发现逐步累积的变化。诊断独立于学习时的候选选择，事件驱动标量对照使用相同输入、延迟结果和实际更新次数。优先确认独立任务成立，保留现有因果判定门槛、失败、负面结果及测试封存。
+
 ### Read-only comparison of local route state
 
 🔴 [Later] Theta's model comparisons motivate separating similarity in stored state from agreement in behavior. Use a separately registered, read-only audit of saved development snapshots to check whether a comparison based on local counts can miss consequential differences. Keep the values typed and bound to the route role, schema, and receipt boundary. Compare a counts-only summary with the exact recorded fields, including allocation and any recorded history or eligibility. Preserve the distinction between an unallocated key and allocated zero counts. [Theta, §§5.1–5.3](https://weightspacelabs.ai/theta/#results) · [Existing snapshot contract](../src/sara_engine/evaluation/route_snapshot_contract.py)
