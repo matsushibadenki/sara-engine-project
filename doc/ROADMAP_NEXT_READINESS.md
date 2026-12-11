@@ -4797,3 +4797,17 @@ Hand-defined cases reproduced the distinctions above. Both interval roles matche
 日本語　開発候補の公開目録を、元の機器・チャネル・UTC区間で照合する事前チェックを追加した。別配布版の重複候補、同じ設置機器の封印区間との重なり、既調査の設置機器の再利用、由来が不明な項目を報告する。結果は提出した目録の範囲に限られる。関連テスト754件が通過し、独立課題の成立条件・負の結果・テスト封印を維持した。
 
 简体中文　新增预检查，按原始部署、通道与 UTC 区间核对开发候选的公开目录。它报告不同发布版可能重叠、同一部署与封存区间重叠、复用既有部署及来源不明的条目。结果只适用于所提交的目录。754 项相关测试通过，保留独立任务条件、负面结果与测试封存。
+
+### Exact capacity screening from a development manifest
+
+**Verification contract before implementation.** Connect the native source preflight to the existing exact-outcome calendar and fixed numeric gates. Use hand-defined catalogue metadata for one underlying deployment and channel. Run the lineage preflight before calculating capacity. If it reports overlap, historical reuse or unknown identity or extent, retain those findings and leave the capacity unset. On a clear manifest, keep fit and confirmation disjoint and chronological. Allow an extent that crosses their common boundary if the entire extent is in development. Reject any development extent or catalogue scope that exceeds the registered development windows.
+
+Maintain a separate, explicit set of UTC intervals where the inventory is evidenced exhaustive. Outside that scope, keep all otherwise admissible observations possible. Inside it, supply the published native extents as optimistic immediate-receipt envelopes. Apply the exact same-series +300-second result, +600-second inclusive receipt and split-contained expiry, with 60-second cutoff spacing and an optional evidenced shared reporting grid. Count UTC dates separately and apply the existing 270/180-date, 70,212-arrival and both-class minima. The output is a conditional upper bound. Source receipts, as-of validity, history and observed class support still require their own evidence. No acquisition, sealed access, learning, scoring or change to prior outcomes is authorized.
+
+🟢 [Done] Implemented `screen_manifest_capacity` as the metadata screening entry point. It exposes the lineage findings and runs the numeric gate only on a clear one-series manifest. It partitions eligible extents and catalogue scope across the original splits, keeps expiry inside each split and counts each UTC date once in the combined calendar bound. A regular grid can restrict both current and result tags when independently evidenced for the whole proposed development period. The planner still needs separate evidence of timely valid receipt and observed support. [Implementation](../src/sara_engine/evaluation/manifest_capacity_screen.py)
+
+Verified that a five-minute grid in the 270-day synthetic case leaves at most 77,756 development cutoffs, while a 70-second grid has zero exact +300-second pairs. One uninspected outcome tick preserves a possible cutoff that an exhaustive inventory can exclude. An isolated arithmetic replay of the previously published Plochingen envelope without new catalogue or payload access reproduced 148 fit dates, 234,700 total development cutoffs and exclusion by the date gates. **773 related tests passed.** Keep the existing negative results and test seals. [Synthetic checks](../tests/test_manifest_capacity_screen.py) · [Prior Plochingen result](#fnet-charleston-762-and-plochingen-mains-frequency-receipt-screen)
+
+日本語　原記録の目録照合と、5分ちょうど後の結果を使う固定上限を接続した。目録の重複や由来が未解決なら数値判定を保留し、完全性の裏づけがない区間は欠測扱いしない。合成検証と既存Plochingenの判定再現を行い、関連テスト773件が通過した。既存条件・負の結果・テスト封印を維持した。
+
+简体中文　将原始记录目录核查与恰好五分钟后的结果容量上限接通。目录重叠或来源未解决时暂缓数值判定，缺少完整性证据的区间保留观测可能性。通过合成验证，复现 Plochingen 的既有判断，773 项相关测试通过。保留既有条件、负面结果与测试封存。
