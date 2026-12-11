@@ -1,0 +1,89 @@
+import json
+import subprocess
+import sys
+
+import pytest
+
+
+@pytest.fixture
+def manifest():
+    return {
+        "development": [{
+            "entry_id": "candidate",
+            "deployment_id": "deployment",
+            "channel_id": "channel",
+            "utc_span": [0, 1202],
+        }],
+        "sealed": [],
+        "historical": [],
+        "fit_span": [0, 601],
+        "confirmation_span": [601, 1202],
+        "catalogue_scope": [[0, 1202]],
+    }
+
+
+def _run(document):
+    return subprocess.run(
+        [sys.executable, "-B", "-m", "scripts.eval.manifest_capacity_screen"],
+        input=document, text=True, capture_output=True, check=False,
+    )
+
+
+def test_cli_reports_limited_capacity_and_fixed_gates(manifest):
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    assert result.stderr == ""
+    report = json.loads(result.stdout)
+    assert report["lineage"]["status"] == "clear_in_manifest"
+    capacity = report["immediate_receipt_capacity"]
+    assert capacity["fit"] == capacity["confirmation"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["status"] == "excluded"
+    assert {"condition": "development_arrivals", "ceiling": 2, "minimum": 70_212} in capacity["checks"]
+
+
+@pytest.mark.parametrize("case", ["alias", "seal", "unknown"])
+def test_cli_reports_lineage_holds_without_numeric_capacity(manifest, case):
+    candidate = manifest["development"][0]
+    if case == "alias":
+        manifest["development"].append(dict(candidate, entry_id="mirror", utc_span=[0, 300]))
+    elif case == "seal":
+        manifest["sealed"].append(dict(candidate, entry_id="seal", channel_id=None, utc_span=[1201, 1300]))
+    else:
+        candidate["deployment_id"] = None
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    assert report["immediate_receipt_capacity"] is None
+    details = report["lineage"]
+    if case == "alias":
+        assert details["development_overlaps"] == [{
+            "development_entry": "candidate", "other_entry": "mirror", "utc_span": [0, 300],
+        }]
+    elif case == "seal":
+        assert details["sealed_overlaps"] == [{
+            "development_entry": "candidate", "other_entry": "seal", "utc_span": [1201, 1202],
+        }]
+    else:
+        assert details["status"] == "unresolved"
+        assert details["unresolved_entries"] == ["candidate"]
+
+
+@pytest.mark.parametrize("case", ["json", "duplicate", "scope", "boolean", "inventory"])
+def test_cli_rejects_malformed_metadata(manifest, case):
+    if case == "json":
+        data = "{"
+    elif case == "duplicate":
+        data = '{"historical":[],' + json.dumps(manifest)[1:]
+    elif case == "scope":
+        del manifest["catalogue_scope"]
+        data = json.dumps(manifest)
+    elif case == "boolean":
+        manifest["fit_span"][0] = False
+        data = json.dumps(manifest)
+    else:
+        manifest["development"] = ["unexpected"]
+        data = json.dumps(manifest)
+    result = _run(data)
+    assert result.returncode == 2
+    assert "error:" in result.stderr
+    assert result.stdout == ""

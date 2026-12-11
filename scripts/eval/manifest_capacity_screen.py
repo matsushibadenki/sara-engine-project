@@ -1,0 +1,100 @@
+"""Screen one exact-outcome source manifest from JSON on standard input."""
+
+import argparse
+import json
+import sys
+
+from sara_engine.evaluation.manifest_capacity_screen import screen_manifest_capacity
+from sara_engine.evaluation.source_lineage import NativeSourceExtent
+
+
+REQUIRED_FIELDS = {
+    "development", "sealed", "historical", "fit_span", "confirmation_span", "catalogue_scope",
+}
+OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid"}
+EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
+
+
+def _unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON keys are not allowed")
+        result[key] = value
+    return result
+
+
+def _array(value):
+    if type(value) is not list:
+        raise ValueError("Expected a JSON array")
+    return value
+
+
+def _interval(value):
+    values = _array(value)
+    if len(values) != 2 or any(type(tick) is not int for tick in values):
+        raise ValueError("Expected a pair of exact integer ticks")
+    return values[0], values[1]
+
+
+def _inventory(records):
+    for record in _array(records):
+        if type(record) is not dict or record.keys() != EXTENT_FIELDS:
+            raise ValueError("Expected entry_id, deployment_id, channel_id and utc_span on each extent")
+        span = record["utc_span"]
+        yield NativeSourceExtent(
+            record["entry_id"], record["deployment_id"], record["channel_id"],
+            None if span is None else _interval(span),
+        )
+
+
+def _evaluate(document):
+    if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
+        raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
+    grid = document.get("cutoff_grid")
+    report = screen_manifest_capacity(
+        development=_inventory(document["development"]),
+        sealed=_inventory(document["sealed"]),
+        historical=_inventory(document["historical"]),
+        fit_span=_interval(document["fit_span"]),
+        confirmation_span=_interval(document["confirmation_span"]),
+        catalogue_scope=tuple(_interval(span) for span in _array(document["catalogue_scope"])),
+        ticks_per_second=document.get("ticks_per_second", 1),
+        cutoff_grid=None if grid is None else _interval(grid),
+    )
+    lineage = report.lineage
+    capacity = None
+    if report.gates is not None:
+        assert report.fit is not None and report.confirmation is not None
+        capacity = {
+            "fit": report.fit._asdict(),
+            "confirmation": report.confirmation._asdict(),
+            "status": report.gates.status,
+            "checks": [check._asdict() for check in report.gates.checks],
+        }
+    return {
+        "lineage": {
+            "status": lineage.status,
+            "development_overlaps": [overlap._asdict() for overlap in lineage.development_overlaps],
+            "sealed_overlaps": [overlap._asdict() for overlap in lineage.sealed_overlaps],
+            "reused_deployments": lineage.reused_deployments,
+            "unresolved_entries": lineage.unresolved_entries,
+        },
+        "immediate_receipt_capacity": capacity,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    try:
+        document = json.load(sys.stdin, object_pairs_hook=_unique_keys)
+        result = _evaluate(document)
+    except ValueError as error:
+        parser.error(str(error))
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

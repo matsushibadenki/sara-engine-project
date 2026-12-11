@@ -4811,3 +4811,55 @@ Verified that a five-minute grid in the 270-day synthetic case leaves at most 77
 日本語　原記録の目録照合と、5分ちょうど後の結果を使う固定上限を接続した。目録の重複や由来が未解決なら数値判定を保留し、完全性の裏づけがない区間は欠測扱いしない。合成検証と既存Plochingenの判定再現を行い、関連テスト773件が通過した。既存条件・負の結果・テスト封印を維持した。
 
 简体中文　将原始记录目录核查与恰好五分钟后的结果容量上限接通。目录重叠或来源未解决时暂缓数值判定，缺少完整性证据的区间保留观测可能性。通过合成验证，复现 Plochingen 的既有判断，773 项相关测试通过。保留既有条件、负面结果与测试封存。
+
+### Timmins CTMS minute temperature and offline manifest screen
+
+**Scope fixed before the capacity run.** Screen one new station and one prospective field, ECCC Timmins Climate `CTMS` / `6078282` / WMO `71193` and the SWOB AUTO-minute air temperature `air_temp` only. Treat MSC Datamart and HPFX as routes for the same deployment. Use UTC `[2026-11-10, 2026-12-01)` for fit and `[2026-12-01, 2026-12-12)` for confirmation as a generous 32-date envelope for the documented one-shot 30-day public retention at the audit date. Seal December 12 onward in this audit. The extra dates are allowance for retention and day boundaries, with no observed coverage inferred. Use no observation payloads, previews, receiver logs or sealed records. Compare unrestricted tags with immediate availability, a conditional native minute grid, and a separate conditional hourly-only grid for the archived product. Keep the exact +300-second outcome, +600-second expiry, 60-second spacing, 270 outer dates, 180 valid fit dates, 70,212 development cutoffs and both-class minima.
+
+**CLI verification contract.** Read a single metadata JSON object from standard input and print its lineage result and conditional capacity as JSON. Reuse the existing manifest screen. Preserve a numeric hold when the screen finds overlapping exports, a sealed conflict or unverified ancestry. Require explicit catalogue scope and the three manifest roles. Invalid JSON, duplicate keys and malformed metadata produce an input error. The CLI reads no paths or URLs and never authorizes acquisition.
+
+#### Public evidence
+
+- **Station and native time.** The MSC station list links `CTMS` to Timmins Climate, Climate ID `6078282`, WMO `71193` and the MSC automatic network. The SWOB filename gives an observation minute in UTC and distinguishes the original file from later corrections. The product guide defines `samplingTime` and the separate DMS generation `resultTime`. The minutely schema example defines `air_temp` as a one-minute average with one decimal place. The guide also allows a published official temperature assembled from multiple sensors. Station-specific instrument continuity, the exact averaging edge at the original CTMS UTC tag and availability of the value and original validity verdict by that cutoff remain unverified. Native decimal values can recur. Exact-state recurrence with opposing histories and both future classes still requires development evidence. [Station list](https://dd.weather.gc.ca/today/observations/doc/swob-xml_station_list.csv) · [SWOB filename convention](https://eccc-msc.github.io/open-data/msc-data/obs_station/readme_obs_insitu_swobdatamart_en/) · [SWOB guide, §§4.2, 4.4, 4.7 and 5.10](https://dd.weather.gc.ca/today/observations/doc/SWOB-ML_Product_User_Guide_v8.17_e.pdf)
+- **Validity and reception.** The guide defines optional `qa_summary` and `data_flag` fields for quality, missingness, estimates and incomplete derivation. An absent flag does not establish valid capture at the cutoff. The product URI distinguishes an original report from a corrected one using station, reported time, revision and frequency. MSC uses Sarracenia to announce file availability. Its generic specification distinguishes publication time from transfer and describes optional receiver completion telemetry with a file identity. The public sources reviewed do not establish the CTMS logger's native ID join to first complete receipt on every eligible path, or the historical coverage of those logs. An absent filename or an archive modification time cannot distinguish an observation gap from failed transfer or filtering. [SWOB guide, §§4.4–4.7](https://dd.weather.gc.ca/today/observations/doc/SWOB-ML_Product_User_Guide_v8.17_e.pdf#page=34) · [Datamart notification service](https://eccc-msc.github.io/open-data/msc-datamart/readme_en/) · [Sarracenia notification and report specification](https://metpx.github.io/sarracenia/Reference/sr_post.7.html)
+- **Date isolation and inventory.** Datamart permits selecting a station and UTC date. The operator states a rolling 30-day retention period for Datamart and HPFX, and GeoMet advertises the last 30 days of real-time surface observations. On 2026-12-11 UTC the selected CTMS date directory returned HTTP 404 for November 10 and HTTP 200 for November 11, November 12, December 1 and December 10. Two HTML indices listed 1,440 distinct original AUTO-minute filenames on November 11 and 1,415 on December 10. These are filename counts. Leave completeness scope unset for the calculation. The separate long-running National Climate Archive publicly offers hourly observations. No date-selective archived export of the original long-running minute stream and matching receiver journals was found. The hourly climate product cannot supply the required +300-second tag under its documented hourly schedule. [Retention policy](https://eccc-msc.github.io/open-data/msc-datamart/readme_en/) · [GeoMet observation availability](https://eccc-msc.github.io/open-data/msc-data/obs_station/readme_obs_insitu_en/) · [CTMS November 11 index](https://dd.weather.gc.ca/20261111/WXO-DD/observations/swob-ml/20261111/CTMS/) · [CTMS December 10 index](https://dd.weather.gc.ca/20261210/WXO-DD/observations/swob-ml/20261210/CTMS/) · [Historical hourly specification](https://www.canada.ca/en/environment-climate-change/services/climate-change/canadian-centre-climate-services/display-download/technical-documentation-hourly-data.html)
+
+| Conditional observation schedule | Outer UTC dates | Fit dates / cutoffs | Confirmation dates / cutoffs | Development cutoffs |
+| --- | ---: | ---: | ---: | ---: |
+| Public rolling window, unrestricted tags or one-minute grid, immediate receipt | 32 | 21 / 30,230 | 11 / 15,830 | 46,060 |
+| Hourly-only climate product on the same outer envelope, immediate receipt | 32 | 0 / 0 | 0 / 0 | 0 |
+
+The public rolling route falls below the 270 outer dates, 180 fit dates and 70,212 total cutoffs even under generous assumptions. Moving the split inside the same 32 dates cannot meet 180 fit dates. The hourly case has no exact outcome for either class even over a longer period on that lattice. Neither calculation establishes actual class support. Hold CTMS acquisition and require a longer development-only minute archive with native UTC, contemporaneous validity, coverage and full-receipt evidence before reconsidering it. Preserve FNET and earlier holds, all negative results and test seals.
+
+#### Reproducing the optimistic ceiling
+
+🟢 [Done] The offline CLI returns the lineage status and either a numeric result or a null capacity when provenance is unresolved. A successful process exit means valid input and a report, and the report carries the research disposition. The following input grants the candidate the whole outer envelope as an assumption. It declares empty completeness scope and uses the seal boundary without reading any sealed data. Add `"cutoff_grid": [0, 60]` or `[0, 3600]` to the object to reproduce the two grid calculations. [CLI](../scripts/eval/manifest_capacity_screen.py) · [Process tests](../tests/test_manifest_capacity_cli.py)
+
+```sh
+PYTHONPATH=src python3.10 -B -m scripts.eval.manifest_capacity_screen <<'JSON'
+{
+  "development": [{
+    "entry_id": "swob-retention-envelope",
+    "deployment_id": "ECCC:6078282",
+    "channel_id": "AUTO-minute:air_temp",
+    "utc_span": [1794268800, 1797033600]
+  }],
+  "sealed": [{
+    "entry_id": "test-reservation-boundary",
+    "deployment_id": "ECCC:6078282",
+    "channel_id": null,
+    "utc_span": [1797033600, 1797120000]
+  }],
+  "historical": [],
+  "fit_span": [1794268800, 1796083200],
+  "confirmation_span": [1796083200, 1797033600],
+  "catalogue_scope": []
+}
+JSON
+```
+
+Verified the three capacity scenarios and nine CLI process cases, including alternate exports, sealed overlap, unknown lineage and duplicate JSON keys. **782 related tests passed.** No observation or receiver payload was obtained.
+
+日本語　Timmins CTMSの公開目録とSWOB仕様を確認した。DatamartとHPFXは同じ観測の公開経路で、保持は30日。余裕を含む32日をすべて有効・即時受信と仮定しても、訓練21日・開発46,060件が上限となる。長期の時別値では5分ちょうど後の観測がなく、上限は0件。元の締切時の有効性と経路別の初回完全受信を照合できる長期の公開経路は未確認。目録から固定上限を再現するCLIを追加し、関連テスト782件が通過した。観測本体は取得せず、既存の負の結果とテスト封印を維持した。
+
+简体中文　核对了 Timmins CTMS 的公开目录与 SWOB 规范。Datamart 与 HPFX 是同一观测的发布路径，保留期为 30 天。即使将含边界余量的 32 天全部视为有效且即时接收，拟合期上限为 21 天、开发期为 46,060 条。长期逐小时产品无法提供恰好五分钟后的观测，上限为零。尚未查实长期公开途径能关联原截止时有效性与各路径首次完整接收。新增基于目录复现固定上限的 CLI，782 项相关测试通过。未获取观测载荷，保留既有负面结果与测试封存。
