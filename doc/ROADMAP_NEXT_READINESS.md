@@ -4909,3 +4909,57 @@ JSON
 日本語　EidetのSphensor `22040215`の室温を公開資料で監査した。観測時刻、測定結果の状態、サーバー到着時刻を別々に記録する仕様と、機器番号・日付範囲で絞るAPI仕様を確認した。対象機器の開発期間中の目録、締切時に確定した有効性、経路別の初回完全受信と欠測の照合は未確認。即時有効受信を仮定した上限は訓練365日・開発920,140件で、実際の180有効日・70,212件、同一状態・文脈での履歴差と両クラスの支持は未確認。取得を保留し、旧来の負の結果とテスト封印を維持した。
 
 简体中文　依据公开资料审查了 Eidet 的 Sphensor `22040215` 室温序列。文档分别描述观测时标、测量状态和服务器到达时间，也规定按设备序列号及日期查询的接口。该设备在开发期的目录、截止时有效性，以及各路径首次完整接收与缺测之间的关联仍待确认。假设所有可用记录即时有效接收，上限为 365 个拟合日和 920,140 个开发截点。实际 180 个有效日、70,212 条到达，以及相同当前状态与上下文下的不同历史和两类支持仍未验证。暂缓获取，保留既有负面结果和测试封存。
+
+### Eidet record ID follow-up and Sensor.Community 22582 screen
+
+**Scope fixed before the capacity run.** Keep Eidet `22040215` temperature fit in 2023 UTC, confirmation from January through September 2024 UTC, and the October 2024 onward seal. Compare the public results index, reports, measurement protocol and public catalogue responses for a dated device inventory, native ID, original validity decision and first complete receipt on each path. If the join is unverified, screen Sensor.Community's Bosch BME280 `22582` temperature alone as an unrelated deployment. Assign UTC 2023 to fit, UTC 2024 to confirmation and reserve 2025 onward. Check dated metadata using at most one file-header request on the first day of each development month and the last day of each year, with at most one retry per transient failure. Use the 26 header dates only as catalogue evidence. For the alternate stream allow unrestricted native tags and grant immediate receipt throughout the development envelope. Also evaluate an exact 145-second grid conditionally, without assigning this configuration to `22582`. Use the existing 60-second cutoff spacing, exact +300-second outcome, +600-second receipt, split-contained expiry, 270 outer calendar dates, 180 valid fit dates, 70,212 arrivals and both-class minima. Do not access measurement bodies or sealed records. Retain all earlier negative results.
+
+#### Eidet device inventory and transport identification
+
+- The public IEQ record response lists no accessible file entries, and its file-list endpoint returned HTTP 403. The paper describes a building JSON file, a Brick graph and a path manifest inside the restricted distribution. Its public figure illustrates the path layout. It supplies no dated coverage for `22040215` from January 2023 through September 2024. The dated evidence for this exact serial remains the September–October 2022 sample in the first performance report. [Zenodo record metadata](https://zenodo.org/api/records/16810954) · [Restricted file list](https://zenodo.org/records/16810954#files) · [Paper, §3](https://pmc.ncbi.nlm.nih.gov/articles/PMC12877837/pdf/#page=6) · [First performance report, p. 97](https://collectief.geonardo.com/assets/content/publication/D5.2_CSTB.pdf#page=97)
+- CORDIS lists the second performance report and the Norwegian pilot report. The public attachments returned the European Commission's `HDS-010` download error during the audit, so their contents remain unverified. The public project reporting page and results booklet provide project-level descriptions. They do not provide the serial-specific inventory. [CORDIS results](https://cordis.europa.eu/project/id/101033683/results) · [CORDIS periodic reporting](https://cordis.europa.eu/project/id/101033683/reporting) · [Results booklet](https://collectief-project.eu/assets/content/publication/COLLECTiEF-booklet_2026_online.pdf)
+- The published measurement protocol identifies `sht3x` channel `0` as air temperature. Its grouped MQTT format identifies the gateway and device in the topic and carries observation time, type, channel, value and `result` in the payload. It defines no immutable sample ID or time when the verdict was assigned. The planned BRiG QoS 2 adds acknowledgments at the transport level. Under MQTT 3.1.1 each side assigns packet IDs independently and can reuse an ID after acknowledgment. A join therefore needs a source ID carried through capture and republishing, a per-path complete-receipt timestamp, and the covered intervals for each ledger. The public material leaves these links unresolved. It supplies no way to separate an observation gap from a transfer interruption for this device in the target interval. [Project protocol, pp. 32 and 38](https://collectief-project.eu/assets/content/publication/D5.1_Performance%20Measurement%20%26%20Verification%20Protocol.pdf#page=32) · [MQTT 3.1.1, §2.3.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html) · [Database schema, p. 86](https://collectief.geonardo.com/assets/content/publication/D5.2_CSTB.pdf#page=86)
+
+#### Independent fallback, Sensor.Community BME280 22582
+
+- **Catalogue and selective access.** Germany's environmental catalogue identifies `22582` as a Bosch BME280 measuring temperature, pressure and humidity. The archive exposes dated files by sensor. The `HEAD` checks returned HTTP 200 on 13 of 13 fit dates and 9 of 13 confirmation dates. June 1, July 1, August 1 and September 1, 2024 returned 404. The 22 published file headers reported 1,726–2,365 compressed bytes. These are file-presence checks. A 404 does not establish a native observation gap, and none of the unprobed dates was classified. Selecting dated files isolates archived server rows for development. An equivalent export of original device timestamps, validity and receipt evidence remains unverified. [German catalogue](https://md.umwelt.info/dataset/sensor-community/22582) · [2023 archive](https://archive.sensor.community/2023/) · [2024 archive](https://archive.sensor.community/2024/)
+- **Timing and first complete receipt.** In the normal Sensor.Community ingest contract, the publisher sends a hardware identifier and an API pin with measured values, and the server supplies the exported timestamp. For the BME280 the documentation assigns pin 11. The archive's numeric ID identifies the API sensor. No per-observation source ID, cutoff-time validity verdict, measurement-clock correlation or historical mapping through hardware replacements was verified for `22582`. Madavi is a separately supported destination. Its presence in the firmware and documentation provides no evidence of which paths this sensor used, their coverage, or the initial complete receipt of a specific capture. Public firmware shows a configurable default sending interval of 145 seconds. That value is neither a dated installation setting nor proof of a stable native observation grid. Treat the archive as insufficient for the original-clock task. [Publisher contract and archive ID](https://github.com/opendata-stuttgart/meta/wiki/APIs) · [Alternate route description](https://github.com/opendata-stuttgart/meta/wiki/EN-APIs) · [airRohr firmware](https://github.com/opendata-stuttgart/sensors-software/blob/master/airrohr-firmware/airrohr-firmware.ino)
+
+| Offline input | Outer UTC dates | Fit dates / cutoffs | Confirmation dates / cutoffs | Development cutoffs |
+| --- | ---: | ---: | ---: | ---: |
+| Eidet documented metadata, extent unresolved | — | — | — | — |
+| Sensor.Community optimistic calendar, unrestricted native tags and immediate valid receipt | 731 | 365 / 525,590 | 366 / 527,030 | 1,052,620 |
+| Sensor.Community conditional stable 145-second observation grid, immediate valid receipt | 731 | 0 / 0 | 0 / 0 | 0 |
+
+The unrestricted envelope clears the numeric ceilings for 180 fit dates and 70,212 arrivals. It still gives no observed support for either outcome class or for opposing histories at the same current state and cutoff-known context. On a stable 145-second grid two tags have a difference divisible by 145. The fixed +300-second outcome is impossible in that case, so each outcome class has zero eligible arrivals and dates in both splits. The actual native schedule remains unverified.
+
+🟢 [Done] Replayed both alternatives and the unresolved Eidet input with the existing offline CLI. **782 related tests passed.** Reproduce the unrestricted alternative with this metadata and add `"cutoff_grid": [0, 145]` for the conditional grid. The development entry gives the optimistic UTC extent only. The reservation entry records the boundary, with all later dates also held closed in this audit. [Offline CLI](../scripts/eval/manifest_capacity_screen.py)
+
+```sh
+PYTHONPATH=src python3.10 -B -m scripts.eval.manifest_capacity_screen <<'JSON'
+{
+  "development": [{
+    "entry_id": "optimistic-development-envelope",
+    "deployment_id": "Sensor.Community:22582",
+    "channel_id": "BME280:temperature",
+    "utc_span": [1672531200, 1735689600]
+  }],
+  "sealed": [{
+    "entry_id": "test-reservation-boundary",
+    "deployment_id": "Sensor.Community:22582",
+    "channel_id": null,
+    "utc_span": [1735689600, 1735776000]
+  }],
+  "historical": [],
+  "fit_span": [1672531200, 1704067200],
+  "confirmation_span": [1704067200, 1735689600],
+  "catalogue_scope": []
+}
+JSON
+```
+
+⭕️ [Pending] Keep both sources on acquisition hold. For the next source, prioritize public evidence of source-generated UTC time and a sample identifier that survives transmission and retry before a detailed calendar inventory. Then verify original validity and receiver-ledger coverage for the same records. Maintain the original gates, matched actual updates against the event-driven scalar, earlier negative results and test seals.
+
+日本語　Eidet `22040215`の2023年〜2024年9月の機器別目録は公開資料で確認できなかった。室温チャネルの仕様とMQTTの確認応答は公開されているが、元の記録IDを使った締切時の有効性と経路別初回完全受信の照合は未確認。代替のSensor.Community `22582`は固定した26日中22日で日別ファイルを確認した。公開値の時刻はサーバーが付与する。即時受信を仮定した上限は訓練365日・開発1,052,620件。仮に原観測が厳密な145秒間隔なら、5分ちょうど後の記録がなく、両クラスの上限は0件。実機設定と両クラスの実際の支持は未確認で、取得を保留した。観測本体は取得せず、既存の負の結果とテスト封印を維持した。
+
+简体中文　公开资料未能查实 Eidet `22040215` 从 2023 年至 2024 年 9 月的设备目录。协议说明了室温通道与 MQTT 确认机制，尚未证实能用原始记录标识关联截止时有效性及各路径首次完整接收。替代候选 Sensor.Community `22582` 在预定的 26 天中有 22 天查到按日文件。发布时标由服务器生成。假定即时有效接收，上限为 365 个拟合日和 1,052,620 个开发截点。若原始观测严格按 145 秒间隔，两类在恰好五分钟后的可用结果上限均为零。实际设备设置和两类支持尚未验证，暂缓获取。未读取观测载荷，保留既有负面结果与测试封存。
