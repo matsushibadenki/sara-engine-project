@@ -16,6 +16,15 @@ def _load_script(script_name: str):
     return module
 
 
+def test_runtime_version_matches_release_metadata():
+    gate = _load_script("v1_release_gate.py")
+    import sara_engine
+
+    for filename in ("pyproject.toml", "Cargo.toml"):
+        with open(os.path.join(gate.PROJECT_ROOT, filename), encoding="utf-8") as source:
+            assert sara_engine.__version__ == gate._extract_version_from_toml(source.read())
+
+
 def _phase5_focus_summary(passed: bool = True):
     value = 1.0 if passed else 0.0
     return {

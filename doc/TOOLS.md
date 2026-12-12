@@ -4,6 +4,28 @@ This document lists the active command surface. Older broad tool descriptions ha
 
 Run commands from the repository root unless a script says otherwise.
 
+## Independent source screening
+
+Use the offline manifest CLI to test the calendar capacity of a single series. This synthetic example grants 180 fit days, 90 confirmation days and immediate receipt on an exact five-minute grid. Times are integer UTC seconds in half-open ranges. The sealed interval starts exactly at the end of confirmation.
+
+```sh
+PYTHONPATH=src python3.10 -B -m scripts.eval.manifest_capacity_screen <<'JSON'
+{
+  "development": [{"entry_id":"example","deployment_id":"A","channel_id":"x","utc_span":[0,23328000]}],
+  "sealed": [{"entry_id":"test","deployment_id":"A","channel_id":null,"utc_span":[23328000,23414400]}],
+  "historical": [],
+  "fit_span": [0,15552000],
+  "confirmation_span": [15552000,23328000],
+  "catalogue_scope": [[0,23328000]],
+  "cutoff_grid": [0,300]
+}
+JSON
+```
+
+The expected ceiling is 77,756 cutoffs. `not_ruled_out` leaves observed support and timely delivery open. `excluded` identifies an impossible numeric requirement. A null capacity means the supplied lineage needs review. Process exit 0 means the CLI produced a report. Consult the [selection procedure](ROADMAP.md#independent-task-selection) before further work.
+
+Use `catalogue_scope` only where the inventory is exhaustive. Unlisted times elsewhere remain possible. Entry overlaps with seals appear in the lineage report. Even if the entries are disjoint, a development window that includes sealed time on the same deployment is invalid and the CLI exits 2. A seal may occupy a gap between the two windows. [Manifest contract](ROADMAP_NEXT_READINESS.md#exact-capacity-screening-from-a-development-manifest)
+
 ## Core CLI
 
 - `python scripts/sara_cli.py db-import <file>`: import text or chat JSONL into `data/sara_corpus.db`.

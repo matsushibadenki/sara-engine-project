@@ -38,6 +38,8 @@ def screen_manifest_capacity(
     All spans are half-open on the same integer UTC clock. The caller
     certifies where the catalogue exhaustively lists possible native extents.
     Unlisted observations remain possible outside that explicit scope.
+    Both split windows must exclude sealed time on this deployment, even
+    where the submitted development catalogue has no listed observations.
     A supplied grid applies to both current and required outcome tags.
 
     Hold calculation when lineage needs review. Development entries may span
@@ -52,15 +54,24 @@ def screen_manifest_capacity(
     ticks_per_second = positive_integer(ticks_per_second)
 
     entries = tuple(development)
-    lineage = screen_source_lineage(development=entries, sealed=sealed, historical=historical)
+    seals = tuple(sealed)
+    lineage = screen_source_lineage(development=entries, sealed=seals, historical=historical)
     if lineage.status != "clear_in_manifest":
         return ManifestCapacityScreen(lineage)
     if len({(entry.deployment_id, entry.channel_id) for entry in entries}) != 1:
         raise ValueError("Expected a single native deployment and channel")
 
+    splits = (fit_span, confirmation_span)
+    # Lineage checks listed records. The calendar can also count unlisted ticks.
+    for seal in seals:
+        if seal.deployment_id != entries[0].deployment_id or seal.utc_span is None:
+            continue
+        start, stop = seal.utc_span
+        if any(start < end and begin < stop for begin, end in splits):
+            raise ValueError(f"Development window intersects sealed interval {seal.entry_id!r}")
+
     extents = tuple(entry.utc_span for entry in entries if entry.utc_span is not None)
     scope = tuple(catalogue_scope)
-    splits = (fit_span, confirmation_span)
     development_ranges = _merged_spans(splits)
     for span in (*extents, *scope):
         _validate_span(span)

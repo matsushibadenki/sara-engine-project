@@ -68,6 +68,17 @@ def test_cli_reports_lineage_holds_without_numeric_capacity(manifest, case):
         assert details["unresolved_entries"] == ["candidate"]
 
 
+def test_cli_rejects_a_split_that_counts_a_sealed_gap(manifest):
+    candidate = manifest["development"][0]
+    candidate["utc_span"] = [0, 1]
+    manifest["catalogue_scope"] = []
+    manifest["sealed"] = [dict(candidate, entry_id="holdout", utc_span=[300, 301])]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "holdout" in result.stderr
+    assert result.stdout == ""
+
+
 @pytest.mark.parametrize("case", ["json", "duplicate", "scope", "boolean", "inventory"])
 def test_cli_rejects_malformed_metadata(manifest, case):
     if case == "json":

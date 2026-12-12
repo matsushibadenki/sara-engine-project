@@ -19,7 +19,7 @@ os.makedirs(_MPL_CACHE_DIR, exist_ok=True)
 os.environ.setdefault("XDG_CACHE_HOME", _WORKSPACE_CACHE_DIR)
 os.environ.setdefault("MPLCONFIGDIR", _MPL_CACHE_DIR)
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 _LAZY_EXPORTS: Dict[str, Tuple[str, str]] = {
     # Transformers-like API

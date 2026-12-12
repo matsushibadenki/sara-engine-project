@@ -65,6 +65,28 @@ def test_absence_outside_evidenced_catalogue_scope_leaves_outcome_possible():
     assert fully_listed.confirmation == incomplete.confirmation == ArrivalCapacity(1, 1)
 
 
+@pytest.mark.parametrize("tick", [0, 300, 601, 901])
+def test_unlisted_current_or_outcome_cannot_use_a_sealed_tick(tick):
+    entries = tuple(_extent(str(t), t, t + 1) for t in (0, 300, 601, 901) if t != tick)
+    scope = [(tick + 1, 1202)]
+    if tick:
+        scope.append((0, tick))
+    assert _screen(entries, catalogue_scope=scope).gates is not None
+    seal = _extent("withheld", tick, tick + 1, channel="other")
+    with pytest.raises(ValueError, match="sealed interval.*withheld"):
+        _screen(entries, sealed=iter([seal]), catalogue_scope=scope)
+
+
+def test_seals_between_splits_or_on_other_deployments_do_not_block_capacity():
+    report = _screen(
+        (_extent("first", 0, 1),),
+        confirmation_span=(700, 1301),
+        catalogue_scope=(),
+        sealed=iter([_extent("gap", 601, 700), _extent("unrelated", 300, 301, deployment="other")]),
+    )
+    assert report.fit == report.confirmation == ArrivalCapacity(1, 1)
+
+
 @pytest.mark.parametrize("case", ["alternate", "sealed", "reused", "unresolved"])
 def test_lineage_holds_before_consulting_the_catalogue_scope(case):
     entries = (_extent("candidate", 0, 1202),)
