@@ -4812,6 +4812,20 @@ Verified that a five-minute grid in the 270-day synthetic case leaves at most 77
 
 简体中文　将原始记录目录核查与恰好五分钟后的结果容量上限接通。目录重叠或来源未解决时暂缓数值判定，缺少完整性证据的区间保留观测可能性。通过合成验证，复现 Plochingen 的既有判断，773 项相关测试通过。保留既有条件、负面结果与测试封存。
 
+### Receipt timing bounds in the development manifest
+
+**Verification contract before implementation.** Replay only synthetic metadata and the existing Feldbach hourly-delivery scenario. Extend the exact five-minute manifest screen to accept receipt lower bounds separately for the original current record and the required outcome. Each bound covers a half-open range of original tags. Its earliest possible complete receipt is the later of the absolute bound and the tag plus the relative delay. Require evidence that the bound applies to every eligible copy for that role. Reject overlaps within a role and intervals outside development. Apply bounds after the native catalogue has determined where records are possible, including uninspected intervals. A bound may restrict timing and supplies no evidence of capture or validity. Carry the lineage and seal checks through the same entry point. Use the existing tick, cadence, spacing, class-count, date and expiry requirements.
+
+Exercise exact deadline equality, one tick late, incomplete inventories, adjacent splits, gaps between splits, and differences between current and outcome receipt. Compare the hourly scenario to direct enumeration and the recorded Feldbach bounds. Use offline metadata with the original source and causal gates.
+
+🟢 [Done] The offline manifest command accepts separate current-record and outcome timing bounds. It applies them to possible records, including tags outside the exhaustive catalogue, after the lineage and seal checks. A bound on the exact outcome tag can remove a pair without changing whether that same tag is eligible as a current record elsewhere. A complete outcome at expiry remains eligible. One tick later is outside the allowed time. [Command and fields](TOOLS.md#independent-source-screening) · [Verification tests](../tests/test_manifest_capacity_screen.py)
+
+Replayed the recorded Feldbach hourly case. The UTC-hour and 15-minute-shifted scenarios produced ceilings of 35,084 and 35,088 pairs with locally available current records. Both fall short of 70,212. A direct enumerator also agreed on 240 fixed-seed synthetic manifests. **802 related tests passed.** Candidate qualification still requires source evidence of capture and validity, the first complete receipt, and observed class and history support. [Recorded Feldbach screen](#viikki-bf5-and-wegenernet-feldbach-142-ground-source-screen)
+
+日本語　独立課題の目録検査で、現在値と5分ちょうど後の結果にそれぞれ受信時刻の下限を指定できるようにした。Feldbachの毎時送信を再現した上限は最大35,088件で、70,212件の条件を下回った。固定シードの合成目録240件を直接計数と照合し、関連テスト802件が通過した。
+
+简体中文　独立任务的目录检查现可分别指定当前记录与恰好五分钟后结果的最早可能接收时刻。复现 Feldbach 每小时传输的上限为 35,088 对，低于 70,212 对的要求。240 份固定随机种子的合成清单与直接计数一致，802 项相关测试通过。
+
 ### Timmins CTMS minute temperature and offline manifest screen
 
 **Scope fixed before the capacity run.** Screen one new station and one prospective field, ECCC Timmins Climate `CTMS` / `6078282` / WMO `71193` and the SWOB AUTO-minute air temperature `air_temp` only. Treat MSC Datamart and HPFX as routes for the same deployment. Use UTC `[2026-11-10, 2026-12-01)` for fit and `[2026-12-01, 2026-12-12)` for confirmation as a generous 32-date envelope for the documented one-shot 30-day public retention at the audit date. Seal December 12 onward in this audit. The extra dates are allowance for retention and day boundaries, with no observed coverage inferred. Use no observation payloads, previews, receiver logs or sealed records. Compare unrestricted tags with immediate availability, a conditional native minute grid, and a separate conditional hourly-only grid for the archived product. Keep the exact +300-second outcome, +600-second expiry, 60-second spacing, 270 outer dates, 180 valid fit dates, 70,212 development cutoffs and both-class minima.

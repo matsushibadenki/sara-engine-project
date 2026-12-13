@@ -1,6 +1,6 @@
 import pytest
 
-from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity
+from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import screen_manifest_capacity
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
 
@@ -105,7 +105,10 @@ def test_lineage_holds_before_consulting_the_catalogue_scope(case):
         pytest.fail("Capacity was evaluated before clearing lineage")
         yield ()
 
-    report = _screen(entries, sealed=sealed, historical=historical, catalogue_scope=unread_scope())
+    report = _screen(
+        entries, sealed=sealed, historical=historical, catalogue_scope=unread_scope(),
+        current_receipt_bounds=unread_scope(), outcome_receipt_bounds=unread_scope(),
+    )
     assert report.lineage.status == ("unresolved" if case == "unresolved" else "review_required")
     assert report.fit is report.confirmation is report.gates is None
 
@@ -171,3 +174,107 @@ def test_rejects_noninteger_overlapping_or_reversed_splits(options):
 def test_rejects_export_or_exhaustiveness_claim_outside_development(entry, scope):
     with pytest.raises(ValueError, match="inside the registered development windows"):
         _screen((entry,), catalogue_scope=scope)
+
+
+@pytest.mark.parametrize("scale", [1, 1000])
+def test_receipt_bounds_apply_to_each_role_even_in_uninspected_catalogue_time(scale):
+    boundary = 600 * scale + 1
+    stop = 2 * boundary
+    options = {
+        "fit_span": (0, boundary),
+        "confirmation_span": (boundary, stop),
+        "catalogue_scope": (),
+        "ticks_per_second": scale,
+    }
+    entries = (_extent("known-only", stop - 1, stop),)
+    # Only cutoff 0 and cutoff boundary leave a full expiry in their splits.
+    # The fit outcome arrives at expiry, and the confirmation one tick late.
+    outcomes = (
+        ReceiptDelayEnvelope(300 * scale, 300 * scale + 1, 600 * scale, 300 * scale),
+        ReceiptDelayEnvelope(boundary + 300 * scale, boundary + 300 * scale + 1,
+                             minimum_delay=300 * scale + 1),
+    )
+    report = _screen(entries, outcome_receipt_bounds=outcomes, **options)
+    assert report.fit == ArrivalCapacity(1, 1)
+    assert report.confirmation == ArrivalCapacity(0, 0)
+    report = _screen(
+        entries, outcome_receipt_bounds=outcomes,
+        current_receipt_bounds=(ReceiptDelayEnvelope(0, 1, minimum_delay=1),),
+        **options,
+    )
+    assert report.fit == report.confirmation == ArrivalCapacity(0, 0)
+
+
+def test_bounds_apply_only_to_their_role_when_a_tag_can_be_current_and_outcome():
+    entries = (_extent("full", 0, 1802),)
+    common = {
+        "fit_span": (0, 901), "confirmation_span": (901, 1802),
+        "catalogue_scope": ((0, 1802),), "cutoff_grid": (0, 300),
+    }
+    late = (ReceiptDelayEnvelope(300, 301, minimum_delay=301),)
+    assert _screen(entries, **common).fit.cutoffs == 2
+    assert _screen(entries, current_receipt_bounds=late, **common).fit.cutoffs == 1
+    assert _screen(entries, outcome_receipt_bounds=late, **common).fit.cutoffs == 1
+    assert _screen(entries, current_receipt_bounds=late, outcome_receipt_bounds=late, **common).fit.cutoffs == 0
+
+
+def test_bound_can_cover_disjoint_candidate_intervals_and_cross_adjacent_splits():
+    entries = tuple(_extent(str(t), t, t + 1) for t in (0, 300, 601, 901))
+    late_on_both_outcomes = ReceiptDelayEnvelope(300, 902, available_not_before=1202)
+    report = _screen(entries, outcome_receipt_bounds=(late_on_both_outcomes,))
+    assert report.fit == report.confirmation == ArrivalCapacity(0, 0)
+    # The bound still cannot make an exhaustively unlisted outcome possible.
+    report = _screen(entries[1:], current_receipt_bounds=(ReceiptDelayEnvelope(0, 1),))
+    assert report.fit == ArrivalCapacity(0, 0)
+    assert report.confirmation == ArrivalCapacity(1, 1)
+
+
+@pytest.mark.parametrize("phase, expected", [(0, 35_084), (900, 35_088)])
+def test_hourly_batches_reproduce_feldbach_ceiling_with_locally_ready_current_records(phase, expected):
+    boundary = 365 * SECONDS_PER_DAY
+    stop = 731 * SECONDS_PER_DAY
+    batches = []
+    start = 0
+    for completion in range(phase, stop + 3600, 3600):
+        end = min(completion + 1, stop)
+        batches.append(ReceiptDelayEnvelope(start, end, available_not_before=completion))
+        if end == stop:
+            break
+        start = end
+    report = _screen(
+        (_extent("two-year-example", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop),
+        catalogue_scope=((0, stop),), cutoff_grid=(0, 300),
+        sealed=(_extent("test", stop, stop + SECONDS_PER_DAY),),
+        outcome_receipt_bounds=iter(reversed(batches)),
+    )
+    counts = [
+        sum((phase - cutoff - 300) % 3600 <= 300 for cutoff in range(start, end - 600, 300))
+        for start, end in ((0, boundary), (boundary, stop))
+    ]
+    assert report.fit == ArrivalCapacity(counts[0], 365)
+    assert report.confirmation == ArrivalCapacity(counts[1], 366)
+    assert sum(counts) == expected
+    assert report.gates.status == "excluded"
+    assert ("development_arrivals", expected, 70_212) in report.gates.checks
+
+
+@pytest.mark.parametrize("bounds,error", [
+    ([ReceiptDelayEnvelope(1, 601), ReceiptDelayEnvelope(0, 2)], "disjoint"),
+    ([ReceiptDelayEnvelope(0, 1203)], "inside the registered development"),
+    ([ReceiptDelayEnvelope(0, 1, minimum_delay=-1)], "nonnegative"),
+    ([ReceiptDelayEnvelope(0, 1, available_not_before=True)], "integer receipt time"),
+    ([ReceiptDelayEnvelope(False, 1)], "integer UTC span"),
+])
+def test_rejects_invalid_receipt_bounds(bounds, error):
+    with pytest.raises(ValueError, match=error):
+        _screen((_extent("candidate", 0, 1202),), current_receipt_bounds=bounds)
+
+
+def test_rejects_receipt_bound_covering_gap_between_splits():
+    with pytest.raises(ValueError, match="inside the registered development"):
+        _screen(
+            (_extent("fit", 0, 601),),
+            confirmation_span=(700, 1301), catalogue_scope=(),
+            outcome_receipt_bounds=(ReceiptDelayEnvelope(300, 901),),
+        )

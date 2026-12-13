@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 
+from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import screen_manifest_capacity
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
 
@@ -11,7 +12,8 @@ from sara_engine.evaluation.source_lineage import NativeSourceExtent
 REQUIRED_FIELDS = {
     "development", "sealed", "historical", "fit_span", "confirmation_span", "catalogue_scope",
 }
-OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid"}
+RECEIPT_BOUND_FIELDS = {"current_receipt_bounds", "outcome_receipt_bounds"}
+OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 
 
@@ -48,6 +50,18 @@ def _inventory(records):
         )
 
 
+def _receipt_bounds(records):
+    for record in _array(records):
+        if (type(record) is not dict or "utc_span" not in record
+                or record.keys() - {"utc_span", "available_not_before", "minimum_delay"}):
+            raise ValueError("Expected utc_span and optional timing fields on each receipt bound")
+        yield ReceiptDelayEnvelope(
+            *_interval(record["utc_span"]),
+            record.get("available_not_before"),
+            record.get("minimum_delay", 0),
+        )
+
+
 def _evaluate(document):
     if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
         raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
@@ -61,6 +75,8 @@ def _evaluate(document):
         catalogue_scope=tuple(_interval(span) for span in _array(document["catalogue_scope"])),
         ticks_per_second=document.get("ticks_per_second", 1),
         cutoff_grid=None if grid is None else _interval(grid),
+        current_receipt_bounds=_receipt_bounds(document.get("current_receipt_bounds", [])),
+        outcome_receipt_bounds=_receipt_bounds(document.get("outcome_receipt_bounds", [])),
     )
     lineage = report.lineage
     capacity = None
@@ -72,6 +88,10 @@ def _evaluate(document):
             "status": report.gates.status,
             "checks": [check._asdict() for check in report.gates.checks],
         }
+    capacity_key = (
+        "receipt_bounded_capacity" if document.keys() & RECEIPT_BOUND_FIELDS
+        else "immediate_receipt_capacity"
+    )
     return {
         "lineage": {
             "status": lineage.status,
@@ -80,7 +100,7 @@ def _evaluate(document):
             "reused_deployments": lineage.reused_deployments,
             "unresolved_entries": lineage.unresolved_entries,
         },
-        "immediate_receipt_capacity": capacity,
+        capacity_key: capacity,
     }
 
 

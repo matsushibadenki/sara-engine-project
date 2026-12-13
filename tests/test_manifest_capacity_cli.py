@@ -79,6 +79,27 @@ def test_cli_rejects_a_split_that_counts_a_sealed_gap(manifest):
     assert result.stdout == ""
 
 
+def test_cli_reports_receipt_bounded_capacity(manifest):
+    manifest["current_receipt_bounds"] = [{"utc_span": [601, 1202], "minimum_delay": 1}]
+    manifest["outcome_receipt_bounds"] = [{"utc_span": [0, 601], "available_not_before": 600}]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    assert "immediate_receipt_capacity" not in report
+    capacity = report["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+    assert capacity["status"] == "excluded"
+
+
+def test_cli_rejects_malformed_receipt_bound(manifest):
+    manifest["outcome_receipt_bounds"] = [{"utc_span": [0, 601], "unexpected": 10}]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "receipt bound" in result.stderr
+    assert result.stdout == ""
+
+
 @pytest.mark.parametrize("case", ["json", "duplicate", "scope", "boolean", "inventory"])
 def test_cli_rejects_malformed_metadata(manifest, case):
     if case == "json":

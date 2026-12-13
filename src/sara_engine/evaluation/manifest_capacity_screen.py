@@ -8,6 +8,7 @@ from .calendar_slot_ceiling import (
     ArrivalCapacity,
     ReceiptDelayEnvelope,
     _merged_spans,
+    _uncovered_spans,
     catalogued_arrival_capacity,
 )
 from .development_capacity_screen import DevelopmentCapacityScreen, SplitCapacity, screen_development_capacity
@@ -32,8 +33,10 @@ def screen_manifest_capacity(
     catalogue_scope: Iterable[tuple[int, int]],
     ticks_per_second: int = 1,
     cutoff_grid: tuple[int, int] | None = None,
+    current_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
+    outcome_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
 ) -> ManifestCapacityScreen:
-    """Bound one native series using catalogue evidence and immediate receipt.
+    """Bound one native series using catalogue evidence and receipt lower bounds.
 
     All spans are half-open on the same integer UTC clock. The caller
     certifies where the catalogue exhaustively lists possible native extents.
@@ -41,6 +44,9 @@ def screen_manifest_capacity(
     Both split windows must exclude sealed time on this deployment, even
     where the submitted development catalogue has no listed observations.
     A supplied grid applies to both current and required outcome tags.
+    A receipt bound applies to every possible copy of a tag for its role.
+    Timing outside its span remains unconstrained. Within each role, spans
+    are disjoint and contained in development, like catalogue spans.
 
     Hold calculation when lineage needs review. Development entries may span
     adjacent splits, but the exact outcome and expiry must stay within each
@@ -78,18 +84,27 @@ def screen_manifest_capacity(
         if not any(start <= span[0] < span[1] <= stop for start, stop in development_ranges):
             raise ValueError("Expected catalogue spans inside the registered development windows")
 
-    fit, confirmation = (
-        catalogued_arrival_capacity(
-            (ReceiptDelayEnvelope(*span) for span in _intersections(extents, split)),
+    current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
+    outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
+
+    def capacity(split: tuple[int, int]) -> ArrivalCapacity:
+        possible = _merged_spans((
+            *_intersections(extents, split),
+            *_uncovered_spans(_intersections(scope, split), *split),
+        ))
+        return catalogued_arrival_capacity(
+            _receipt_envelopes(possible, current_bounds),
             *split,
-            catalogue_scope=_intersections(scope, split),
+            catalogue_scope=(split,),
             ticks_per_second=ticks_per_second,
             cutoff_grid=cutoff_grid,
             outcome_on_cutoff_grid=cutoff_grid is not None,
             exact_outcome=True,
+            outcome_envelopes=_receipt_envelopes(possible, outcome_bounds),
+            outcome_catalogue_scope=(split,),
         )
-        for split in splits
-    )
+
+    fit, confirmation = map(capacity, splits)
     day_ticks = SECONDS_PER_UTC_DAY * ticks_per_second
     date_spans = ((start // day_ticks, (stop - 1) // day_ticks + 1) for start, stop in splits)
     outer_utc_days = sum(stop - start for start, stop in _merged_spans(date_spans))
@@ -114,3 +129,47 @@ def _validate_span(span: tuple[int, int]) -> None:
         or any(type(tick) is not int for tick in span) or span[0] >= span[1]
     ):
         raise ValueError("Expected an increasing half-open integer UTC span")
+
+
+def _validate_receipt_bounds(
+    bounds: Iterable[ReceiptDelayEnvelope], development_ranges: Iterable[tuple[int, int]],
+) -> list[ReceiptDelayEnvelope]:
+    validated = []
+    for bound in bounds:
+        if type(bound) is not ReceiptDelayEnvelope:
+            raise ValueError("Expected a receipt delay envelope")
+        start, stop, not_before, minimum_delay = bound
+        _validate_span((start, stop))
+        if not any(first <= start < stop <= last for first, last in development_ranges):
+            raise ValueError("Expected receipt bounds inside the registered development windows")
+        if not_before is not None and type(not_before) is not int:
+            raise ValueError("Expected an integer receipt time bound or null")
+        if type(minimum_delay) is not int or minimum_delay < 0:
+            raise ValueError("Expected a nonnegative integer minimum receipt delay")
+        validated.append(bound)
+    validated.sort(key=lambda bound: bound.start)
+    if any(left.stop > right.start for left, right in zip(validated, validated[1:])):
+        raise ValueError("Expected disjoint receipt bounds within each role")
+    return validated
+
+
+def _receipt_envelopes(
+    spans: Iterable[tuple[int, int]], bounds: Iterable[ReceiptDelayEnvelope],
+) -> Iterable[ReceiptDelayEnvelope]:
+    """Join possible record spans with sorted disjoint timing bounds."""
+    bound_iterator = iter(bounds)
+    bound = next(bound_iterator, None)
+    for start, stop in spans:
+        while bound is not None and start < stop and bound.start < stop:
+            if bound.stop <= start:
+                bound = next(bound_iterator, None)
+                continue
+            if start < bound.start:
+                yield ReceiptDelayEnvelope(start, bound.start)
+            yield ReceiptDelayEnvelope(
+                max(start, bound.start), min(stop, bound.stop),
+                bound.available_not_before, bound.minimum_delay,
+            )
+            start = bound.stop
+        if start < stop:
+            yield ReceiptDelayEnvelope(start, stop)
