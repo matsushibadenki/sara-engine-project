@@ -151,6 +151,9 @@ def test_idle_consolidation_loop_connects_replay_sleep_and_concept_review():
     assert len(result.concept_review_result.admission_plan.admitted_candidates) == 1
     assert result.sleep_consolidation_report["event_budget_ok"] is True
     assert result.sleep_consolidation_report["metrics"]["sleep_consolidation_retention_observed"] == 1.0
+    assert result.sleep_consolidation_report["reset_recall_counts"]["unavailable"] == len(
+        result.idle_replay_report["selected"]
+    )
     assert result.memory_phase_report["observed_only"] is True
     assert result.memory_phase_report["phase_tracks"][0]["final_phase"] in {"glass", "crystal"}
     assert result.delta_retention_policy_report["observed_only"] is True

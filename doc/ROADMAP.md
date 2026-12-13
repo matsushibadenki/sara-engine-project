@@ -61,6 +61,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 6. 🔴 [Later] Evaluate bounded inference escalation and event-triggered revalidation after the independent-task and causal gates pass. [Escalation contract](#bounded-inference-escalation) · [Revalidation comparison](#event-triggered-revalidation)
 7. 🔴 [Later] Evaluate local repair with explicit constraints and a bounded stopping rule. [Evaluation design](#local-constraint-repair)
 8. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
+9. 🔴 [Later] Test whether recall survives clearing transient state and subsequent interference. [Paired recall diagnostic](#recall-after-clearing-short-term-state)
 
 ### Timing and delayed branch credit
 
@@ -231,6 +232,22 @@ Give the event-driven scalar control the same cases, delayed outcomes, checkpoin
 日本語　MeJAの固定基準と移動基準を参考に、変化していない依存関係は更新前からの累積劣化を、変化した依存関係は遅延結果に対する回復を調べる。直前のチェックポイントとの差も記録し、小さな変化の積み重ねを見逃さない。診断は学習時の選択から分離し、イベント駆動スカラー対照にも同じ入力・遅延結果・実更新回数を適用する。独立課題の成立確認を最優先とし、既存の因果判定条件・失敗・負の結果・テスト封印を維持する。
 
 简体中文　参考 MeJA 的固定与滚动基准。对未变化的依赖检查相对于更新前的累积退化，对发生变化的依赖按延迟结果检查恢复。另行记录与上一个检查点的差异，以发现逐步累积的变化。诊断独立于学习时的候选选择，事件驱动标量对照使用相同输入、延迟结果和实际更新次数。优先确认独立任务成立，保留现有因果判定门槛、失败、负面结果及测试封存。
+
+#### Recall after clearing short-term state
+
+Behrouz et al. transfer fast memory to a slower store and reset the fast additions. Their sequential language task probes forgetting. Their math ablations also show that extra capacity can improve scores, and Appendix B.5 reports different efficiency rankings at fixed steps and fixed performance. For SARA, use the reset to test what survives replay at fixed capacity. The paper's LLM results leave the effects of local spiking updates and energy use open. [Language Models Need Sleep, §§3.3, 4.1, Table 1 and Appendix B.5](https://arxiv.org/html/2606.03979v2)
+
+**Diagnostic contract before implementation.** Use hand-defined events only. Compare two recall outcomes for the same memory and probe, clearing the same transient state on isolated copies before and after consolidation. Count retained, lost, gained and missed probes separately. Mark an absent pair unavailable, reject partial or malformed pairs and prevent duplicate counting within a report. A positive replay score may coexist with lost recall. The diagnostic reads supplied outcomes and has no authority to update state, validate a source or change a gate. [Existing idle replay estimates](../src/sara_engine/memory/idle_consolidation_loop.py) · [Phase 31 controls](ROADMAP_NEXT_LEVEL_HISTORY.md#phase-31-repetition-dependent-memory-consolidation)
+
+🟢 [Done] The [sleep consolidation report](../src/sara_engine/learning/sleep_consolidation.py) accepts an optional `reset_recall` on an event with an explicit memory ID. For example, `{"probe_id": "rare", "before": true, "after": false}` records a loss. In the [handwritten checks](../tests/test_sleep_consolidation.py), replay estimates improved for all four probes. The paired outcomes revealed one loss, one gain, one retained recall and one persistent miss. The report exposes these counts separately and marks absent pairs as unavailable. The idle loop supplies estimates only. The caller must verify snapshot isolation, matching probes and the reset itself. Actual retention remains untested.
+
+🔴 [Later] After independent-task qualification and the causal comparison, preregister a bounded development experiment. Freeze the probes, including rare unchanged dependencies and changed ones. Replay only training receipts with settled delayed outcomes. On isolated copies, evaluate the same probes before replay, after replay and after an interfering block, with transient state both present and cleared at each checkpoint. Protect source verification and pending deliveries. Charge repeated replay as additional work with the original evidence ID.
+
+Compare targeted and seeded random replay with equal storage, replay budgets and actual local writes. Use a no-replay copy as a zero-extra-write reference. Give the event-driven scalar the same policies, inputs, delayed outcomes and budgets. Report losses separately from new gains and recovery time. Preserve earlier failures, negative findings and test seals.
+
+日本語　短期状態を消した複製で同じ項目を再生前後に照合し、保持・喪失・新規想起・両時点で失敗・未観測を分けて集計できるようにした。手書き例では推定保持率が上がっても1件の喪失を検出した。実モデルの保持効果は未確認。独立課題の成立と因果比較を優先し、その後に確定済みの訓練結果だけで再生と干渉後の保持を検証する。イベント駆動スカラー対照にも同じ条件を適用し、既存の失敗・負の結果・テスト封印を維持する。
+
+简体中文　对清除短期状态的副本，可按同一记忆和探测项汇总回放前后的保持、遗忘、新增回忆、两次均失败及未观测。手工样例中，即使估计保持率上升，也能识别一项遗忘。实际模型的保持效果仍待确认。优先确认独立任务并完成因果对照，随后仅使用结果已确定的训练记录检验回放及干扰后的保持。事件驱动标量对照采用相同条件，保留既有失败、负面结果和测试封存。
 
 ### Read-only comparison of local route state
 

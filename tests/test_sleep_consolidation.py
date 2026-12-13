@@ -1,3 +1,7 @@
+from copy import deepcopy
+
+import pytest
+
 from sara_engine.learning.sleep_consolidation import (
     SleepConsolidationConfig,
     evaluate_sleep_consolidation,
@@ -74,3 +78,63 @@ def test_sleep_consolidation_reports_energy_budget_failure():
 
     assert report["event_budget_ok"] is False
     assert report["metrics"]["sleep_consolidation_energy_budget_observed"] == 0.0
+
+
+def test_paired_reset_recall_exposes_losses_even_when_replay_estimates_improve():
+    events = [
+        {
+            "memory_id": memory_id,
+            "baseline_retention": 0.75,
+            "post_retention": 0.9,
+            "reset_recall": {"probe_id": probe_id, "before": before, "after": after},
+        }
+        for memory_id, probe_id, before, after in (
+            ("old", "common", True, True),
+            ("old", "rare", True, False),
+            ("new", "common", False, True),
+            ("new", "rare", False, False),
+        )
+    ]
+    original = deepcopy(events)
+    report = evaluate_sleep_consolidation(iter(events))
+    assert events == original
+    assert report["reset_recall_counts"] == {
+        "retained": 1, "lost": 1, "gained": 1, "missed": 1, "unavailable": 0,
+    }
+    assert [trace["reset_recall"]["outcome"] for trace in report["traces"]] == [
+        "retained", "lost", "gained", "missed",
+    ]
+    for event in events:
+        event.pop("reset_recall")
+    legacy = evaluate_sleep_consolidation(events)
+    assert legacy["metrics"] == report["metrics"]
+    assert legacy["metrics"]["sleep_consolidation_retention_observed"] == 1.0
+    assert legacy["reset_recall_counts"]["unavailable"] == len(events)
+
+
+@pytest.mark.parametrize("pair", [
+    True,
+    {"before": True, "after": True},
+    {"probe_id": " ", "before": True, "after": True},
+    {"probe_id": "p", "after": False},
+    {"probe_id": "p", "before": True},
+    {"probe_id": "p", "before": 1, "after": False},
+    {"probe_id": "p", "before": True, "after": "false"},
+])
+def test_invalid_reset_recall_is_rejected(pair):
+    with pytest.raises(ValueError, match="reset_recall"):
+        evaluate_sleep_consolidation([{"memory_id": "m", "reset_recall": pair}])
+
+
+def test_reset_recall_needs_a_unique_pair_and_does_not_infer_missing_results():
+    pair = {"probe_id": "p", "before": False, "after": True}
+    with pytest.raises(ValueError, match="explicit"):
+        evaluate_sleep_consolidation([{"reset_recall": pair}])
+    event = {"id": "m", "reset_recall": pair}
+    with pytest.raises(ValueError, match="duplicate"):
+        evaluate_sleep_consolidation([event, {"memory_id": "m", "reset_recall": pair}])
+    report = evaluate_sleep_consolidation([event, {"id": "n"}])
+    assert report["traces"][1]["reset_recall"] is None
+    assert report["reset_recall_counts"]["unavailable"] == 1
+    assert report["reset_recall_counts"]["gained"] == 1
+    assert sum(evaluate_sleep_consolidation([])["reset_recall_counts"].values()) == 0

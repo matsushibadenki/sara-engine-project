@@ -21,16 +21,50 @@ def _clamp01(value: float) -> float:
     return max(0.0, min(1.0, float(value)))
 
 
+def _reset_recall(event: Dict[str, Any], seen: set[tuple[str, str]]) -> Dict[str, Any] | None:
+    """Classify the same recall probe on two copies with fast state cleared."""
+    pair = event.get("reset_recall")
+    if pair is None:
+        return None
+    if not isinstance(pair, dict):
+        raise ValueError("reset_recall requires a paired probe")
+    memory_id = event.get("memory_id", event.get("id"))
+    probe_id = pair.get("probe_id")
+    if not all(isinstance(key, str) and key.strip() for key in (memory_id, probe_id)):
+        raise ValueError("reset_recall requires explicit memory and probe IDs")
+    before = pair.get("before")
+    after = pair.get("after")
+    if type(before) is not bool or type(after) is not bool:
+        raise ValueError("reset_recall requires boolean before and after outcomes")
+    key = (memory_id, probe_id)
+    if key in seen:
+        raise ValueError("duplicate reset_recall probe for this memory")
+    seen.add(key)
+    if before:
+        outcome = "retained" if after else "lost"
+    else:
+        outcome = "gained" if after else "missed"
+    return {"probe_id": probe_id, "before": before, "after": after, "outcome": outcome}
+
+
 def evaluate_sleep_consolidation(
     replay_events: Iterable[Dict[str, Any]],
     config: SleepConsolidationConfig | None = None,
 ) -> Dict[str, Any]:
-    """Evaluate offline replay without gradients, dense scans, or GPU assumptions."""
+    """Report replay estimates and optional paired reset_recall observations.
+
+    Callers supply one probe_id and boolean before/after recall per paired
+    event. They own snapshot isolation, transient reset and probe identity.
+    """
 
     cfg = config or SleepConsolidationConfig()
     traces: List[Dict[str, Any]] = []
+    seen_probes: set[tuple[str, str]] = set()
+    reset_counts = {"retained": 0, "lost": 0, "gained": 0, "missed": 0, "unavailable": 0}
     total_event_cost = 0.0
     for index, event in enumerate(replay_events):
+        reset_recall = _reset_recall(event, seen_probes)
+        reset_counts[reset_recall["outcome"] if reset_recall else "unavailable"] += 1
         baseline_retention = _clamp01(float(event.get("baseline_retention", 0.0) or 0.0))
         post_retention = _clamp01(float(event.get("post_retention", baseline_retention) or 0.0))
         baseline_noise = _clamp01(float(event.get("baseline_noise", 1.0) or 0.0))
@@ -49,6 +83,7 @@ def evaluate_sleep_consolidation(
                 "baseline_retention": baseline_retention,
                 "post_retention": post_retention,
                 "retention_delta": post_retention - baseline_retention,
+                "reset_recall": reset_recall,
                 "baseline_noise": baseline_noise,
                 "post_noise": post_noise,
                 "noise_delta": post_noise - baseline_noise,
@@ -90,6 +125,7 @@ def evaluate_sleep_consolidation(
             "min_branch_count": cfg.min_branch_count,
         },
         "traces": traces,
+        "reset_recall_counts": reset_counts,
         "total_event_cost": float(total_event_cost),
         "event_budget_ok": bool(budget_ok),
         "metrics": metrics,
