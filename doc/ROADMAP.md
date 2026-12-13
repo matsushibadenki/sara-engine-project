@@ -12,7 +12,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | 🟢 [Done] | Authenticated delivery | Separate test producers send authenticated JSON to the stdin CLI. Key rotation, tamper rejection and idempotent replay across restarts pass. [Ingress](SPARSE_ROUTE_DURABLE_COMMIT.md#separate-process-delivery-ingress) |
 | 🟢 [Done] | Pilot observation summary | Client reports aggregate refresh acceptance, answer rates, measured request/body-byte totals and maximum refresh latency. Missing measurements remain explicit; independent acceptance remains pending. [Measurement scope](ROADMAP_NEXT_READINESS.md#pilot-observation-summary) |
 | 🟢 [Done] | Knowledge-server compatibility | An offline checker matches the producer's answer guard and reports the source and Record version pins for the decision. [Cross-project evidence](ROADMAP_NEXT_READINESS.md#related-project-evidence-and-retrieval-compatibility) |
-| ⭕️ [Pending] | Independent task and SNN effect | Verify device-specific UTC coverage and original receipt provenance for an independent source, then test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Latest ground source screen](ROADMAP_NEXT_READINESS.md#white-clay-creek-and-kakia-esamburmbur-ground-source-screen) · [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
+| ⭕️ [Pending] | Independent task and SNN effect | Verify device-specific UTC coverage and original receipt provenance for an independent source, then test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Latest recording path screen](ROADMAP_NEXT_READINESS.md#ripe-atlas-and-m-lab-recording-path-screen) · [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
 ## Research direction review — 2026-12-12
@@ -29,7 +29,7 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ### Independent task selection
 
-For the current exact five-minute task, start with the original observation at time `t`. If every eligible path completes the value and validity decision strictly after `t`, the current-record ceiling is zero regardless of archive size. A source-local path can qualify only when the original record and its availability to the decision process are documented at that cutoff. Keep clock uncertainty explicit. [Receipt rules](ROADMAP_NEXT_READINESS.md#exact-same-series-observation-and-receipt-verification)
+For the current exact five-minute task, trace each candidate from its original observation tag at `t` to local value and validity readiness, then to the first complete receipt available to the decision process. Use the deployed configuration and original record ID at each step. If every eligible path completes strictly after `t`, the current-record ceiling is zero regardless of archive size. A source-local path can qualify only when access to the complete valid record is documented at that cutoff. Apply the timing and exact-cadence checks before detailed file inventory. Keep clock uncertainty explicit. [Receipt rules](ROADMAP_NEXT_READINESS.md#exact-same-series-observation-and-receipt-verification)
 
 | Decision | Evidence needed to advance | When evidence falls short |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ For the current exact five-minute task, start with the original observation at t
 
 🟢 [Done] The offline manifest screen checks both development windows against same-deployment seals. A listed overlap triggers lineage review. A split extending into a seal through an unlisted gap is rejected before the optimistic calculation. This closes a counting error found with synthetic metadata. [Screen and usage](TOOLS.md#independent-source-screening) · [Past screening decisions](ROADMAP_SOURCE_HISTORY.md)
 
-🟢 [Done] Screened White Clay Creek `WCC019` depth and Kakia–Esamburmbur water pan 4 echo time. WCC019 has a date-filtered observation interface and an immediate-receipt ceiling of 210,524. The documented mark-before-measurement code gives zero timely current values under that implementation. The dated device configuration and first-receipt ledgers remain unverified. Water pan 4 is excluded on calendar coverage even with generous UTC bounds. Its hourly grid gives zero exact +300-second outcomes for either class. [Public evidence and fixed bounds](ROADMAP_NEXT_READINESS.md#white-clay-creek-and-kakia-esamburmbur-ground-source-screen)
+🟢 [Done] Traced RIPE Atlas probe `1000004` and M-Lab `mlab2.lga0t` NDT7 upload from the original timestamp to complete records. The nominal RIPE 240-second lattice yields zero exact +300-second outcomes. Where the decision process depends on downstream copies completed after the original tag, both candidates have zero timely current values. Cutoff-ready local access and joined first-receipt ledgers remain unverified. [Public evidence and fixed bounds](ROADMAP_NEXT_READINESS.md#ripe-atlas-and-m-lab-recording-path-screen)
 
 ⭕️ [Pending] After qualification, preregister a single branch-local delayed eligibility comparison. Fix routing, shared input, delivery and state budgets. Compare intact, disabled and permuted eligibility with strong current-state and sufficient-history controls, matching positive actual changed writes. Require agreement with the equation-matched event-driven scalar for correctness. Keep new resource work on hold until independent usefulness, causal benefit and a decision-changing cost question are established. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
@@ -47,9 +47,9 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 
 🔴 [Later] Use the RISA and knowledge-server cache experiments to define the exact-reuse comparison after an independent task qualifies. Compare uncached, second-use admission and a higher threshold before eviction under identical requests and state. Include cold recovery, invalidation on changed dependencies and measured full-path cost. [Cache evidence and adoption conditions](ROADMAP_NEXT_READINESS.md#exact-reuse-evidence)
 
-日本語　独立課題の選定では、原記録IDで締切時の有効性と経路別の初回完全受信を確認できる候補を優先する。開発期間だけで、同じ現在状態と文脈でも履歴により未来を識別できるかを確かめる。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
+日本語　ファイル目録を精査する前に、実機の元時刻、締切までに利用できる値と有効性、経路別の初回完全受信を同じ原記録IDで照合する。独立課題を優先し、開発期間だけで同じ現在状態と文脈でも履歴により未来を識別できるかを確かめる。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
 
-简体中文　优先选择可按原始记录标识核实截止时有效性和各路径首次完整接收的独立任务。在开发期检查当前状态及上下文相同时，不同历史能否区分未来结果。随后比较分支局部延迟资格迹及其对照。SNN特有的预测收益和节能效果仍待验证。
+简体中文　在详细列举文件前，按同一原始记录标识核实现场设备原始时间、截止时可用的值与有效性，以及各路径首次完整接收。优先验证独立任务，并在开发期检查当前状态及上下文相同时，不同历史能否区分未来结果。随后比较分支局部延迟资格迹及其对照。SNN特有的预测收益和节能效果仍待验证。
 
 ## Priorities
 
