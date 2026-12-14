@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务复核（2026 年 12 月 12 日）**　优先选择可按原始记录标识核对 UTC 截止时刻的观测值、有效性和各路径首次完整接收的数据源。若所有可用路径均在截止后才能确认数值和有效性，即使档案规模很大，可作为当前值的记录也为零。即使按乐观上限计算，Saint Eynard 的 CampusIoT 路径仍缺 10,718 条，其他路径可补充的独立观测数仍待确认。今后先核实上述关联及仅获取开发期数据的可行性，再开展详细目录调查。仍要求 180 个有效拟合日、70,212 条开发期记录，以及两类结果和不同历史的充分支持。离线工具现会拒绝因目录空白而包含封存时段的开发区间。[筛选条件](doc/ROADMAP.md#independent-task-selection) · [离线验证示例](doc/TOOLS.md#independent-source-screening) · [接收记录审查](doc/ROADMAP_NEXT_READINESS.md#saint-eynard-and-london-loed-ground-receiver-screen)
+**独立任务复核（2026 年 12 月 14 日）**　并行筛查公开档案并设计独立的地面现场采集。两条路径都需通过同一原始记录 ID 核对 UTC 观测时间、截止时有效性和各路径首次完整接收。现场方案包括设备侧截止检查、独立接收台账和单独保管测试期。继续要求拟合期 180 个有效日、开发期 70,212 条，以及两类结果和对照历史的支持。先验证独立任务的实用性及分支局部学习的因果效应，再比较全流程延迟和能耗。[筛选条件](doc/ROADMAP.md#independent-task-selection) · [现场设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [公开档案审查](doc/ROADMAP_NEXT_READINESS.md#weatherxm-and-noaa-madis-receipt-metadata-screen)
 
 ## 快速开始
 

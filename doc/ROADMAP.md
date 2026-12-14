@@ -15,7 +15,7 @@ This page tracks current progress, priorities and the conditions for advancing. 
 | ⭕️ [Pending] | Independent task and SNN effect | Verify device-specific UTC coverage and original receipt provenance for an independent source, then test the causal contribution of the SNN mechanism against matched event-driven scalar controls. [Latest ground source screen](ROADMAP_NEXT_READINESS.md#openmesh-cadence-break-and-czech-microwave-link-provenance-screen) · [Decision gate](R2_MECHANISM_DECISION_GATE.md) |
 | ⭕️ [Pending] | Operational deployment | Independent producers, reviewed key distribution and broader writer coverage are still required. Candidate V2 launch remains disabled. [Capture candidate](SPARSE_ROUTE_CAPTURE_CANDIDATE_V2.md) |
 
-## Research direction review — 2026-12-12
+## Research direction review — 2026-12-14
 
 Continue CPU-first local temporal learning. The highest-value research question is whether branch-local memory of past activity helps assign a delayed outcome on a fresh independent task. The existing results support retaining the local learner and its independent scalar reference.
 
@@ -26,6 +26,23 @@ Continue CPU-first local temporal learning. The highest-value research question 
 | On ten changed synthetic cases, discounted counts with time-weighted error retained the final dependencies in all ten. Recovery took 320 ticks against the 256-tick limit. Route allocations had already diverged in nine of ten pairs by boundary 512. [Factorial result](SPARSE_ROUTE_MEMORY_FACTORIAL_V4.md) · [Saved allocation audit](SPARSE_ROUTE_FACTORIAL_AUDIT.md) | Preserve the recovery failure. The final gain includes feedback from route selection, so total write parity alone cannot isolate a local probability effect. |
 | Cardington supplied 341 eligible fit dates and 1,012,568 development arrivals. In both splits, zero exact keys met the four-per-cell opposing-history requirement. [Support audit](R2_CARDINGTON_SUPPORT_AUDIT.md#v2-execution-result) | Screen for repeated native values with the same cutoff-known context and contrasting histories. Aggregate class counts alone cannot establish this support. |
 | Saint Eynard's CampusIoT stream caps at 59,494 messages. LoED preserves gateway copies but lacks a verified link to cutoff-valid source observations. [Ground receiver audit](ROADMAP_NEXT_READINESS.md#saint-eynard-and-london-loed-ground-receiver-screen) | Check the recording and receipt contracts before enumerating files. Count each source record once across all paths. |
+
+| Research question | Evidence required for the next decision |
+| --- | --- |
+| Can local learning assign delayed credit reliably? | On a qualifying independent task, compare intact, disabled and permuted branch eligibility at matched actual changed writes, routing, histories and state budgets. Report task quality, retained dependencies and recovery under the registered limits. [Local credit contract](R2_LOCAL_CREDIT_CONTRACT.md) |
+| Can ANN-free inference stay within its latency budget? | Keep native event processing. BPI 2012 recorded 0.187 ms p99 on one workload and Beijing missed its registered maximum. After the research gates pass, compare the complete CPU path at matched quality and workload, including observation, history lookup, queues, delayed delivery and expiry. Report tail and maximum latency under sparse and bursty arrivals. [BPI 2012](R2_BPI2012_HYBRID_FINAL.md) · [Beijing](R2_BEIJING_DEVELOPMENT.md) |
+| When does temporal state improve representation? | Verify supported contrasts within the exact same current state and cutoff-known context. Compare current-only, sufficient-history and branch-local readouts. Include timed history and the same representation budget for the event-driven scalar. [History comparison](#history-beyond-shared-context) |
+| When does it save energy at matched quality? | After independent usefulness, causal benefit and a decision-changing cost question are established, preregister physical joule measurements against the scalar on the same CPU and input stream. Include idle and active time, the shared observer, queues, delayed updates and expiry as applicable. Report energy per eligible prediction and coverage at the matched quality. [Resource decision](R2_MECHANISM_DECISION_GATE.md) |
+
+### Parallel paths to an independent task
+
+- 🟠 [Next] Favor public archives with a source journal and receipt ledger linked by original record ID. Verify one named series, deployed cadence and cutoff validity, and development-only export before enumerating files. The WeatherXM and NOAA MADIS review found useful documentation for product and path selection. The required historical joins remain open. [Public evidence](ROADMAP_NEXT_READINESS.md#weatherxm-and-noaa-madis-receipt-metadata-screen)
+- 🟢 [Done] Designed an independent field collection option. A single ground instrument supplies native records and cutoff-time validity. A source-local receiver and an independently logged receiver preserve receipt evidence by original ID. On an illustrative 240-day fit plus 120-day confirmation schedule, the one-minute grid permits at most 518,380 pairs under immediate valid availability. [Design and timing checks](R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md)
+- ⭕️ [Pending] Identify the field operator and demonstrate the actual logger's cutoff-ready path, receiver coverage and development-only export before authorizing commissioning and collection. Both paths use the same qualification rules below. The data custodian holds the field test separately. [Commissioning checks](R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md#capacity-commissioning-and-stop-conditions)
+
+日本語　公開候補の原記録IDと受信台帳を照合する探索と、独立した現場で同等の証跡を最初から残す設計を並行する。独立課題の成立後に局所学習と時間表現の因果効果を検証し、その結果に基づいて推論時間と物理エネルギーの比較に進む。
+
+简体中文　并行查找可按原始记录 ID 核对接收台账的公开来源，以及可从现场部署开始保留同等证据的独立采集方式。独立任务成立后，验证局部学习和时间表示的因果效应，再根据结果比较推理延迟和实际能耗。
 
 ### Independent task selection
 
@@ -55,7 +72,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 
 ## Priorities
 
-1. 🟠 [Next] Qualify a fresh independent delayed-outcome task. Prioritize a deployment with a dated source journal that records completion and cutoff-time validity, and a pre-merge ledger that records first complete receipt for the same original ID on each path. Verify the deployed timestamp convention and development-only export before a full inventory. Current acquisition holds remain in force. [Selection procedure](#independent-task-selection) · [Screening history](ROADMAP_SOURCE_HISTORY.md)
+1. 🟠 [Next] Qualify a fresh independent delayed-outcome task. Screen public sources and review candidate independent field deployments in parallel. Both need a dated source journal, timely validity, and first complete receipt evidence for the same original ID, with a development-only export. [Selection procedure](#independent-task-selection) · [Parallel paths](#parallel-paths-to-an-independent-task)
 2. 🟠 [Next] On the operations track, prepare the independent producer pilot with reviewed trust material, revision handling and key distribution. Measure authority review, revision completeness, availability, latency and complete-path cost under the existing pilot conditions. [Live pilot acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure) · [Publisher pilot readiness](ROADMAP_NEXT_READINESS.md#independent-https-publisher-pilot) · [Publisher pilot context](ROADMAP_HISTORY.md#existing-research-queue)
 3. ⭕️ [Pending] Promote a mechanism or begin new resource comparisons only after the independent task and causal gates pass. Existing event-work and allocation diagnostics retain their recorded results. [Research focus and promotion gates](ROADMAP_NEXT_LEVEL.md)
 4. 🔴 [Later] Compare bounded local representations at equal total byte budgets, including indexes, decoding, residuals and rare-route retention. [Lossless local count storage](#lossless-local-count-storage) · [Early route selection](#early-route-selection) · [LittleBit design reference](SPARSE_PREDICTIVE_FACTORIZATION.md#littlebit-design-reference)
