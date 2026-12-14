@@ -1,6 +1,6 @@
 # Independent field collection design
 
-Design review completed 2026-12-14 JST. Site, operator, instrumentation, dates and permissions are unconfirmed. The plan is for a separate ground deployment with one original series and independent custody. Public metadata screening continues in parallel. [Roadmap](ROADMAP.md#parallel-paths-to-an-independent-task)
+Design review completed 2026-12-14 JST. The plan is for a separate ground deployment with one original series and independent custody. Public metadata screening continues in parallel. A later specification review identifies the preferred site and equipment candidates. Operator agreement, deployed timing and permissions remain open. [Roadmap](ROADMAP.md#parallel-paths-to-an-independent-task) · [Site and equipment selection](R2_FIELD_SITE_AND_LOGGER_SCREEN.md)
 
 ## Select the deployment and series
 
