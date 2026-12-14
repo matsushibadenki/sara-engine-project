@@ -28,6 +28,8 @@ Use `catalogue_scope` only where the inventory is exhaustive. Unlisted times els
 
 Add `current_receipt_bounds` or `outcome_receipt_bounds` to apply timing evidence. Each array entry takes a half-open `utc_span` of original observation tags, an optional absolute `available_not_before` and an optional relative `minimum_delay`. For example, a bound of `{"utc_span": [300, 360], "available_not_before": 660, "minimum_delay": 0}` allows tags in that interval to complete no earlier than tick 660. The later of the absolute and tag-relative times applies. Apply a bound only where evidence covers every eligible copy for that role, including local copies. Bounds can span adjacent splits and must be disjoint within each role. Unspecified times keep optimistic immediate availability. With either array present, the CLI reports `receipt_bounded_capacity`. The original input continues to report `immediate_receipt_capacity`. [Receipt timing contract](ROADMAP_NEXT_READINESS.md#receipt-timing-bounds-in-the-development-manifest)
 
+Use the offline field bench cases to exercise source readiness, complete receipt and first-copy identity before commissioning. The verifier accepts hand-defined native snapshots and receiver coverage as typed Python inputs. [Protocol and fixture command](R2_FIELD_RECEIPT_BENCH_CONTRACT.md#verification)
+
 ## Core CLI
 
 - `python scripts/sara_cli.py db-import <file>`: import text or chat JSONL into `data/sara_corpus.db`.

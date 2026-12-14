@@ -17,3 +17,21 @@ No aggregation or support audit is in scope. Keep 270 outer UTC dates, 180 valid
 日本語　手書き記録だけで、1分窓の元記録、有効性、観測の確定、経路別の完全受信を照合する。境界と1 ms遅延、欠測と転送中断、再送と部分受信を検証する。現場機器と時計の証明は別に必要。
 
 简体中文　仅用手写记录核对一分钟窗口的原始记录、有效性、观测完成和各路径完整接收。检验截止边界、一毫秒延迟、观测缺失、传输中断、重发及不完整副本。实际设备和时钟证明留待后续验证。
+
+## Verification
+
+🟢 [Done] The [offline verifier](../src/sara_engine/evaluation/field_receipt_bench.py) joins the typed source snapshot and each whole copy before passing UTC bounds and coverage to the existing receipt checker. It returns deadline status and first-copy evidence per receiver and across receivers. A proven source lower bound constrains every complete receipt. The independent source-readiness verdict remains required for a bench pass even when an on-time arrival is recorded.
+
+The 28 fixed cases include a valid zero and deadline equality, source or consumer lateness by 1 ms, and an overlapping UTC bound. A covered receiver without a complete copy produces `missing`; an uncovered receiver leaves receipt unresolved. Capture loss is retained separately. An on-time copy remains evidence of timeliness when another path leaves first-copy identity ambiguous. Conflicting copies and malformed values are rejected before timing is evaluated.
+
+```sh
+PYTHONPATH=src:. python3.10 -B -m pytest -q -p no:cacheprovider tests/test_field_receipt_bench.py
+```
+
+**888 related tests passed**, including the earlier receipt, capacity and roadmap checks. CI now includes the fixed bench fixtures. No observation data, equipment, learner or sealed period was accessed.
+
+🟠 [Next] Specify the physical witness. An independent trace of UTC PPS, the window latch, and when a consumer can read the complete count, ID and verdict is a candidate. The trace needs a measured error bound and a way to join restart or coverage gaps to the receiver journal. Prove those inputs on an isolated bench before relying on the verifier for actual source qualification.
+
+日本語　28件の手書きケースと関連888テストが通過した。締切内の受信と初回コピーの特定は別判定とし、台帳に空白があっても確認済みの受信は保持する。次はUTC境界と完全な記録を読めた瞬間の差を独立に記録する方式を定める。
+
+简体中文　28个手写用例及888项相关测试通过。分别判定按时完整接收与首次副本身份，台账存在空档时仍保留已确认的及时接收。下一步明确如何独立记录UTC边界与完整记录可读取时刻的差值。
