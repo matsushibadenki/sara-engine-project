@@ -158,9 +158,25 @@ Sun et al. measure sample variation in a JEPA encoder and its association with t
 
 Keep this check outside learning, prediction scoring and runtime. The observer is shared by the event-driven scalar and spiking arms. Any future learned comparison requires the same inputs, frozen matching, actual changed writes, routing, delay and state budgets across arms. Independent task qualification stays first. Preserve the original negative results, failed reproduction and sealed periods.
 
+🟢 [Done] The 256 histories produced 256 distinct order-and-gap records, 168 TI1 packets, 168 full channel signatures and 58 masked signatures. Matching yielded 88 groups and 404 pairs. The additive control agreed within every group. A separate enumeration based on first and last string positions reproduced the loss counts. [Offline audit](../scripts/eval/temporal_distinction_audit.py) · [Regression tests](../tests/test_temporal_distinction_audit.py)
+
+| Paired histories | Pairs | Lost in TI1 | Additional loss at full projection | Preserved in full | Additional loss with first position hidden | Preserved with mask |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First-cue controls | 102 | 0 | 0 | 102 | 102 | 0 |
+| All matched eight-event pairs | 404 | 82 | 0 | 322 | 186 | 136 |
+| Subset with opposite outcomes | 188 | 45 | 0 | 143 | 82 | 61 |
+
+The two projection columns describe alternative paths from the same packets. In the first-cue control, the masked output had 102 distinct signatures across the population while every matched pair collided. For the 45 opposing pairs already identical at TI1, a deterministic readout with only those channels cannot recover the order. For the other 143 pairs the learner's ability to use the difference is open. These counts characterize this finite interface only. Reproduce with `PYTHONPATH=src:. python -B -m scripts.eval.temporal_distinction_audit`.
+
+🔴 [Later] In a separately registered comparison, check which opposing histories a bounded ordered reference can distinguish before changing the local readout. Retain first-position information as a control and include the cost of any extra state in both arms. Keep conditional repair and resource comparisons behind the existing gates.
+
 日本語　SADLを参考に、同じ現在状態で履歴の違いが要約に残るか、読み出しまで届くかを段階別に検証する。既存102組と8イベントの合成履歴全256通りに限定し、結果は観測器に渡さない。独立課題を優先し、イベント駆動スカラー対照にも同じ条件を適用する。
 
+結果が異なる188組のうち45組は要約で同一になり、残る143組の違いは通常の読み出し入力まで届いた。初出位置を隠すとさらに82組の違いが消えた。既存102組では初出位置を隠した後も全体で102種類の出力がある一方、各組の区別はすべて失われた。学習精度やスパイク固有の効果は未検証。
+
 简体中文　借鉴SADL的分阶段诊断，在相同当前状态下检查历史差异能否保留在摘要中并传到读出端。仅使用已有102对样例和全部256种八事件合成历史，观测器不接收结果。优先确认独立任务，事件驱动标量对照采用相同条件。
+
+在结果相反的188对中，45对在摘要阶段变得相同，其余143对的差异全部保留到完整读出输入。隐藏首次出现位置后又有82对失去区别。在已有102对样例中，隐藏首次出现位置后总体仍有102种输出，但每对内部的差异全部消失。学习精度与脉冲特有的增益仍待验证。
 
 ### Lossless local count storage
 
