@@ -5559,3 +5559,24 @@ Screened the ground-mounted Cirebon Jetty ITB-MAWAS `WS200 A-3-N` wind series us
 日本語　Cirebon MAWASの風速系列は、約5秒間隔で330万件近い公開記録があるが、全期間でも最大216 UTC日で、開発期間の外枠270日に届かない。最も楽観的な時刻上限は310,842件で、実件数や両クラスの支持とは区別した。公開版では元の観測時刻は残るが、原記録ID、締切時の有効性、初回完全受信、開発期間だけの取得経路は未確認。本文は取得せず、既存の負の結果とテスト封印を維持した。
 
 简体中文　Cirebon MAWAS风速序列约每5秒采样，公开近330万行，但全期最多覆盖216个UTC日期，低于开发期外围270日要求。最乐观的时间容量上限为310,842条，实际样本和两类支持仍未知。发布保留观测时间，原始记录标识、截止时有效性、首次完整接收及开发期单独导出均未核实。未获取观测正文，并保留负面结果和测试封存。
+
+### BIFoR and BUCL wind cadence and receipt screen
+
+Checked two separate University of Birmingham deployments using instrument, processing and catalogue metadata only. The archive probes used directory listings and published descriptions. They opened no observation or receipt payload, including any reserved year.
+
+**BIFoR FACE tower wind.** The deployment paper names the Vaisala WMT701 at 25 m. The format guide names `WindSpeed_25M_Avg` with a logger `TIMESTAMP` and `RECORD`. The public catalogue lists annual organised files, including 2021 and 2022 for illustrative development windows and 2023 reserved. The documented organised high-frequency product uses a 15-minute grid and can combine tower sources and fill gaps using another network. The 30- and 60-minute series are also aggregates. A single fixed lattice at any of those cadences has zero exact +300-second outcomes, regardless of receipt latency or calendar length. The earlier general archive describing 2016–2020 cannot carry that evidence across the March 2019 tower installation. The native format examples mention 6-, 10- and 15-minute cadence. Constant-grid scenarios for those examples also yield zero. The examples leave the actual selected channel's complete cadence history, UTC window boundary and clock unresolved. The catalogue does not list a development-only raw series or receipt-ledger export. A logger record number alone supplies neither cutoff validity nor receipt coverage. Hold the native candidate pending a dated interval manifest for one instrument and prior-merge receipt evidence. [Deployment paper](https://doi.org/10.1002/hyp.14096) · [Weather processing guide](https://bifordata.bham.ac.uk/files/weather/metadata/readme_weather_2022-12-05.pdf) · [Annual file index](https://bifordata.bham.ac.uk/data/weather-organised_data/)
+
+**BUCL W001 `WSPD`.** The CEDA catalogue supplies a UTC observation field and dated station directories. It lists 2013 separately from 2014, which stays reserved. The 2013 branch is advertised as 82.4 MB. The day-level listing could not be verified through the reviewed index. The paper documents one-minute wind means using 15-second samples, a Campbell logger, GPRS communication in the first 15 minutes of the hour, and LoggerNet server export followed by offline QC. The published flags include retrospective checks. Original window-end timing, native validity, logger ID and first complete receipt joins, and capture versus receiving outages are unverified. Use UTC January–September 2013 for the conditional fit envelope and October–December 2013 for confirmation. [Data paper](https://doi.org/10.1038/sdata.2016.38) · [Catalogue](https://catalogue.ceda.ac.uk/uuid/eb7dfdc88df846398022862aedabf832/) · [Station year index](https://data.ceda.ac.uk/badc/hitemp/data/WXT_Data/WXT_Data_BADCcsv/W001)
+
+| BUCL availability scenario, exact native minute grid | Fit pairs | Confirmation pairs | Development ceiling |
+| --- | ---: | ---: | ---: |
+| Immediately available on both roles | 393,110 | 132,470 | 525,580 |
+| Local current ready, one complete batch per hour at minute 0 | 39,306 | 13,242 | 52,548 |
+| Local current ready, one complete batch per hour at minute 15 | 39,312 | 13,248 | 52,560 |
+| Local current ready, any qualifying future receipt allowed in minutes 0–15 inclusive | 137,582 | 46,358 | 183,940 |
+
+The scenarios grant all 273/92 fit/confirmation UTC dates, both classes as numerically possible under the individual class caps, and no loss. Direct calendar and phase enumeration used strict split expiry. A single complete batch per hour can support at most six cutoffs, so the fixed 70,212 requirement is impossible under that condition for the full year regardless of fixed phase. The documented 15-minute communication window does not prove a single instant of complete receipt. Its broader optimistic bound leaves capacity possible. Keep W001 on hold until the actual native cutoff and receiver paths can be evidenced. Preserve all existing day, class, support and test constraints.
+
+日本語　BIFoRの公開15分系列では5分ちょうど後の観測が0件。BUCLのW001は1分風速を記録し、2013年は年別に取得できる構成だが、初回完全受信の台帳と元の締切時の有効性は未確認。毎時1回の一括受信なら最大52,560件、毎時冒頭15分の任意時刻で完全受信できる楽観条件では183,940件。実際に一括受信だったかを公開資料から確定できないため、W001は保留した。
+
+简体中文　BIFoR公开15分钟序列无法形成恰好5分钟后的配对。BUCL的W001提供分钟风速，并可按年度选择2013年，但缺少原截止有效性和首次完整接收台账。若每小时仅一批，上限为52,560条。若在每小时前15分钟任意时点均可能完整接收，乐观上限为183,940条。因实际接收模式未确认，暂缓获取W001。

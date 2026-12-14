@@ -33,3 +33,15 @@ Retain all original time and support gates, including the 270-date outer envelop
 日本語　CR1000Xの表を読む経路、タイマー捕捉後にDMAを通してCPUで読む経路、FPGAの境界で新しい記録を作り同期回路で読む経路を比較する。窓の最後のパルス・有効性・元IDが意思決定側に揃う時刻を固定条件で判定し、早い時刻で記録を固定する方法は窓終端直前のパルスを失い得ることを反例で調べる。
 
 简体中文　比较CR1000X表读取、计时器捕获并在DMA后由CPU读取、以及在边界发布新FPGA记录后由同步逻辑读取三条路径。按固定条件核验决策端何时同时获得窗口的最后脉冲结果、有效性与原始ID。用反例检查提前冻结的记录可能丢失窗口结束前最后一个脉冲。
+
+## Result and priority
+
+🟢 [Done] The existing comparator and independent endpoint enumeration agreed on all seven timing cases. Exact equality was accepted. A delayed count or validity field made the record late, and straddling evidence remained unknown. The early-freeze counterexample produced the same empty prefix for both traces and native counts of zero and one. All 888 related tests passed and the selected roadmap gates remain consistent.
+
+All three placements under review depend on an operation after the native cutoff to provide the new current snapshot. The CR1000X's scan-start tag precedes its table result. The timer-triggered DMA path gives the CPU the captured data after the triggering edge. The synchronous FPGA path can place the count, verdict and ID in a register on the boundary, but a downstream register clocked at the same edge cannot validate the newly launched value during its setup aperture. Moving the sampling edge later would move consumer availability past the deadline. The synthetic equality control represents what would qualify if independently evidenced. It does not identify such a path on the screened hardware. No path advances to a physical pulse sweep on the evidence recorded here.
+
+Prioritize an existing independent public or operator-maintained deployment whose authoritative current record and validity are already accessible at its native decision tag, with independently logged future receipts. Start with documentation of that event boundary and a dated receiver-coverage ledger. Resume the pulse hardware branch if a different acquisition path can be evidenced against the same original observation window and deadline. Retain negative results, failed reproductions, and test seals.
+
+日本語　7つの時刻条件と早期固定の反例を検証した。比較した3経路は、いずれも元の締切後の処理が現在値の読出しに必要だったため、隔離実機試験は保留した。元の時刻で値と有効性を利用でき、遅延結果の受信も照合できる既存観測を優先する。
+
+简体中文　核验了7个时序用例及提前冻结反例。三条受审路径均需要在原截止之后执行操作才能读取新的当前记录，因此暂缓隔离硬件试验。优先查找原时标已有有效当前记录、并可核对延迟结果完整接收的既有观测来源。
