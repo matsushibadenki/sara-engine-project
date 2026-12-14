@@ -278,3 +278,61 @@ def test_rejects_receipt_bound_covering_gap_between_splits():
             confirmation_span=(700, 1301), catalogue_scope=(),
             outcome_receipt_bounds=(ReceiptDelayEnvelope(300, 901),),
         )
+
+
+def test_original_outcome_must_be_in_the_same_placement():
+    entries = tuple(_extent(str(tick), tick, tick + 1) for tick in (0, 300, 600))
+    options = {"fit_span": (0, 901), "confirmation_span": (901, 1802), "catalogue_scope": ((0, 1802),)}
+    exact = _screen(entries, placement_change_bounds=(300, 300), **options)
+    assert exact.before.fit == ArrivalCapacity(0, 0)
+    assert exact.after.fit == ArrivalCapacity(1, 1)  # The tag at the relocation belongs to the new placement.
+
+    uncertain = _screen(entries, placement_change_bounds=(299, 301), **options)
+    assert uncertain.before.fit == uncertain.after.fit == ArrivalCapacity(1, 1)
+    assert uncertain.before.confirmation == uncertain.after.confirmation == ArrivalCapacity(0, 0)
+
+    receipt_after_move = _screen(
+        entries, placement_change_bounds=(301, 301),
+        outcome_receipt_bounds=(ReceiptDelayEnvelope(300, 301, available_not_before=600),),
+        **options,
+    )
+    assert receipt_after_move.before.fit == ArrivalCapacity(1, 1)
+
+
+def test_unknown_catalogue_time_cannot_cross_placement_even_with_receipt_bounds():
+    entries = (_extent("known-fit", 0, 1),)
+    options = {"catalogue_scope": (), "placement_change_bounds": (601, 601)}
+    report = _screen(entries, **options)
+    assert report.before.fit == report.after.confirmation == ArrivalCapacity(1, 1)
+    assert report.before.confirmation == report.after.fit == ArrivalCapacity(0, 0)
+
+    delayed = _screen(entries, outcome_receipt_bounds=(ReceiptDelayEnvelope(901, 902, minimum_delay=301),), **options)
+    assert delayed.before == report.before
+    assert delayed.after.confirmation == ArrivalCapacity(0, 0)
+
+
+def test_placement_gate_cannot_pool_fit_with_confirmation_from_another_placement():
+    boundary = 180 * SECONDS_PER_DAY
+    stop = 270 * SECONDS_PER_DAY
+    entries = (_extent("candidate", 0, stop),)
+    options = {"fit_span": (0, boundary), "confirmation_span": (boundary, stop), "catalogue_scope": ((0, stop),),
+               "cutoff_grid": (0, 300)}
+    assert _screen(entries, **options).gates.status == "not_ruled_out"
+    report = _screen(entries, placement_change_bounds=(boundary, boundary), **options)
+    assert report.status == "excluded"
+    assert report.before.fit == ArrivalCapacity(51_838, 180)
+    assert report.before.confirmation == report.after.fit == ArrivalCapacity(0, 0)
+    assert report.after.confirmation == ArrivalCapacity(25_918, 90)
+    for placement in (report.before, report.after):
+        assert placement.gates.checks[0] == ("outer_utc_days", 270, 270)
+
+
+def test_placement_envelope_does_not_bypass_lineage_or_seal_checks():
+    entries = (_extent("first", 0, 300),)
+    holdout = _extent("test", 601, 700, channel="other")
+    with pytest.raises(ValueError, match="sealed interval"):
+        _screen(entries, sealed=(holdout,), catalogue_scope=(), placement_change_bounds=(600, 600))
+    report = _screen(entries + (_extent("overlapping", 0, 1202),), placement_change_bounds=(600, 600))
+    assert report.lineage.status == "review_required"
+    assert report.status == "lineage_hold"
+    assert report.before is report.after is None

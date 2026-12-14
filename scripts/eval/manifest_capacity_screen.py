@@ -5,7 +5,7 @@ import json
 import sys
 
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
-from sara_engine.evaluation.manifest_capacity_screen import screen_manifest_capacity
+from sara_engine.evaluation.manifest_capacity_screen import PlacementCapacityScreen, screen_manifest_capacity
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
 
 
@@ -13,7 +13,7 @@ REQUIRED_FIELDS = {
     "development", "sealed", "historical", "fit_span", "confirmation_span", "catalogue_scope",
 }
 RECEIPT_BOUND_FIELDS = {"current_receipt_bounds", "outcome_receipt_bounds"}
-OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid"} | RECEIPT_BOUND_FIELDS
+OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 
 
@@ -62,10 +62,25 @@ def _receipt_bounds(records):
         )
 
 
+def _capacity_json(report):
+    if report is None or report.gates is None:
+        return None
+    assert report.fit is not None and report.confirmation is not None
+    return {
+        "fit": report.fit._asdict(),
+        "confirmation": report.confirmation._asdict(),
+        "status": report.gates.status,
+        "checks": [check._asdict() for check in report.gates.checks],
+    }
+
+
 def _evaluate(document):
     if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
         raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
     grid = document.get("cutoff_grid")
+    placement_change = (
+        _interval(document["placement_change_bounds"]) if "placement_change_bounds" in document else None
+    )
     report = screen_manifest_capacity(
         development=_inventory(document["development"]),
         sealed=_inventory(document["sealed"]),
@@ -77,21 +92,23 @@ def _evaluate(document):
         cutoff_grid=None if grid is None else _interval(grid),
         current_receipt_bounds=_receipt_bounds(document.get("current_receipt_bounds", [])),
         outcome_receipt_bounds=_receipt_bounds(document.get("outcome_receipt_bounds", [])),
+        placement_change_bounds=placement_change,
     )
     lineage = report.lineage
-    capacity = None
-    if report.gates is not None:
-        assert report.fit is not None and report.confirmation is not None
-        capacity = {
-            "fit": report.fit._asdict(),
-            "confirmation": report.confirmation._asdict(),
-            "status": report.gates.status,
-            "checks": [check._asdict() for check in report.gates.checks],
-        }
     capacity_key = (
         "receipt_bounded_capacity" if document.keys() & RECEIPT_BOUND_FIELDS
         else "immediate_receipt_capacity"
     )
+    if isinstance(report, PlacementCapacityScreen):
+        capacity_key = "single_placement_capacity"
+        capacity = {
+            "change_bounds": placement_change,
+            "status": report.status,
+            "before": _capacity_json(report.before),
+            "after": _capacity_json(report.after),
+        }
+    else:
+        capacity = _capacity_json(report)
     return {
         "lineage": {
             "status": lineage.status,

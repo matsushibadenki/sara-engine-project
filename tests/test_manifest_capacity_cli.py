@@ -100,6 +100,27 @@ def test_cli_rejects_malformed_receipt_bound(manifest):
     assert result.stdout == ""
 
 
+def test_cli_reports_only_separate_placement_capacities(manifest):
+    manifest["placement_change_bounds"] = [601, 601]
+    report = _run(json.dumps(manifest))
+    assert report.returncode == 0
+    output = json.loads(report.stdout)
+    assert set(output) == {"lineage", "single_placement_capacity"}
+    capacity = output["single_placement_capacity"]
+    assert capacity["change_bounds"] == [601, 601]
+    assert capacity["status"] == "excluded"
+    assert capacity["before"]["fit"] == capacity["after"]["confirmation"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["before"]["confirmation"] == capacity["after"]["fit"] == {"cutoffs": 0, "utc_days": 0}
+
+
+@pytest.mark.parametrize("bounds", [[602, 601], [-1, 601], [0, 1203], [False, 601], None])
+def test_cli_rejects_invalid_placement_change_bounds(manifest, bounds):
+    manifest["placement_change_bounds"] = bounds
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert result.stdout == ""
+
+
 @pytest.mark.parametrize("case", ["json", "duplicate", "scope", "boolean", "inventory"])
 def test_cli_rejects_malformed_metadata(manifest, case):
     if case == "json":

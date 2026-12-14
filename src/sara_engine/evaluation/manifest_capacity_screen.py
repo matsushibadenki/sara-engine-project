@@ -1,7 +1,7 @@
 """Screen exact delayed-outcome capacity after validating source ancestry."""
 
 from collections.abc import Iterable
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from .calendar_slot_ceiling import (
     SECONDS_PER_UTC_DAY,
@@ -23,6 +23,21 @@ class ManifestCapacityScreen(NamedTuple):
     gates: DevelopmentCapacityScreen | None = None
 
 
+class PlacementCapacityScreen(NamedTuple):
+    lineage: SourceLineageScreen
+    before: ManifestCapacityScreen | None = None
+    after: ManifestCapacityScreen | None = None
+
+    @property
+    def status(self) -> Literal["lineage_hold", "excluded", "not_ruled_out"]:
+        if self.before is None or self.after is None:
+            return "lineage_hold"
+        assert self.before.gates is not None and self.after.gates is not None
+        if self.before.gates.status == self.after.gates.status == "excluded":
+            return "excluded"
+        return "not_ruled_out"
+
+
 def screen_manifest_capacity(
     *,
     development: Iterable[NativeSourceExtent],
@@ -35,7 +50,8 @@ def screen_manifest_capacity(
     cutoff_grid: tuple[int, int] | None = None,
     current_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
     outcome_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
-) -> ManifestCapacityScreen:
+    placement_change_bounds: tuple[int, int] | None = None,
+) -> ManifestCapacityScreen | PlacementCapacityScreen:
     """Bound one native series using catalogue evidence and receipt lower bounds.
 
     All spans are half-open on the same integer UTC clock. The caller
@@ -48,6 +64,13 @@ def screen_manifest_capacity(
     Timing outside its span remains unconstrained. Within each role, spans
     are disjoint and contained in development, like catalogue spans.
 
+    An optional pair of inclusive earliest and latest relocation ticks
+    reports separate ceilings for the placements before and after a known
+    change. Before uses tags strictly earlier than the latest tick. After uses
+    tags at or after the earliest tick. Both roles must belong to the same
+    placement. Uncertain ticks can contribute to either separate ceiling.
+    Each placement keeps the registered splits, expiry and numeric gates.
+
     Hold calculation when lineage needs review. Development entries may span
     adjacent splits, but the exact outcome and expiry must stay within each
     cutoff's split. These bounds neither verify receipt nor authorize data
@@ -58,12 +81,20 @@ def screen_manifest_capacity(
     if fit_span[1] > confirmation_span[0]:
         raise ValueError("Expected chronological disjoint fit and confirmation splits")
     ticks_per_second = positive_integer(ticks_per_second)
+    if placement_change_bounds is not None and (
+        type(placement_change_bounds) is not tuple or len(placement_change_bounds) != 2
+        or any(type(tick) is not int for tick in placement_change_bounds)
+        or not fit_span[0] <= placement_change_bounds[0] <= placement_change_bounds[1] <= confirmation_span[1]
+    ):
+        raise ValueError("Expected inclusive integer placement change bounds within the development calendar")
 
     entries = tuple(development)
     seals = tuple(sealed)
     lineage = screen_source_lineage(development=entries, sealed=seals, historical=historical)
     if lineage.status != "clear_in_manifest":
-        return ManifestCapacityScreen(lineage)
+        if placement_change_bounds is None:
+            return ManifestCapacityScreen(lineage)
+        return PlacementCapacityScreen(lineage)
     if len({(entry.deployment_id, entry.channel_id) for entry in entries}) != 1:
         raise ValueError("Expected a single native deployment and channel")
 
@@ -87,11 +118,16 @@ def screen_manifest_capacity(
     current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
 
-    def capacity(split: tuple[int, int]) -> ArrivalCapacity:
+    day_ticks = SECONDS_PER_UTC_DAY * ticks_per_second
+    date_spans = ((start // day_ticks, (stop - 1) // day_ticks + 1) for start, stop in splits)
+    outer_utc_days = sum(stop - start for start, stop in _merged_spans(date_spans))
+
+    def capacity(split: tuple[int, int], placement: tuple[int, int]) -> ArrivalCapacity:
         possible = _merged_spans((
             *_intersections(extents, split),
             *_uncovered_spans(_intersections(scope, split), *split),
         ))
+        possible = tuple(_intersections(possible, placement))
         return catalogued_arrival_capacity(
             _receipt_envelopes(possible, current_bounds),
             *split,
@@ -104,16 +140,22 @@ def screen_manifest_capacity(
             outcome_catalogue_scope=(split,),
         )
 
-    fit, confirmation = map(capacity, splits)
-    day_ticks = SECONDS_PER_UTC_DAY * ticks_per_second
-    date_spans = ((start // day_ticks, (stop - 1) // day_ticks + 1) for start, stop in splits)
-    outer_utc_days = sum(stop - start for start, stop in _merged_spans(date_spans))
-    gates = screen_development_capacity(
-        outer_utc_days=outer_utc_days,
-        fit=SplitCapacity(fit),
-        confirmation=SplitCapacity(confirmation),
+    def screen(placement: tuple[int, int]) -> ManifestCapacityScreen:
+        fit = capacity(fit_span, placement)
+        confirmation = capacity(confirmation_span, placement)
+        gates = screen_development_capacity(
+            outer_utc_days=outer_utc_days,
+            fit=SplitCapacity(fit),
+            confirmation=SplitCapacity(confirmation),
+        )
+        return ManifestCapacityScreen(lineage, fit, confirmation, gates)
+
+    if placement_change_bounds is None:
+        return screen((fit_span[0], confirmation_span[1]))
+    earliest, latest = placement_change_bounds
+    return PlacementCapacityScreen(
+        lineage, before=screen((fit_span[0], latest)), after=screen((earliest, confirmation_span[1])),
     )
-    return ManifestCapacityScreen(lineage, fit, confirmation, gates)
 
 
 def _intersections(spans: Iterable[tuple[int, int]], window: tuple[int, int]) -> Iterable[tuple[int, int]]:
