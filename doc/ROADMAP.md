@@ -147,6 +147,21 @@ Peng et al. compare cumulative multiplication in order-sensitive and commutative
 
 简体中文　将 RWKV-7 的顺序敏感状态跟踪用作评估设计参考。两条历史的事件计数、相邻事件对计数和后缀均相同，现有时间表示及读出也一致，但按顺序更新整数状态的参考计算得到不同结果。独立任务资格仍优先，后续比较使用相同输入、实际更新次数及延迟条件的标量对照。保留既有负面结果与测试封存。
 
+#### Where a history distinction disappears
+
+Sun et al. measure sample variation in a JEPA encoder and its association with the projected output separately. Their collapse mechanism depends on batch normalization and their transmission measure captures second-order association. SARA adopts the diagnostic question for a discrete observer. The paper's gradient loss, whitening and robot-control results stay specific to its setting. [SADL v1, §§3–5](https://arxiv.org/html/2611.21596v1#S3)
+
+**Offline protocol v1, fixed before implementation.** Use only the existing first-cue fixtures and the [ordered transition rule above](#order-sensitive-state-tracking). Compare exact paired signatures at the input, the TI1 packet and the projected channels. Count separately where the packet collides, where distinct packets give equal channels, and where the distinction survives both stages. Equal packets producing different channels invalidate this diagnostic. Report the distinct channel signatures across the whole population alongside the paired counts. Keep a zero denominator explicit.
+
+- Retain all 102 original first-cue pairs as interface controls. The full projection must preserve each difference. Suppressing the first-position channels must lose each difference after the packet.
+- Enumerate all 256 eight-symbol binary histories with a common terminal query (route 2), first gap zero and remaining gaps one. Match by symbol counts, directed adjacent-pair counts and the last two history symbols. Form all unordered pairs within each group before checking the outcome. Use the swap and cycle starting at point zero, with the label “ends at 2” computed outside the observers. Report all matched pairs and the subset with opposite labels. The additive modulo-six control must agree within every group. Compare the bounded order-and-gap reference, TI1 and its full and first-position-masked channels. The mask removes channels with index divisible by three as in the [existing ablation](../src/sara_engine/evaluation/shared_observer_learning.py). Keep all counts descriptive since pairs reuse histories.
+
+Keep this check outside learning, prediction scoring and runtime. The observer is shared by the event-driven scalar and spiking arms. Any future learned comparison requires the same inputs, frozen matching, actual changed writes, routing, delay and state budgets across arms. Independent task qualification stays first. Preserve the original negative results, failed reproduction and sealed periods.
+
+日本語　SADLを参考に、同じ現在状態で履歴の違いが要約に残るか、読み出しまで届くかを段階別に検証する。既存102組と8イベントの合成履歴全256通りに限定し、結果は観測器に渡さない。独立課題を優先し、イベント駆動スカラー対照にも同じ条件を適用する。
+
+简体中文　借鉴SADL的分阶段诊断，在相同当前状态下检查历史差异能否保留在摘要中并传到读出端。仅使用已有102对样例和全部256种八事件合成历史，观测器不接收结果。优先确认独立任务，事件驱动标量对照采用相同条件。
+
 ### Lossless local count storage
 
 🔴 [Later] Mazumder et al. bound operand and accumulator ranges before selecting lower-precision operations that can reconstruct an integer product exactly. Use that range-first principle to design reversible CPU storage for SARA's local counts. The paper's GPU throughput applies to its dense matrix benchmarks. [Mazumder et al., §§III-C, VI and VIII-C](https://arxiv.org/html/2609.37693v1)
