@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from typing import Literal, NamedTuple
 
 from .calendar_slot_ceiling import (
+    MIN_CUTOFF_SPACING,
     MIN_OUTCOME_DELAY,
     OUTCOME_EXPIRY,
     SECONDS_PER_UTC_DAY,
@@ -19,11 +20,11 @@ from .source_metadata_feasibility import positive_integer
 
 
 class ReceiptBatchSchedule(NamedTuple):
-    """Observation-tag span and earliest eligible batch timing in UTC ticks."""
+    """Observation-tag span and batch timing in UTC ticks, with optional phase."""
 
     start: int
     stop: int
-    phase: int
+    phase: int | None
     period: int
     minimum_completion_delay: int
 
@@ -89,6 +90,9 @@ def screen_manifest_capacity(
     receipt allowance. Outcome tags have the registered outcome receipt
     allowance. Schedule spans are disjoint within each role and describe
     observation tags. Manual bounds can further restrict the same tags.
+    A null phase uses a count ceiling valid for every phase. The period
+    then gives a minimum separation between snapshots across all eligible
+    delivery paths for the covered tags in that role.
 
     An optional pair of inclusive earliest and latest relocation ticks
     reports separate ceilings for the placements before and after a known
@@ -145,7 +149,9 @@ def screen_manifest_capacity(
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
     current_batches = _validate_batches(current_batch_schedules, development_ranges, "current")
     outcome_batches = _validate_batches(outcome_batch_schedules, development_ranges, "outcome")
-    outcome_receipt_allowance = (OUTCOME_EXPIRY - MIN_OUTCOME_DELAY) * ticks_per_second
+    outcome_shift = MIN_OUTCOME_DELAY * ticks_per_second
+    expiry = OUTCOME_EXPIRY * ticks_per_second
+    outcome_receipt_allowance = expiry - outcome_shift
 
     day_ticks = SECONDS_PER_UTC_DAY * ticks_per_second
     date_spans = ((start // day_ticks, (stop - 1) // day_ticks + 1) for start, stop in splits)
@@ -159,7 +165,7 @@ def screen_manifest_capacity(
         possible = tuple(_intersections(possible, placement))
         scheduled_current = _batch_receipt_spans(possible, current_batches, allowance=0)
         scheduled_outcomes = _batch_receipt_spans(possible, outcome_batches, outcome_receipt_allowance)
-        return catalogued_arrival_capacity(
+        calendar = catalogued_arrival_capacity(
             _receipt_envelopes(scheduled_current, current_bounds),
             *split,
             catalogue_scope=(split,),
@@ -170,6 +176,24 @@ def screen_manifest_capacity(
             outcome_envelopes=_receipt_envelopes(scheduled_outcomes, outcome_bounds),
             outcome_catalogue_scope=(split,),
         )
+        grid_period = 1 if cutoff_grid is None else cutoff_grid[1]
+        minimum_spacing = MIN_CUTOFF_SPACING * ticks_per_second
+        spacing = ((minimum_spacing + grid_period - 1) // grid_period) * grid_period
+        cutoff_span = (
+            max(split[0], placement[0]),
+            min(split[1] - expiry, placement[1] - outcome_shift),
+        )
+        ceiling = calendar.cutoffs
+        for schedules, shift, allowance in (
+            (current_batches, 0, 0),
+            (outcome_batches, outcome_shift, outcome_receipt_allowance),
+        ):
+            phase_free_ceiling = _phase_independent_cutoff_ceiling(
+                schedules, cutoff_span, shift=shift, allowance=allowance, spacing=spacing,
+            )
+            if phase_free_ceiling is not None:
+                ceiling = min(ceiling, phase_free_ceiling)
+        return ArrivalCapacity(ceiling, min(calendar.utc_days, ceiling))
 
     def screen(placement: tuple[int, int]) -> ManifestCapacityScreen:
         fit = capacity(fit_span, placement)
@@ -234,13 +258,13 @@ def _validate_batches(
     validated = []
     for schedule in schedules:
         if type(schedule) is not ReceiptBatchSchedule:
-            raise ValueError(f"Expected a {role} batch schedule")
+            raise ValueError(f"Expected a batch schedule for the {role} role")
         start, stop, phase, period, delay = schedule
         _validate_span((start, stop))
         if not any(first <= start < stop <= last for first, last in development_ranges):
             raise ValueError(f"Expected {role} batch spans inside the registered development windows")
-        if type(phase) is not int or type(period) is not int or period <= 0:
-            raise ValueError("Expected an integer batch phase and positive integer period")
+        if (phase is not None and type(phase) is not int) or type(period) is not int or period <= 0:
+            raise ValueError("Expected an integer or null batch phase and positive integer period")
         if type(delay) is not int or delay < 0:
             raise ValueError("Expected a nonnegative integer batch completion delay")
         validated.append(schedule)
@@ -278,13 +302,49 @@ def _timely_batch_tags(
     width = allowance - schedule.minimum_completion_delay + 1
     if width <= 0:
         return
-    if width >= schedule.period:
+    if schedule.phase is None or width >= schedule.period:
         yield start, stop
         return
 
     first_snapshot = start + (schedule.phase - start) % schedule.period
     for snapshot in range(first_snapshot, stop + width - 1, schedule.period):
         yield max(start, snapshot - width + 1), min(stop, snapshot + 1)
+
+
+def _phase_independent_cutoff_ceiling(
+    schedules: Iterable[ReceiptBatchSchedule],
+    cutoff_span: tuple[int, int],
+    *,
+    shift: int,
+    allowance: int,
+    spacing: int,
+) -> int | None:
+    """Cap the count using disjoint tag spans without choosing a batch phase."""
+    covered = []
+    ceiling = 0
+    for schedule in schedules:
+        if schedule.phase is not None:
+            continue
+        start = max(cutoff_span[0], schedule.start - shift)
+        stop = min(cutoff_span[1], schedule.stop - shift)
+        if start >= stop:
+            continue
+        covered.append((start, stop))
+        width = allowance - schedule.minimum_completion_delay + 1
+        if width <= 0:
+            continue
+        # Snapshots for tags [start+shift, stop+shift) can fall up to
+        # width - 1 ticks after the last covered tag.
+        snapshot_span = stop - start + width - 1
+        snapshots = (snapshot_span + schedule.period - 1) // schedule.period
+        per_snapshot = (width + spacing - 1) // spacing
+        tag_ceiling = (stop - start + spacing - 1) // spacing
+        ceiling += min(tag_ceiling, snapshots * per_snapshot)
+    if not covered:
+        return None
+    for start, stop in _uncovered_spans(covered, *cutoff_span):
+        ceiling += (stop - start + spacing - 1) // spacing
+    return ceiling
 
 
 def _receipt_envelopes(

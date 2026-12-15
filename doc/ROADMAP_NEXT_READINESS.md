@@ -6453,6 +6453,20 @@ Under a sole exact 15-minute current snapshot path, at most one tag per batch ca
 
 简体中文　HY102的公开资料确认了历史五分钟序列及截至2023年的收录年份。2022至2023年的实际配置、截止时的有效性、按原始ID核对的首次完整接收及台账覆盖仍待核实。15分钟周期只用于敏感性分析。若当前值唯一接收路径每15分钟批传，即时完成时上限也只有70,080条，距目标差132条。优先检查独立候选 Metro Vancouver `BU07`，拟用2020年拟合、2021年确认，封存2022年起的数据。假设即时接收，上限为210,524条。180个有效日、两类及对照历史、只导出开发期原始记录仍待核实。未获取观测数据，保留既有负面结果、条件和测试封存。
 
+### Periodic receipt bounds with an unknown phase
+
+**Offline verification protocol fixed before implementation.** Let a periodic receipt schedule accept a null phase when spacing between snapshots and the minimum completion delay are evidenced. Bound the number of snapshots that could serve each covered tag span by the maximum over any phase. Multiply by the maximum number of spaced tags fitting one batch's receipt window. Include batches after the last covered observation when their completion could still meet the receipt deadline. Preserve uncovered spans and combine this upper bound with the existing catalogue, exact receipt, placement and split screen. Current and outcome constraints apply separately. The evidence must bound every eligible copy in the covered role.
+
+Verify against all possible phases on small synthetic calendars, including partial coverage, outcome batches past the end of the covered tag span, different clock scales, and empty eligible windows. Reproduce the 70,176-arrival upper bound for a sole 15-minute outcome route with positive completion delay on 731 UTC dates and the 52,632-arrival upper bound for a corresponding 20-minute route. Apply the same 70,176-arrival ceiling to a 15-minute current route with zero minimum completion delay, with zero arrivals when its minimum delay is positive. Use the same thresholds, sealed splits and class requirements. No station timing is inferred from these synthetic cases.
+
+**Result.** The existing JSON fields accept an explicit null phase. For a covered cutoff span of length `L` ticks and a receipt window of width `W > 0` ticks, eligible snapshot times span at most `L+W−1` ticks, including the last tag's full wait. With minimum spacing `P` between snapshots and minimum separation `S` between cutoffs, the covered contribution is at most `ceil((L+W−1)/P) × ceil(W/S)`, capped by the number of spaced cutoffs in the tag span. `S` includes the native grid spacing when specified. An empty receipt window caps the covered contribution at zero. The CLI adds the uncovered capacity for each role and takes the smallest bound from the two roles and the existing calendar result. Distinct UTC dates are also capped by the number of possible cutoffs. A single phase fitting every assumed case is unnecessary for this conservative bound.
+
+All four synthetic ceilings matched the protocol. Exhaustive phase checks covered partially constrained calendars at second and tenth-second scales. A separate boundary check verified that a snapshot after the covered tag span can satisfy the original expiry, including on a millisecond clock. The CLI rejected a null-phase schedule crossing a sealed gap. The 15-minute and 20-minute outcome examples fall below the fixed 70,212 target. The USA Campus West audit still requires dated logger and receiver evidence. This change used synthetic inputs and preserved the existing conditions, negative results and test seals.
+
+日本語　一括受信のUTC位相が不明でも、対象経路を網羅した最短間隔と最短完了時間から上限を計算できるようにした。合成731日の遅延結果では、完了まで正の時間がかかる15分間隔で70,176件、20分間隔で52,632件が上限で、いずれも70,212件に届かなかった。USA Campus Westの実際の受信条件は未確認。既存条件・負の結果・テスト封印を維持した。
+
+简体中文　批量接收的 UTC 相位未知时，可用覆盖所有合格路径的最小批次间隔和最短完成时间计算上限。在731天的合成日历中，延迟结果的批次耗时大于零，15分钟和20分钟间隔的上限分别为70,176条和52,632条，均低于70,212条。USA Campus West 的实际接收条件仍待核实。保留原有条件、负面结果和测试封存。
+
 ### Sperling BU07 receipt follow-up and USA Campus West screen
 
 Use UTC 2020 fit and 2021 confirmation for `BU07` and for the independent USA Campus West rainfall candidate. Keep 2022 onward sealed for each deployment. Limit this review to public documents, catalogue metadata and synthetic timing.

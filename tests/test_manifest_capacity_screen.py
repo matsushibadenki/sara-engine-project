@@ -395,6 +395,68 @@ def test_current_schedule_preserves_uncovered_tags_with_a_millisecond_clock():
     assert report.confirmation == ArrivalCapacity(1, 1)
 
 
+@pytest.mark.parametrize("role,period,delay,expected", [
+    ("outcome", 900, 1, 70_176),
+    ("outcome", 1200, 1, 52_632),
+    ("current", 900, 0, 70_176),
+    ("current", 900, 1, 0),
+])
+def test_unknown_phase_can_exclude_the_fixed_arrival_target(role, period, delay, expected):
+    boundary, stop = 365 * SECONDS_PER_DAY, 731 * SECONDS_PER_DAY
+    report = _screen(
+        (_extent("scenario", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop), catalogue_scope=((0, stop),),
+        sealed=(_extent("test", stop, stop + SECONDS_PER_DAY),), cutoff_grid=(0, 300),
+        **{f"{role}_batch_schedules": (ReceiptBatchSchedule(0, stop, None, period, delay),)},
+    )
+    assert report.fit.cutoffs + report.confirmation.cutoffs == expected
+    assert report.fit.utc_days == (365 if expected else 0)
+    assert ("development_arrivals", expected, 70_212) in report.gates.checks
+    assert report.gates.status == "excluded"
+
+
+@pytest.mark.parametrize("scale", [1, 1000])
+def test_unknown_phase_allows_outcome_snapshot_after_its_covered_tag_span(scale):
+    tags = (0, 300 * scale, 900 * scale - 1, 1200 * scale - 1)
+    entries = tuple(_extent(str(tag), tag, tag + 1) for tag in tags)
+    fit_stop = 1500 * scale
+    schedule = ReceiptBatchSchedule(300 * scale, 1200 * scale, None, 900 * scale, 300 * scale - 1)
+    options = {
+        "fit_span": (0, fit_stop), "confirmation_span": (fit_stop, 2 * fit_stop),
+        "catalogue_scope": ((0, 2 * fit_stop),), "ticks_per_second": scale,
+    }
+    unknown = _screen(entries, outcome_batch_schedules=(schedule,), **options)
+    known = _screen(entries, outcome_batch_schedules=(schedule._replace(phase=300 * scale),), **options)
+    assert unknown.fit == known.fit == ArrivalCapacity(2, 1)
+
+
+@pytest.mark.parametrize("scale", [1, 10])
+@pytest.mark.parametrize("role,shift,delay", [("current", 0, 0), ("outcome", 300, 294)])
+def test_partial_batch_ceiling_covers_every_phase_and_keeps_uncovered_tags(scale, role, shift, delay):
+    start, fit_end, end = -120 * scale, 840 * scale + 1, 1800 * scale + 1
+    schedule = ReceiptBatchSchedule(shift * scale, (181 + shift) * scale, None, 83 * scale, delay * scale)
+    report = _screen(
+        (_extent("calendar", start, end),),
+        fit_span=(start, fit_end), confirmation_span=(fit_end, end),
+        catalogue_scope=((start, end),), ticks_per_second=scale, cutoff_grid=(0, 60 * scale),
+        **{f"{role}_batch_schedules": (schedule,)},
+    )
+    # The covered cutoffs are 0, 60, 120 and 180 seconds. The remaining
+    # three fit cutoffs and all confirmation cutoffs have unknown timing.
+    fit_cutoffs = range(start, fit_end - 600 * scale, 60 * scale)
+    allowance = shift * scale
+    for phase in range(schedule.period):
+        timely = [
+            cutoff for cutoff in fit_cutoffs
+            if not schedule.start <= cutoff + allowance < schedule.stop
+            or (phase - cutoff - allowance) % schedule.period + schedule.minimum_completion_delay <= allowance
+        ]
+        assert len(timely) <= report.fit.cutoffs
+        assert len({cutoff // (SECONDS_PER_DAY * scale) for cutoff in timely}) <= report.fit.utc_days
+    assert report.fit == ArrivalCapacity(6, 2)
+    assert report.confirmation == ArrivalCapacity(6, 1)
+
+
 @pytest.mark.parametrize("schedules,error", [
     ((OutcomeBatchSchedule(0, 601, True, 900, 1),), "phase"),
     ((OutcomeBatchSchedule(0, 601, 0, 0, 1),), "period"),
