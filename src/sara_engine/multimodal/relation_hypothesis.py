@@ -83,7 +83,11 @@ class CrossModalHypothesisUpdate:
 
 
 class BoundedCrossModalHypothesisLedger:
-    """Accumulate cross-modal support without creating durable concepts."""
+    """Accumulate cross-modal support without creating durable concepts.
+
+    Callers must use stable source references across revisions and transforms.
+    Different references alone cannot establish independent acquisition.
+    """
 
     def __init__(
         self,
@@ -101,6 +105,28 @@ class BoundedCrossModalHypothesisLedger:
         )
         self._observations: Dict[str, List[CrossModalHypothesisObservation]] = {}
         self._relations: Dict[str, Tuple[str, ...]] = {}
+
+    @staticmethod
+    def _support_error(evidence: Iterable[ModalityEvidence], claim: str) -> str:
+        """Check receipt-bound rows before counting a positive observation."""
+        modality_by_ref: Dict[str, str] = {}
+        for item in evidence:
+            if not item.observed:
+                continue
+            if any(
+                not isinstance(value, str) or not value or value != value.strip()
+                for value in (item.modality, item.source_ref)
+            ):
+                return "incomplete_cross_modal_support"
+            if not isinstance(item.label, str) or not item.label.strip():
+                return "incomplete_cross_modal_support"
+            if (item.claim_key or item.label) != claim:
+                return "incomplete_cross_modal_support"
+            if modality_by_ref.setdefault(item.source_ref, item.modality) != item.modality:
+                return "shared_source_ref_across_modalities"
+        if len(set(modality_by_ref.values())) < 2:
+            return "incomplete_cross_modal_support"
+        return ""
 
     @staticmethod
     def _relations_from(evidence: Iterable[ModalityEvidence]) -> Tuple[str, ...]:
@@ -213,6 +239,10 @@ class BoundedCrossModalHypothesisLedger:
         receipt_valid = bool(receipt_valid and claim in evidence_claims)
         if not receipt_valid:
             return CrossModalHypothesisUpdate(False, "invalid_or_stale_verification_receipt", None, None)
+        if decision.decision == "verify_cross_modal_structure":
+            error = self._support_error(evidence_rows, claim)
+            if error:
+                return CrossModalHypothesisUpdate(False, error, self.get(claim), None)
         if claim not in self._observations and len(self._observations) >= self.max_hypotheses:
             return CrossModalHypothesisUpdate(False, "hypothesis_budget_exceeded", None, None)
         rows = self._observations.setdefault(claim, [])
@@ -220,21 +250,6 @@ class BoundedCrossModalHypothesisLedger:
             return CrossModalHypothesisUpdate(
                 False, "observation_budget_exceeded", self._view(claim), None
             )
-        if decision.decision == "verify_cross_modal_structure":
-            reused_refs = {
-                value
-                for row in rows
-                if row.decision == "verify_cross_modal_structure"
-                and row.observation_source_id != source_id
-                for value in set(row.source_refs) & set(source_refs)
-            }
-            if reused_refs:
-                return CrossModalHypothesisUpdate(
-                    False,
-                    "source_ref_reuse_across_independent_observations",
-                    self._view(claim),
-                    None,
-                )
         observation_digest = sha256(
             f"{claim}|{source_id}|{revision}|{digest}".encode("utf-8")
         ).hexdigest()[:20]
@@ -243,6 +258,19 @@ class BoundedCrossModalHypothesisLedger:
             return CrossModalHypothesisUpdate(
                 False, "duplicate_observation", self._view(claim), None
             )
+        if decision.decision == "verify_cross_modal_structure":
+            incoming_refs = set(source_refs)
+            for row in rows:
+                if row.decision != "verify_cross_modal_structure":
+                    continue
+                if incoming_refs.isdisjoint(row.source_refs):
+                    continue
+                reason = (
+                    "source_ref_reuse_within_observation_source"
+                    if row.observation_source_id == source_id
+                    else "source_ref_reuse_across_independent_observations"
+                )
+                return CrossModalHypothesisUpdate(False, reason, self._view(claim), None)
         observation = CrossModalHypothesisObservation(
             observation_id=observation_id,
             observation_source_id=source_id,
@@ -250,7 +278,9 @@ class BoundedCrossModalHypothesisLedger:
             decision=decision.decision,
             evidence_digest=digest,
             source_refs=source_refs,
-            observed_modalities=tuple(decision.observed_modalities),
+            observed_modalities=tuple(
+                sorted({item.modality for item in evidence_rows if item.observed})
+            ),
             confidence=max(0.0, min(1.0, float(decision.confidence))),
         )
         rows.append(observation)

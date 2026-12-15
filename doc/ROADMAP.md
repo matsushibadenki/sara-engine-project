@@ -138,6 +138,20 @@ Phase 33 already exercised local coincidence and structured branches on designed
 
 简体中文　采用论文中的同系统对照作为设计参考，在当前状态和观测时已知的上下文相同的情况下，检查冻结表示是否保留历史差异，以及交换历史是否影响预测。在开发数据上固定匹配规则，选择匹配时不访问结果。标量对照采用同一诊断，优先确认独立任务成立，保留现有判定条件、负面结果和测试封存。
 
+#### Which observations support the same cross-modal relation?
+
+Balestriero and LeCun show how two transformations of one observation can preserve incidental details that a second observation of the same scene would vary. Their representation result assumes a shared positive-pair distribution and uniqueness up to rotation in an idealized setting. SARA takes the pairing question as a design reference. The paper's alignment scores do not establish a gain in delayed prediction or energy efficiency. [Paper, §§2–3 and limitations](https://arxiv.org/pdf/2610.39302)
+
+**Offline check fixed before implementation.** Use only hand-written evidence and the existing Phase 23 fixtures. In the bounded hypothesis ledger, require at least two observed, labelled modalities supporting the claim. Reject a source reference shared across modalities, even if another reference is unique. A revision reusing any verified reference must add no support or consume another slot. Test with the observation threshold above the source threshold. Keep the duplicate and relabelled-source checks, allow disjoint observations, and preserve contradiction freezes. Check only the references and labels bound to the receipt. Distinct references alone cannot establish independent acquisition.
+
+🟢 [Done] The [hypothesis ledger](../src/sara_engine/multimodal/relation_hypothesis.py) now rejects reused references within a pair and across positive observations of the same claim. Two disjoint observations in one session count as two observations from one source. Contradictions still freeze the hypothesis. All 17 [ledger tests](../tests/test_cross_modal_relation_hypothesis.py) pass and run in research CI. Callers must give derivatives the original reference. Aliases with different IDs remain unresolved. This check grants no durable write or runtime authorization.
+
+🔴 [Later] After independent task qualification, preregister a two-stream comparison. Pair separate observations of the same event using cutoff-known provenance. Compare against two transformations of one observation and the best individual stream on the same eligible events. Keep different histories with identical current state and context as contrasts. Never select pairs using delayed outcomes. Match actual local writes, delays and inputs across spiking and event-driven scalar arms. [Source and cue controls](ROADMAP_NEXT_READINESS.md#universal-brain-model-source-and-control-review)
+
+日本語　同じ原記録の変換や改訂で仮説の支持が増えないよう、複数入力の台帳で参照の重複を検査する。異なるIDを持つ同一記録の検出には別途由来の確認が必要。独立課題の成立を優先し、将来は同一事象の別観測、単一観測の2変換、最良の単独入力を同じ事例で比較する。実更新回数と遅延をスカラー対照と揃え、既存の負の結果とテスト封印を維持する。
+
+简体中文　核查跨模态假设台账中的重复引用，防止同一原始记录的变换或修订增加支持次数。同一记录使用不同标识时仍需核查来源。优先确认独立任务成立，后续在相同事件上比较同一事件的不同观测、单次观测的两种变换和最佳单一输入。与事件驱动标量对照匹配实际更新次数及延迟，保留既有负面结果和测试封存。
+
 #### Outcome-preserving changes to incidental cues
 
 🔴 [Later] StepJEPA's audit found that moving irrelevant branches in an earlier synthetic deduction generator sharply reduced several baselines' accuracy even though the correct answers stayed the same. Add this check to a future preregistered development-only synthetic control for the existing history comparison. Change one incidental cue, such as the position of an irrelevant event within the history, while keeping the exact current state, cutoff-known context, relevant history and delayed outcome fixed. Verify outcome invariance independently of the learner using the generator's rule. Balance the cue assignments across both classes and preserve the registered timing, history length and support requirements. [StepJEPA v3, Appendix F](https://arxiv.org/html/2611.40377v3)
@@ -373,7 +387,7 @@ The specification defines allocation, prior mass, probability and the receipt-ti
 
 ## Reproducibility for independent review
 
-🟢 [Done] The [research workflow](../.github/workflows/research-checks.yml) checks source bounds, receipt timing, registered arithmetic, roadmap decisions and runtime version alignment on pull requests and pushes to main. Its tests use local fixtures. For a quick check of the arithmetic and roadmap gates, run this command from the repository root.
+🟢 [Done] The [research workflow](../.github/workflows/research-checks.yml) checks source bounds, cross-modal support, receipt timing, registered arithmetic, roadmap decisions and runtime version alignment on pull requests and pushes to main. Its tests use local fixtures. For a quick check of the arithmetic and roadmap gates, run this command from the repository root.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. python -m pytest -q -p no:cacheprovider tests/test_route_arithmetic_reconstruction.py tests/test_roadmap_gate_check.py

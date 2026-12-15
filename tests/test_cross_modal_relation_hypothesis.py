@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from sara_engine.multimodal.relation_hypothesis import (
     BoundedCrossModalHypothesisLedger,
 )
@@ -28,16 +32,19 @@ def _evidence(source: str, *, contradiction: bool = False, claim: str = "impact"
     )
 
 
-def _observe(ledger, source, revision="v1", *, contradiction=False):
-    evidence = _evidence(source, contradiction=contradiction)
+def _observe(
+    ledger, source, revision="v1", *, contradiction=False, evidence=None, expected=EXPECTED
+):
+    if evidence is None:
+        evidence = _evidence(source, contradiction=contradiction)
     decision = MultimodalStructuralVerifier().verify(
-        evidence, expected_modalities=EXPECTED
+        evidence, expected_modalities=expected
     )
     return ledger.observe(
         claim_key="impact",
         decision=decision,
         evidence=evidence,
-        expected_modalities=EXPECTED,
+        expected_modalities=expected,
         observation_source_id=source,
         source_revision=revision,
     )
@@ -59,6 +66,82 @@ def test_cross_modal_hypothesis_requires_repeated_independent_sources():
     assert second_source.hypothesis.state == "eligible_for_review"
     assert second_source.hypothesis.distinct_source_count == 2
     assert second_source.hypothesis.durable_mutation_allowed is False
+
+
+@pytest.mark.parametrize("extra_reference", [False, True])
+def test_shared_origin_cannot_supply_two_modalities(extra_reference):
+    ledger = BoundedCrossModalHypothesisLedger()
+    vision, audio = _evidence("session-a")
+    evidence = (vision, replace(audio, source_ref=vision.source_ref))
+    if extra_reference:
+        evidence += (audio,)
+
+    result = _observe(ledger, "session-a", evidence=evidence)
+
+    assert result.reason == "shared_source_ref_across_modalities"
+    assert not result.accepted
+    assert ledger.get("impact") is None
+
+
+@pytest.mark.parametrize(
+    "case", ["single", "unlabelled", "blank_ref", "blank_modality", "padded_ref"]
+)
+def test_cross_modal_support_needs_two_labelled_views_with_sources(case):
+    ledger = BoundedCrossModalHypothesisLedger()
+    vision, audio = _evidence("session-a")
+    evidence, expected = {
+        "single": ((vision,), ("vision",)),
+        "unlabelled": ((vision, replace(audio, label="")), EXPECTED),
+        "blank_ref": ((vision, replace(audio, source_ref="  ")), EXPECTED),
+        "blank_modality": ((vision, replace(audio, modality=" ")), ("vision", " ")),
+        "padded_ref": ((vision, replace(audio, source_ref=vision.source_ref + " ")), EXPECTED),
+    }[case]
+    result = _observe(ledger, "session-a", evidence=evidence, expected=expected)
+    assert result.reason == "incomplete_cross_modal_support"
+    assert not result.accepted
+    assert ledger.get("impact") is None
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_revision_cannot_inflate_support_or_use_the_last_slot(partial):
+    ledger = BoundedCrossModalHypothesisLedger(
+        min_verified_observations=3, min_distinct_sources=2, max_observations_per_hypothesis=3
+    )
+    _observe(ledger, "session-a")
+    before = _observe(ledger, "session-b").hypothesis
+    vision, audio = _evidence("session-a")
+    if partial:
+        audio = replace(audio, source_ref="another-audio")
+    revised = _observe(ledger, "session-a", "v2", evidence=(vision, audio))
+    assert revised.reason == "source_ref_reuse_within_observation_source"
+    assert not revised.accepted
+    assert revised.hypothesis == before == ledger.get("impact")
+    assert before.support_count == 2
+    assert not before.eligible_for_review
+
+    third = _observe(ledger, "session-c")
+    assert third.accepted
+    assert third.hypothesis.support_count == 3
+    assert third.hypothesis.eligible_for_review
+
+
+def test_disjoint_observations_from_one_session_still_count_as_one_source():
+    ledger = BoundedCrossModalHypothesisLedger()
+    _observe(ledger, "session-a", evidence=_evidence("event-1"))
+    result = _observe(ledger, "session-a", evidence=_evidence("event-2"))
+    assert result.accepted
+    assert result.hypothesis.support_count == 2
+    assert result.hypothesis.distinct_source_count == 1
+    assert not result.hypothesis.eligible_for_review
+
+
+def test_reused_reference_does_not_hide_a_contradiction():
+    ledger = BoundedCrossModalHypothesisLedger()
+    _observe(ledger, "session-a")
+    result = _observe(ledger, "session-a", "v2", contradiction=True)
+    assert result.accepted
+    assert result.hypothesis.frozen
+    assert result.hypothesis.support_count == 1
 
 
 def test_cross_modal_hypothesis_rejects_duplicates_and_stale_receipts():
