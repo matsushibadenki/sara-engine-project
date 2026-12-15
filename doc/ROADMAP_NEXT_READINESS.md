@@ -6394,3 +6394,24 @@ Checked exact expiry, a one-tick-late receipt, negative phases, second and milli
 日本語　既存のオフラインCLIに結果の一括送信周期・位相・最短完了遅延を追加した。手作業で受信区間を列挙せず、元の観測時刻と期限から上限を計算する。Portlandの仮定では即時完了105,260件、最短1秒後に完了する場合52,630件を再現した。適用区間の全受信経路を裏づける証拠が必要で、実際の支持と独立課題の成立は未確認。既存条件と負の結果、テスト封印を維持した。
 
 简体中文　离线CLI现支持结果批传的周期、相位和最短完成延迟，无需逐批手动列出接收区间。按原始观测时标和截止时间计算上限。复现Portland假设下的105,260条（立即完成）和52,630条（至少一秒后完成）。只有证据覆盖适用区间内所有合格接收路径时才可用该约束。实际支持与独立任务资格仍待核实，保留原有条件、负面结果和测试封存。
+
+### Periodic current-record batches in the development manifest
+
+**Offline verification protocol fixed before implementation.** Extend the manifest's periodic receipt constraint to current records. For a covered cutoff tag `t`, an eligible snapshot at `s` must satisfy `t ≤ s` and `s + minimum_completion_delay ≤ t`. Only an aligned snapshot with zero minimum completion delay can leave the tag possible. For the required outcome at `t+300 s`, keep the existing allowance through `t+600 s`. Supply separate schedules for the two roles, even when the same route serves both. Schedule evidence must bound all eligible copies of the tag for the relevant role. Keep optimistic availability in uncovered spans and apply any manual receipt bounds as additional constraints.
+
+Use only synthetic complete calendars and hand-written metadata. Compare against enumeration that computes the next snapshot independently for each required tag. Fix the two splits at 365 and 366 UTC days, use the original five-minute grid and seal the following day. Check immediate 15-minute current batches with optimistic outcome receipt (70,176 cutoffs), the same 15-minute batches applied to both roles (zero), aligned immediate 10-minute batches in both roles (105,262), and a positive current completion delay (zero). Exercise a millisecond clock, negative phase, partial and disjoint schedule coverage, a stricter manual current bound and rejection of spans crossing a sealed gap. Keep all existing numeric, lineage, class and history gates. Use the results to screen documented paths for the independent task.
+
+**Implementation and result.** The CLI accepts `current_batch_schedules` alongside the existing outcome schedules. The independent enumeration and manifest screen agreed on all four ceilings.
+
+| Synthetic receipt assumption | Fit days / cutoffs | Confirmation days / cutoffs | Development ceiling |
+| --- | ---: | ---: | ---: |
+| Immediate 15-minute snapshots for current, outcomes unrestricted | 365 / 35,040 | 366 / 35,136 | 70,176 |
+| Immediate 15-minute snapshots for both current and outcome | 0 / 0 | 0 / 0 | 0 |
+| Immediate 10-minute snapshots for both current and outcome | 365 / 52,559 | 366 / 52,703 | 105,262 |
+| At least one second to complete every current snapshot | 0 / 0 | 0 / 0 | 0 |
+
+The 15-minute current-only bound is 36 below the 70,212 target with every calendar date available. The 10-minute scenario has numerical headroom for a development audit. Independent qualification still requires dated source and receipt evidence, both outcome classes and opposing histories. Petticoat's source and receipt evidence remains pending. This check used synthetic metadata only and preserved earlier negative results and test seals.
+
+日本語　オフラインCLIで、現在値も原観測時刻までに一括受信できるか判定できるようにした。合成731日では、15分ごとの即時受信でも上限70,176件で目標に36件届かない。同じ経路で遅延結果も受け取る場合は0件。対象となる全経路の根拠が揃う区間に適用する。独立課題の成立確認を最優先とし、実データ取得なしで既存の負の結果とテスト封印を維持した。
+
+简体中文　离线CLI可按原始观测截止时间检查当前值的批量接收。731天合成日历中，即使每15分钟立即接收，当前值约束下的上限也只有70,176条，距目标差36条。若延迟结果也走同一路径，则上限为0条。应用前需要适用区间内所有合格路径的证据。继续优先确认独立任务成立，保留既有负面结果和测试封存，未获取观测数据。

@@ -6,8 +6,8 @@ import sys
 
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
-    OutcomeBatchSchedule,
     PlacementCapacityScreen,
+    ReceiptBatchSchedule,
     screen_manifest_capacity,
 )
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
@@ -16,7 +16,9 @@ from sara_engine.evaluation.source_lineage import NativeSourceExtent
 REQUIRED_FIELDS = {
     "development", "sealed", "historical", "fit_span", "confirmation_span", "catalogue_scope",
 }
-RECEIPT_BOUND_FIELDS = {"current_receipt_bounds", "outcome_receipt_bounds", "outcome_batch_schedules"}
+RECEIPT_BOUND_FIELDS = {
+    "current_receipt_bounds", "outcome_receipt_bounds", "current_batch_schedules", "outcome_batch_schedules",
+}
 OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 BATCH_FIELDS = {"utc_span", "phase", "period", "minimum_completion_delay"}
@@ -67,11 +69,11 @@ def _receipt_bounds(records):
         )
 
 
-def _outcome_batches(records):
+def _batches(records):
     for record in _array(records):
         if type(record) is not dict or record.keys() != BATCH_FIELDS:
-            raise ValueError("Expected utc_span, phase, period and minimum_completion_delay for an outcome batch")
-        yield OutcomeBatchSchedule(
+            raise ValueError("Expected utc_span, phase, period and minimum_completion_delay for each batch")
+        yield ReceiptBatchSchedule(
             *_interval(record["utc_span"]),
             record["phase"],
             record["period"],
@@ -109,7 +111,8 @@ def _evaluate(document):
         cutoff_grid=None if grid is None else _interval(grid),
         current_receipt_bounds=_receipt_bounds(document.get("current_receipt_bounds", [])),
         outcome_receipt_bounds=_receipt_bounds(document.get("outcome_receipt_bounds", [])),
-        outcome_batch_schedules=_outcome_batches(document.get("outcome_batch_schedules", [])),
+        current_batch_schedules=_batches(document.get("current_batch_schedules", [])),
+        outcome_batch_schedules=_batches(document.get("outcome_batch_schedules", [])),
         placement_change_bounds=placement_change,
     )
     lineage = report.lineage

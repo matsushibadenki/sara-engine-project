@@ -112,17 +112,32 @@ def test_cli_periodic_batches_use_original_outcome_tag_and_inclusive_deadline(ma
     assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
 
 
-def test_cli_rejects_batch_schedule_spanning_a_sealed_gap(manifest):
+def test_cli_current_batch_keeps_only_receipts_available_at_original_cutoff(manifest):
+    manifest["current_batch_schedules"] = [
+        {"utc_span": [0, 601], "phase": 0, "period": 900, "minimum_completion_delay": 0},
+        {"utc_span": [601, 1202], "phase": 601, "period": 900, "minimum_completion_delay": 1},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    assert "immediate_receipt_capacity" not in report
+    capacity = report["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+
+
+@pytest.mark.parametrize("role", ["current", "outcome"])
+def test_cli_rejects_batch_schedule_spanning_a_sealed_gap(manifest, role):
     manifest["development"][0]["utc_span"] = [0, 601]
     manifest["confirmation_span"] = [700, 1301]
     manifest["catalogue_scope"] = []
     manifest["sealed"] = [dict(manifest["development"][0], entry_id="test", utc_span=[601, 700])]
-    manifest["outcome_batch_schedules"] = [
+    manifest[f"{role}_batch_schedules"] = [
         {"utc_span": [300, 1000], "phase": 0, "period": 900, "minimum_completion_delay": 1},
     ]
     result = _run(json.dumps(manifest))
     assert result.returncode == 2
-    assert "outcome batch spans inside the registered development" in result.stderr
+    assert f"{role} batch spans inside the registered development" in result.stderr
     assert result.stdout == ""
 
 

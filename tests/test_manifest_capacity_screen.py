@@ -1,7 +1,11 @@
 import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
-from sara_engine.evaluation.manifest_capacity_screen import OutcomeBatchSchedule, screen_manifest_capacity
+from sara_engine.evaluation.manifest_capacity_screen import (
+    OutcomeBatchSchedule,
+    ReceiptBatchSchedule,
+    screen_manifest_capacity,
+)
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
 
 
@@ -108,7 +112,7 @@ def test_lineage_holds_before_consulting_the_catalogue_scope(case):
     report = _screen(
         entries, sealed=sealed, historical=historical, catalogue_scope=unread_scope(),
         current_receipt_bounds=unread_scope(), outcome_receipt_bounds=unread_scope(),
-        outcome_batch_schedules=unread_scope(),
+        current_batch_schedules=unread_scope(), outcome_batch_schedules=unread_scope(),
     )
     assert report.lineage.status == ("unresolved" if case == "unresolved" else "review_required")
     assert report.fit is report.confirmation is report.gates is None
@@ -335,6 +339,62 @@ def test_combines_periodic_batches_with_exact_tags_gaps_and_manual_receipt_bound
     assert (report.fit.cutoffs, report.confirmation.cutoffs) == tuple(expected)
 
 
+@pytest.mark.parametrize("period,delay,shared_route,counts", [
+    (900, 0, False, (35_040, 35_136)),
+    (900, 0, True, (0, 0)),
+    (600, 0, True, (52_559, 52_703)),
+    (600, 1, False, (0, 0)),
+])
+def test_periodic_current_batches_respect_both_roles_and_fixed_gates(period, delay, shared_route, counts):
+    boundary, stop = 365 * SECONDS_PER_DAY, 731 * SECONDS_PER_DAY
+    splits = ((0, boundary), (boundary, stop))
+    schedule = (ReceiptBatchSchedule(0, stop, 0, period, delay),)
+    report = _screen(
+        (_extent("scenario", 0, stop),),
+        fit_span=splits[0], confirmation_span=splits[1], catalogue_scope=((0, stop),),
+        sealed=(_extent("test", stop, stop + SECONDS_PER_DAY),), cutoff_grid=(0, 300),
+        current_batch_schedules=schedule, outcome_batch_schedules=schedule if shared_route else (),
+    )
+
+    enumerated = []
+    for start, end in splits:
+        count = 0
+        for cutoff in range(start, end - 600, 300):
+            first_current_snapshot = ((cutoff + period - 1) // period) * period
+            if first_current_snapshot + delay > cutoff:
+                continue
+            outcome = cutoff + 300
+            first_outcome_snapshot = ((outcome + period - 1) // period) * period
+            if not shared_route or first_outcome_snapshot + delay <= cutoff + 600:
+                count += 1
+        enumerated.append(count)
+
+    assert tuple(enumerated) == counts
+    assert report.fit == ArrivalCapacity(counts[0], 365 if counts[0] else 0)
+    assert report.confirmation == ArrivalCapacity(counts[1], 366 if counts[1] else 0)
+    assert ("development_arrivals", sum(counts), 70_212) in report.gates.checks
+    assert report.gates.status == ("not_ruled_out" if sum(counts) >= 70_212 else "excluded")
+
+
+def test_current_schedule_preserves_uncovered_tags_with_a_millisecond_clock():
+    # The fit cutoffs are -300s, 0s, 300s and 600s before receipt constraints.
+    # Only -300s matches the first schedule and its manual bound is stricter.
+    # 300s is in a schedule gap and 600s is one millisecond late.
+    report = _screen(
+        (_extent("calendar", -300_000, 2_100_002),), ticks_per_second=1000,
+        fit_span=(-300_000, 1_200_001), confirmation_span=(1_200_001, 2_100_002),
+        catalogue_scope=((-300_000, 2_100_002),), cutoff_grid=(0, 300_000),
+        current_batch_schedules=(
+            ReceiptBatchSchedule(600_000, 600_001, 600_000, 300_000, 1),
+            ReceiptBatchSchedule(-300_000, 1, -300_000, 600_000, 0),
+        ),
+        current_receipt_bounds=(ReceiptDelayEnvelope(-300_000, -299_999, minimum_delay=1),),
+    )
+
+    assert report.fit == ArrivalCapacity(1, 1)
+    assert report.confirmation == ArrivalCapacity(1, 1)
+
+
 @pytest.mark.parametrize("schedules,error", [
     ((OutcomeBatchSchedule(0, 601, True, 900, 1),), "phase"),
     ((OutcomeBatchSchedule(0, 601, 0, 0, 1),), "period"),
@@ -343,9 +403,10 @@ def test_combines_periodic_batches_with_exact_tags_gaps_and_manual_receipt_bound
     ((OutcomeBatchSchedule(300, 901, 0, 900, 1),
       OutcomeBatchSchedule(600, 1202, 0, 900, 1)), "disjoint"),
 ])
-def test_rejects_invalid_periodic_outcome_schedules(schedules, error):
+@pytest.mark.parametrize("role", ["current", "outcome"])
+def test_rejects_invalid_periodic_schedules(schedules, error, role):
     with pytest.raises(ValueError, match=error):
-        _screen((_extent("candidate", 0, 1202),), outcome_batch_schedules=schedules)
+        _screen((_extent("candidate", 0, 1202),), **{f"{role}_batch_schedules": schedules})
 
 
 @pytest.mark.parametrize("bounds,error", [
