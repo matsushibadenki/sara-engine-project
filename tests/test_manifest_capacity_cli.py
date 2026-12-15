@@ -100,6 +100,32 @@ def test_cli_rejects_malformed_receipt_bound(manifest):
     assert result.stdout == ""
 
 
+def test_cli_periodic_batches_use_original_outcome_tag_and_inclusive_deadline(manifest):
+    manifest["outcome_batch_schedules"] = [
+        {"utc_span": [300, 301], "phase": 600, "period": 1200, "minimum_completion_delay": 0},
+        {"utc_span": [901, 902], "phase": 1201, "period": 1200, "minimum_completion_delay": 1},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+
+
+def test_cli_rejects_batch_schedule_spanning_a_sealed_gap(manifest):
+    manifest["development"][0]["utc_span"] = [0, 601]
+    manifest["confirmation_span"] = [700, 1301]
+    manifest["catalogue_scope"] = []
+    manifest["sealed"] = [dict(manifest["development"][0], entry_id="test", utc_span=[601, 700])]
+    manifest["outcome_batch_schedules"] = [
+        {"utc_span": [300, 1000], "phase": 0, "period": 900, "minimum_completion_delay": 1},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "outcome batch spans inside the registered development" in result.stderr
+    assert result.stdout == ""
+
+
 def test_cli_reports_only_separate_placement_capacities(manifest):
     manifest["placement_change_bounds"] = [601, 601]
     report = _run(json.dumps(manifest))

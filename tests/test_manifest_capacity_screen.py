@@ -1,7 +1,7 @@
 import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
-from sara_engine.evaluation.manifest_capacity_screen import screen_manifest_capacity
+from sara_engine.evaluation.manifest_capacity_screen import OutcomeBatchSchedule, screen_manifest_capacity
 from sara_engine.evaluation.source_lineage import NativeSourceExtent
 
 
@@ -108,6 +108,7 @@ def test_lineage_holds_before_consulting_the_catalogue_scope(case):
     report = _screen(
         entries, sealed=sealed, historical=historical, catalogue_scope=unread_scope(),
         current_receipt_bounds=unread_scope(), outcome_receipt_bounds=unread_scope(),
+        outcome_batch_schedules=unread_scope(),
     )
     assert report.lineage.status == ("unresolved" if case == "unresolved" else "review_required")
     assert report.fit is report.confirmation is report.gates is None
@@ -257,6 +258,94 @@ def test_hourly_batches_reproduce_feldbach_ceiling_with_locally_ready_current_re
     assert sum(counts) == expected
     assert report.gates.status == "excluded"
     assert ("development_arrivals", expected, 70_212) in report.gates.checks
+
+
+@pytest.mark.parametrize("period,phase,delay,expected", [
+    (1200, 0, 0, 105_260),  # Portland, instantaneous completion sensitivity.
+    (1200, 0, 1, 52_630),  # Portland, payload fixed before positive completion.
+    (900, 0, 1, 70_174),  # Falls Church, aligned snapshots with positive completion.
+    (3600, 900, 0, 35_088),  # Feldbach, two tags per snapshot at this phase.
+])
+def test_periodic_outcome_batches_match_the_fixed_historical_scenarios(period, phase, delay, expected):
+    boundary = 365 * SECONDS_PER_DAY
+    stop = 731 * SECONDS_PER_DAY
+    splits = ((0, boundary), (boundary, stop))
+    report = _screen(
+        (_extent("scenario", 0, stop),),
+        fit_span=splits[0], confirmation_span=splits[1], catalogue_scope=((0, stop),),
+        sealed=(_extent("test", stop, stop + SECONDS_PER_DAY),), cutoff_grid=(0, 300),
+        outcome_batch_schedules=(OutcomeBatchSchedule(0, stop, phase, period, delay),),
+    )
+    counts = []
+    for start, end in splits:
+        count = 0
+        for cutoff in range(start, end - 600, 300):
+            outcome = cutoff + 300
+            next_snapshot = phase + ((outcome - phase + period - 1) // period) * period
+            count += next_snapshot + delay <= cutoff + 600
+        counts.append(count)
+
+    assert report.fit == ArrivalCapacity(counts[0], 365)
+    assert report.confirmation == ArrivalCapacity(counts[1], 366)
+    assert sum(counts) == expected
+    assert ("development_arrivals", expected, 70_212) in report.gates.checks
+    assert report.gates.status == ("excluded" if expected < 70_212 else "not_ruled_out")
+
+
+@pytest.mark.parametrize("ticks_per_second", [1, 1000])
+def test_combines_periodic_batches_with_exact_tags_gaps_and_manual_receipt_bounds(ticks_per_second):
+    scale = ticks_per_second
+    splits = ((-900 * scale, 901 * scale), (1201 * scale, 3601 * scale))
+    extents = ((-900 * scale, 600 * scale), (601 * scale, 901 * scale), splits[1])
+    schedules = (
+        OutcomeBatchSchedule(-900 * scale, 600 * scale, -301 * scale, 900 * scale, scale),
+        OutcomeBatchSchedule(1201 * scale, 2101 * scale, 1500 * scale, scale, 300 * scale),
+        OutcomeBatchSchedule(2401 * scale, 3301 * scale, 2700 * scale, 900 * scale, 301 * scale),
+    )
+    late_current = (0, 1)
+    late_outcome = (1800 * scale, 1801 * scale)
+    report = _screen(
+        tuple(_extent(str(index), *span) for index, span in enumerate(extents)),
+        fit_span=splits[0], confirmation_span=splits[1], catalogue_scope=splits,
+        cutoff_grid=(0, 300 * scale), ticks_per_second=scale,
+        outcome_batch_schedules=reversed(schedules),
+        current_receipt_bounds=(ReceiptDelayEnvelope(*late_current, minimum_delay=1),),
+        outcome_receipt_bounds=(ReceiptDelayEnvelope(*late_outcome, minimum_delay=300 * scale + 1),),
+    )
+    expected = []
+    for start, stop in splits:
+        count = 0
+        first_tag = ((start + 300 * scale - 1) // (300 * scale)) * 300 * scale
+        for tag in range(first_tag, stop - 600 * scale, 300 * scale):
+            outcome = tag + 300 * scale
+            if late_current[0] <= tag < late_current[1] or late_outcome[0] <= outcome < late_outcome[1]:
+                continue
+            if not all(any(a <= tick < b for a, b in extents) for tick in (tag, outcome)):
+                continue
+            for schedule in schedules:
+                if schedule.start <= outcome < schedule.stop:
+                    last_snapshot = outcome + 300 * scale - schedule.minimum_completion_delay
+                    if not any((tick - schedule.phase) % schedule.period == 0
+                               for tick in range(outcome, last_snapshot + 1)):
+                        break
+            else:
+                count += 1
+        expected.append(count)
+    assert expected == [1, 2]
+    assert (report.fit.cutoffs, report.confirmation.cutoffs) == tuple(expected)
+
+
+@pytest.mark.parametrize("schedules,error", [
+    ((OutcomeBatchSchedule(0, 601, True, 900, 1),), "phase"),
+    ((OutcomeBatchSchedule(0, 601, 0, 0, 1),), "period"),
+    ((OutcomeBatchSchedule(0, 601, 0, 900, -1),), "completion delay"),
+    ((OutcomeBatchSchedule(601, 1203, 0, 900, 1),), "inside the registered development"),
+    ((OutcomeBatchSchedule(300, 901, 0, 900, 1),
+      OutcomeBatchSchedule(600, 1202, 0, 900, 1)), "disjoint"),
+])
+def test_rejects_invalid_periodic_outcome_schedules(schedules, error):
+    with pytest.raises(ValueError, match=error):
+        _screen((_extent("candidate", 0, 1202),), outcome_batch_schedules=schedules)
 
 
 @pytest.mark.parametrize("bounds,error", [

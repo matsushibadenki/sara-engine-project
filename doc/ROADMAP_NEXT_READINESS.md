@@ -6375,3 +6375,22 @@ These numbers leave actual support unverified. Keep at least 270 outer UTC dates
 日本語　Portland `HYDRA-1`の地点IDと、現地保存・無線転送・公開の区別を確認した。対象期間の実機、UTC測定窓、締切時の有効性を原記録IDで初回完全受信と結ぶ台帳は未確認。20分に1回だけ結果をまとめ、送信開始時に内容を固定し受信完了に正の時間がかかる仮定では、上限52,632件で70,212件に届かない。独立候補のPetticoat Works Yard `HY102`は2023年までの収録と過去の5分値仕様から、即時・連続観測の仮定で210,236件が上限。2022〜2023年の実機・連続した稼働日・初回完全受信、両クラスと対照履歴、UTC開発期間限定の元記録取得は未確認。観測データ本体を取得せず、既存条件と負の結果、テスト封印を維持した。
 
 简体中文　确认Portland `HYDRA-1`的站点标识，并区分现场保存、无线传输和公开发布。目标期设备、UTC测量窗口、截止有效性与首次完整接收的同一原始ID台账仍待核实。若每20分钟仅发送一批结果、在轮询开始时固定内容且传输耗时大于零，数量上限为52,632条，低于70,212条。独立候选Petticoat Works Yard `HY102`有截至2023年的年度目录和已知的历史五分钟序列；在连续观测且即时接收的假设下，上限为210,236条。2022至2023年的设备、有效日、首次完整接收、两类与对照历史支持及开发期单独导出仍待核实。未获取观测数据，保留既有条件、负面结果和测试封存。
+
+### Periodic outcome batches in the development manifest
+
+The offline manifest CLI accepts `outcome_batch_schedules`. Each entry records an original observation-tag span, snapshot phase, period and minimum completion delay in the manifest's exact UTC clock. A snapshot at `s` can supply a tag `u` only when `s + minimum_completion_delay − 300 s ≤ u ≤ s`. The implementation intersects the recurring windows with possible original outcome tags. The existing manifest screen then applies manual receipt bounds, separate current availability, the native observation grid, lineage and placement checks, and the original split and expiry rules. An observation exactly on a snapshot or a receipt exactly at expiry is included. Uncovered schedule times retain the existing optimistic treatment. The schedule describes the earliest possible complete receipt across all eligible copies, so a faster or unknown parallel path prevents using that schedule to exclude its tags. [CLI input](TOOLS.md#independent-source-screening)
+
+Verified the scenarios on synthetic calendars matching the documented review periods. The expectation independently enumerated native current tags and rounded each required outcome up to its next snapshot. These examples describe specified phases. Phase-independent caps and station-specific evidence remain recorded in each source audit.
+
+| Scenario | Fit arrivals | Confirmation arrivals | Development ceiling |
+| --- | ---: | ---: | ---: |
+| Portland, aligned 20-minute batches, immediate completion | 52,558 | 52,702 | 105,260 |
+| Portland, aligned 20-minute batches, at least one second to complete | 26,279 | 26,351 | 52,630 |
+| Falls Church, aligned 15-minute batches, at least one second to complete | 35,039 | 35,135 | 70,174 |
+| Feldbach, hourly batches at minute 15, immediate completion | 17,520 | 17,568 | 35,088 |
+
+Checked exact expiry, a one-tick-late receipt, negative phases, second and millisecond clocks, manual bounds combined with schedules, catalogue gaps, invalid overlapping schedules and scheduling across a sealed gap. The numeric gates, class requirements and same-state and context controls are unchanged. No observation bodies, receipt payloads or sealed data were consulted. Petticoat remains pending dated logger and original-ID receipt evidence.
+
+日本語　既存のオフラインCLIに結果の一括送信周期・位相・最短完了遅延を追加した。手作業で受信区間を列挙せず、元の観測時刻と期限から上限を計算する。Portlandの仮定では即時完了105,260件、最短1秒後に完了する場合52,630件を再現した。適用区間の全受信経路を裏づける証拠が必要で、実際の支持と独立課題の成立は未確認。既存条件と負の結果、テスト封印を維持した。
+
+简体中文　离线CLI现支持结果批传的周期、相位和最短完成延迟，无需逐批手动列出接收区间。按原始观测时标和截止时间计算上限。复现Portland假设下的105,260条（立即完成）和52,630条（至少一秒后完成）。只有证据覆盖适用区间内所有合格接收路径时才可用该约束。实际支持与独立任务资格仍待核实，保留原有条件、负面结果和测试封存。
