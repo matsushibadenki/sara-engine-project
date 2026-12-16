@@ -46,6 +46,8 @@ For a known sensor relocation, add `placement_change_bounds` with an inclusive `
 
 Use the offline field bench cases to exercise source readiness, complete receipt and first-copy identity before commissioning. The verifier accepts hand-defined native snapshots and receiver coverage as typed Python inputs. [Protocol and fixture command](R2_FIELD_RECEIPT_BENCH_CONTRACT.md#verification)
 
+For LoggerNet transaction evidence, use `loggernet_cache_receipt_copies` in `sara_engine.evaluation.loggernet_receipt` with the selected receiver's text lines, a unique log ID, the verified device/table generation and the scoped original record ID and number. Pass the returned copies to `first_complete_receipt_timing` or the multi-receiver checker with separately evidenced clock bounds and coverage. By default, a code 41 event supplies the latest cache availability time for the value. A lower bound needs a verified maximum event lag, and applying the bound to validity requires a verdict carried in the original record. The caller verifies that the cache is the decision consumer's access path. [Ames review and fixture verification](ROADMAP_NEXT_READINESS.md#ames-loggernet-cache-receipt-evidence)
+
 ## Core CLI
 
 - `python scripts/sara_cli.py db-import <file>`: import text or chat JSONL into `data/sara_corpus.db`.

@@ -6660,3 +6660,35 @@ The documented Corps dates both leave the fixed split short of 180 fit dates and
 日本語　BrookingsのUSACE地点表で、Corps向けデータ開始2021年6月17日と設置欄11月19日を確認した。各日を選定系列の始点と仮定すると、固定分割では訓練候補0日、最大57,022件または12,382件。旧系列の雨量計・ロガーと、締切時有効性から初回完全受信までを原記録IDで照合する台帳は未確認で、取得を保留した。代替のAmes `AEEI4` では2021年の公開目録とLoggerNet取込コードで1分ファイルを照合した。即時受信と連続収録を仮定した上限は212訓練候補日・525,580件。日別公開原本とUTC指定の処理済み出力は確認したが、受信台帳との結合、180有効日・両クラス・対照履歴の実支持は未確認。観測本体は取得せず、既存条件・負の結果・2022年以降のテスト封印を維持した。
 
 简体中文　USACE地点表将Brookings的Corps数据起始日期列为2021年6月17日，安装日期列为11月19日。若将两日期分别作为选定序列的起点，固定划分的拟合候选日均为0，到达量上限分别为57,022和12,382条。旧序列的雨量计与记录器对应关系，以及按原始ID关联截止有效性与首次完整接收的台账仍待核实，暂缓获取。替代候选Ames `AEEI4` 的2021年一分钟文件名与公开LoggerNet摄取代码可以对应。连续观测且即时接收时，上限为212个拟合候选日及525,580条。公开日文件与可按UTC限定的处理后导出已确认，带接收台账的关联导出、180有效日、两类及对照历史支持仍待核实。未获取观测数据，保留既有条件、负面结果及2022年起的测试封存。
+
+### Ames LoggerNet cache receipt evidence
+
+#### Public evidence and acquisition decision
+
+Keep Ames Horticulture `AEEI4`, `Ames_MinSI` precipitation, UTC January–July 2021 fit and August–December 2021 confirmation. The operator's 2021 ingest code maps `Ames` to the station and treats the logger timestamps as fixed CST. It watches for a closed LoggerNet output file, drops `RECORD` for the database write and updates rows keyed by station and observation time. Its daily archiver groups the poll files and publishes their rows after collection. The public archive schema allows local-calendar exceptions within its date tree. A dated daily filename, a file-close event or a revised database row cannot identify the earliest complete cache receipt or give an exact UTC-bounded join of original source and receipt evidence. The public raw index reviewed gives no separate coverage manifest for Ames poll logs. The deployed 2021 gauge, logger program, minute integration edge and validity at the UTC cutoff remain unverified. [2021 ingest](https://github.com/akrherz/iem/blob/6258e19014ad504943fc695e6f7f973fe6f53548/scripts/ingestors/isusm/ingest_isusm.py) · [Poll archiver](https://github.com/akrherz/iem/blob/941addec7d9d86bea4beb64a7a5db7e1b62c74ff/scripts/isusm/archiver.py) · [Public archive schema](https://mesonet.agron.iastate.edu/archive/schema.php) · [Raw index](https://mesonet.agron.iastate.edu/archive/raw/)
+
+Campbell's code `41` records a device, table and inclusive record range already stored in the cache. Its timestamp is the server's log-generation time. The documented example separates cache receipt, recovery of a gap and closure of the output file. Transaction logging can be selectively enabled and rotated under a retention limit. Verify a dated device/program/table generation, receiver clock correlation and all relevant paths and coverage before interpreting first-copy or absence claims. No public 2021 ledger or matching UTC-bounded export of cutoff-valid originals and first complete receipts was located for Ames. [Transaction format and example](https://help.campbellsci.com/loggernet-manual/ln_manual/log_files/transaction_log_format.htm) · [Timestamp format](https://help.campbellsci.com/loggernet-manual/ln_manual/log_files/general_file_format_information.htm) · [Log rotation and retention](https://help.campbellsci.com/loggernet-manual/ln_manual/log_files/enabling_log_files.htm)
+
+#### Offline cache-log verification
+
+The adapter supplies the existing receipt checker with code 41 copies for one independently matched original ID. Log rows must already be attributed to the selected receiver and device/table generation. Cache evidence gives an availability upper bound on the server clock. A finite lower bound needs a verified maximum cache-to-event lag. Validity receives the same bound only when the original table has a verified native verdict. File-close and hole notifications supply no cache copy. Coverage, clock calibration and eligibility of the cache as the decision path are independent inputs. Keep all recorded copies so reordered logs and ties reach the existing first-copy check.
+
+Synthetic tests cover inclusive range endpoints, the optional polling field, out-of-order copies, ties, absent coverage, unresolved validity, clock uncertainty at a cutoff, positive log lag and rejection of malformed timestamps, record ranges and calibration arguments. The function reads only caller-supplied lines and is exercised by research CI. [Implementation](../src/sara_engine/evaluation/loggernet_receipt.py) · [Verification fixtures](../tests/test_loggernet_receipt.py) · [Usage](TOOLS.md#independent-source-screening)
+
+#### What poll timing would change
+
+The manifest CLI and a separate enumeration agreed on synthetic times with the existing one-minute native grid, 60-second minimum spacing, exact outcome at `t+300 s`, complete valid receipt by `t+600 s` inclusive and expiry strictly inside the split. Five-minute snapshots aligned to UTC are a sensitivity case. The deployed 2021 poll interval, phase and delay remain unknown. In the outcome-only cases a separate path supplies complete valid current records at their tags.
+
+| Conditional timing scenario | Possible fit UTC dates | Development arrival ceiling |
+| --- | ---: | ---: |
+| Immediate current and outcome availability | 212 | 525,580 |
+| Sole five-minute current poll path, zero minimum completion delay, immediate outcomes | 212 | 105,116 |
+| Sole five-minute current poll path, strictly positive minimum completion delay, immediate outcomes | 0 | 0 |
+| Sole five-minute outcome poll path, minimum completion delay of 60 seconds | 212 | 525,580 |
+| Sole five-minute outcome poll path, minimum completion delay of 61 seconds | 212 | 420,464 |
+
+Proving timely current availability is the priority because a strictly post-cutoff sole current path eliminates every case. Continue the original-record provenance review before selecting payloads. No observations or target-period receipts were acquired. Preserve 270 outer UTC dates, 180 valid fit dates, 70,212 arrivals, the class minima of 500 cases over 20 fit dates and 200 over 10 confirmation dates per class, and the exact-state, same-context opposing eight-event history test. Existing negative results and the 2022 onward test seal remain in force.
+
+日本語　Amesの2021年公開コードとLoggerNet仕様を確認し、逐次のキャッシュ格納、出力ファイルの終了、日別公開を区別した。コード41の原記録番号範囲を既存の初回完全受信判定に渡す実装を追加した。受信時刻の下限、締切時有効性、台帳の網羅範囲はそれぞれ独立した根拠が必要。5分ポーリングを仮定し、現在値の受信完了が元時刻より必ず遅い唯一の経路なら上限は0件。2021年の実設定・初回完全受信台帳・両クラスと対照履歴の支持は未確認で、観測本体およびテスト期間は取得せず、既存条件と負の結果を維持した。
+
+简体中文　对照Ames的2021年公开代码和LoggerNet规范，区分缓存接收、输出文件关闭和按日发布。新增代码41的原始记录编号区间适配，接入现有首次完整接收判定。接收时间下界、原始截止有效性和台账覆盖范围需要独立证据。在五分钟轮询假设下，若唯一当前记录路径必然在原截止后完成，到达上限为0。2021年的实际设置、首次完整接收台账及两类和对照历史支持仍待核实。未获取观测本体或测试期数据，保留既有条件与负面结果。

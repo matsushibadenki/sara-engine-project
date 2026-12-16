@@ -32,6 +32,7 @@ jobs:
           tests/test_manifest_capacity_screen.py
           tests/test_manifest_capacity_cli.py
           tests/test_receipt_deadline.py
+          tests/test_loggernet_receipt.py
           tests/test_field_receipt_bench.py
           tests/test_route_arithmetic_reconstruction.py
           tests/test_roadmap_gate_check.py
