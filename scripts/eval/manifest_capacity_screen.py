@@ -6,6 +6,7 @@ import sys
 
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
+    OutcomeSnapshot,
     OutcomeSnapshotBudget,
     PlacementCapacityScreen,
     ReceiptBatchSchedule,
@@ -20,11 +21,13 @@ REQUIRED_FIELDS = {
 RECEIPT_BOUND_FIELDS = {
     "current_receipt_bounds", "outcome_receipt_bounds", "current_batch_schedules", "outcome_batch_schedules",
     "outcome_snapshot_budget",
+    "outcome_snapshots",
 }
 OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 BATCH_FIELDS = {"utc_span", "phase", "period", "minimum_completion_delay"}
 SNAPSHOT_BUDGET_FIELDS = {"maximum_snapshots", "minimum_completion_delay"}
+SNAPSHOT_FIELDS = {"snapshot_tick", "minimum_completion_delay"}
 
 
 def _unique_keys(pairs):
@@ -90,6 +93,13 @@ def _snapshot_budget(record):
     return OutcomeSnapshotBudget(record["maximum_snapshots"], record["minimum_completion_delay"])
 
 
+def _snapshots(records):
+    for record in _array(records):
+        if type(record) is not dict or record.keys() != SNAPSHOT_FIELDS:
+            raise ValueError("Expected snapshot_tick and minimum_completion_delay in each outcome snapshot")
+        yield OutcomeSnapshot(record["snapshot_tick"], record["minimum_completion_delay"])
+
+
 def _capacity_json(report):
     if report is None or report.gates is None:
         return None
@@ -127,6 +137,7 @@ def _evaluate(document):
         outcome_batch_schedules=_batches(document.get("outcome_batch_schedules", [])),
         placement_change_bounds=placement_change,
         outcome_snapshot_budget=snapshot_budget,
+        outcome_snapshots=_snapshots(document["outcome_snapshots"]) if "outcome_snapshots" in document else None,
     )
     lineage = report.lineage
     capacity_key = (

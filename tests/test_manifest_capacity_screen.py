@@ -3,6 +3,7 @@ import pytest
 from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
     OutcomeBatchSchedule,
+    OutcomeSnapshot,
     OutcomeSnapshotBudget,
     ReceiptBatchSchedule,
     screen_manifest_capacity,
@@ -181,6 +182,42 @@ def test_shared_snapshot_budget_can_exclude_when_neither_split_ceiling_does():
         "development_arrivals",
     ]
     assert ("development_arrivals", 70_000, 70_212) in report.gates.checks
+
+
+@pytest.mark.parametrize("scale", [1, 1000])
+def test_exhaustive_snapshots_combine_receivers_on_the_original_tag(scale):
+    boundary = SECONDS_PER_DAY * scale
+    stop = 2 * boundary
+    snapshots = (
+        OutcomeSnapshot(900 * scale, 0),
+        OutcomeSnapshot(600 * scale, 300 * scale),
+        OutcomeSnapshot(300 * scale, 300 * scale + 1),
+        OutcomeSnapshot(900 * scale, 0),
+        OutcomeSnapshot(boundary + 600 * scale, 1),
+    )
+    report = _screen(
+        (_extent("development", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop),
+        catalogue_scope=((0, stop),), cutoff_grid=(0, 300 * scale),
+        ticks_per_second=scale, outcome_snapshots=iter(snapshots),
+    )
+    assert report.fit == ArrivalCapacity(2, 1)
+    assert report.confirmation == ArrivalCapacity(1, 1)
+
+
+def test_snapshot_windows_intersect_with_catalogue_and_global_receipt_constraints():
+    split = 1501
+    stop = 2 * split
+    entries = (_extent("fit", 0, 901), _extent("confirmation", split, stop))
+    report = _screen(
+        entries, fit_span=(0, split), confirmation_span=(split, stop),
+        catalogue_scope=((0, stop),), cutoff_grid=(0, 300),
+        outcome_snapshots=[OutcomeSnapshot(900, 0), OutcomeSnapshot(1200, 1), OutcomeSnapshot(2100, 1)],
+        outcome_receipt_bounds=[ReceiptDelayEnvelope(600, 601, minimum_delay=301)],
+        outcome_batch_schedules=[ReceiptBatchSchedule(900, 901, 900, 1200, 300)],
+    )
+    assert report.fit == ArrivalCapacity(1, 1)
+    assert report.confirmation == ArrivalCapacity(1, 1)
 
 
 def test_counts_distinct_utc_dates_and_leaves_gap_between_splits_outside_development():

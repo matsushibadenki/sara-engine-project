@@ -10,6 +10,7 @@ from .calendar_slot_ceiling import (
     SECONDS_PER_UTC_DAY,
     ArrivalCapacity,
     ReceiptDelayEnvelope,
+    _intersect_spans,
     _merged_spans,
     _uncovered_spans,
     catalogued_arrival_capacity,
@@ -37,6 +38,13 @@ class OutcomeSnapshotBudget(NamedTuple):
     """Maximum number of fixed snapshots jointly covering development outcomes."""
 
     maximum_snapshots: int
+    minimum_completion_delay: int
+
+
+class OutcomeSnapshot(NamedTuple):
+    """A fixed payload's latest possible tag and minimum completion delay."""
+
+    snapshot_tick: int
     minimum_completion_delay: int
 
 
@@ -78,6 +86,7 @@ def screen_manifest_capacity(
     current_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     placement_change_bounds: tuple[int, int] | None = None,
     outcome_snapshot_budget: OutcomeSnapshotBudget | None = None,
+    outcome_snapshots: Iterable[OutcomeSnapshot] | None = None,
 ) -> ManifestCapacityScreen | PlacementCapacityScreen:
     """Bound one native series using catalogue evidence and receipt lower bounds.
 
@@ -106,6 +115,9 @@ def screen_manifest_capacity(
     Each fixed payload at tick s contains tags through s at most and completes
     no earlier than s plus its minimum delay. Delays use the specified UTC
     ticks. Current availability is assessed independently.
+    When timings are known, supply individual snapshots covering all eligible
+    outcome paths. Overlapping payloads share the same native outcome tags.
+    An empty inventory rules out outcomes and None leaves the inventory unknown.
 
     An optional pair of inclusive earliest and latest relocation ticks
     reports separate ceilings for the placements before and after a known
@@ -170,6 +182,9 @@ def screen_manifest_capacity(
     outcome_shift = MIN_OUTCOME_DELAY * ticks_per_second
     expiry = OUTCOME_EXPIRY * ticks_per_second
     outcome_receipt_allowance = expiry - outcome_shift
+    snapshot_outcomes = None if outcome_snapshots is None else _snapshot_outcome_spans(
+        outcome_snapshots, development_ranges, outcome_receipt_allowance,
+    )
 
     day_ticks = SECONDS_PER_UTC_DAY * ticks_per_second
     date_spans = ((start // day_ticks, (stop - 1) // day_ticks + 1) for start, stop in splits)
@@ -183,6 +198,8 @@ def screen_manifest_capacity(
         possible = tuple(_intersections(possible, placement))
         scheduled_current = _batch_receipt_spans(possible, current_batches, allowance=0)
         scheduled_outcomes = _batch_receipt_spans(possible, outcome_batches, outcome_receipt_allowance)
+        if snapshot_outcomes is not None:
+            scheduled_outcomes = _intersect_spans(scheduled_outcomes, snapshot_outcomes)
         calendar = catalogued_arrival_capacity(
             _receipt_envelopes(scheduled_current, current_bounds),
             *split,
@@ -246,6 +263,23 @@ def _cutoff_spacing(ticks_per_second: int, cutoff_grid: tuple[int, int] | None) 
     period = 1 if cutoff_grid is None else cutoff_grid[1]
     minimum_spacing = MIN_CUTOFF_SPACING * ticks_per_second
     return ((minimum_spacing + period - 1) // period) * period
+
+
+def _snapshot_outcome_spans(
+    snapshots: Iterable[OutcomeSnapshot], development_ranges: Iterable[tuple[int, int]], allowance: int,
+) -> list[tuple[int, int]]:
+    spans = []
+    for snapshot in snapshots:
+        if type(snapshot) is not OutcomeSnapshot:
+            raise ValueError("Expected a fixed outcome snapshot")
+        tick, delay = snapshot
+        if type(tick) is not int or type(delay) is not int or delay < 0:
+            raise ValueError("Expected an integer outcome snapshot tick and nonnegative integer delay")
+        if not any(start <= tick < stop for start, stop in development_ranges):
+            raise ValueError("Expected outcome snapshot ticks inside the registered development windows")
+        if delay <= allowance:
+            spans.append((tick + delay - allowance, tick + 1))
+    return _merged_spans(spans)
 
 
 def _intersections(spans: Iterable[tuple[int, int]], window: tuple[int, int]) -> Iterable[tuple[int, int]]:

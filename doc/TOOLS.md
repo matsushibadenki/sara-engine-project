@@ -52,6 +52,17 @@ Use `outcome_snapshot_budget` when the maximum number of fixed payloads is known
 
 Each payload includes tags no later than its snapshot tick. Give the minimum wait to complete it in integer UTC ticks, using zero if only nonnegative delay is evidenced. Omit the field if a path or part of development is unaccounted for. The example allows at most 180 outcomes on an exact five-minute grid. Each split reports its own optimistic ceiling. Use the `development_arrivals` check for the combined ceiling, since both splits share the same snapshots. This field combines with the calendar and receipt constraints and uses `receipt_bounded_capacity` when there is no placement change. [Worked proof and verification](ROADMAP_NEXT_READINESS.md#shared-outcome-snapshot-budget-and-automatic-receiver-screen)
 
+Use `outcome_snapshots` for an exhaustive list of possible fixed snapshots across all eligible outcome delivery paths in development.
+
+```json
+"outcome_snapshots": [
+  {"snapshot_tick": 600, "minimum_completion_delay": 300},
+  {"snapshot_tick": 600, "minimum_completion_delay": 301}
+]
+```
+
+Each entry uses integer UTC ticks and a nonnegative minimum delay. The snapshot tick is the payload's latest possible observation tag and the reference time for the completion delay. For a retransmission of a fixed payload, preserve its original snapshot tick. The earlier copy in the example can deliver tag 600 by its deadline and the later copy adds no eligible tag. The CLI merges outcome tag windows before pairing them with current observations. An empty list requires evidence that no snapshot can supply an outcome. Omit the field if coverage is unknown. Additional periodic schedules or delay bounds apply only when they bound all eligible copies in their specified roles and spans. [Verification](ROADMAP_NEXT_READINESS.md#outcome-snapshot-union-and-clarksville-source-screen)
+
 Use the offline field bench cases to exercise source readiness, complete receipt and first-copy identity before commissioning. The verifier accepts hand-defined native snapshots and receiver coverage as typed Python inputs. [Protocol and fixture command](R2_FIELD_RECEIPT_BENCH_CONTRACT.md#verification)
 
 For LoggerNet transaction evidence, use `loggernet_cache_receipt_copies` in `sara_engine.evaluation.loggernet_receipt` with the selected receiver's text lines, a unique log ID, the verified device/table generation and the scoped original record ID and number. Pass the returned copies to `first_complete_receipt_timing` or the multi-receiver checker with separately evidenced clock bounds and coverage. By default, a code 41 event supplies the latest cache availability time for the value. A lower bound needs a verified maximum event lag, and applying the bound to validity requires a verdict carried in the original record. The caller verifies that the cache is the decision consumer's access path. [Ames review and fixture verification](ROADMAP_NEXT_READINESS.md#ames-loggernet-cache-receipt-evidence)

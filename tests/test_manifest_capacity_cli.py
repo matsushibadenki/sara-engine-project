@@ -114,6 +114,31 @@ def test_cli_rejects_invalid_snapshot_budget(manifest, budget):
     assert result.stdout == ""
 
 
+def test_cli_empty_outcome_snapshot_inventory_rules_out_outcomes(manifest):
+    manifest["outcome_snapshots"] = []
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+    assert capacity["fit"] == capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+
+
+@pytest.mark.parametrize("snapshot", [
+    {"snapshot_tick": 650, "minimum_completion_delay": 0},
+    {"snapshot_tick": True, "minimum_completion_delay": 0},
+    {"snapshot_tick": 600, "minimum_completion_delay": -1},
+])
+def test_cli_rejects_invalid_or_sealed_outcome_snapshots(manifest, snapshot):
+    manifest["development"][0]["utc_span"] = [0, 601]
+    manifest["confirmation_span"] = [700, 1301]
+    manifest["catalogue_scope"] = []
+    manifest["sealed"] = [dict(manifest["development"][0], entry_id="test", utc_span=[601, 700])]
+    manifest["outcome_snapshots"] = [snapshot]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "outcome snapshot" in result.stderr
+    assert result.stdout == ""
+
+
 def test_cli_rejects_malformed_receipt_bound(manifest):
     manifest["outcome_receipt_bounds"] = [{"utc_span": [0, 601], "unexpected": 10}]
     result = _run(json.dumps(manifest))
