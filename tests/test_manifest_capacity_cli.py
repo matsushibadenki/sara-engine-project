@@ -92,6 +92,28 @@ def test_cli_reports_receipt_bounded_capacity(manifest):
     assert capacity["status"] == "excluded"
 
 
+def test_cli_applies_one_snapshot_budget_across_splits(manifest):
+    manifest["outcome_snapshot_budget"] = {"maximum_snapshots": 1, "minimum_completion_delay": 300}
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0
+    report = json.loads(result.stdout)
+    capacity = report["receipt_bounded_capacity"]
+    assert capacity["fit"] == capacity["confirmation"] == {"cutoffs": 1, "utc_days": 1}
+    assert {"condition": "development_arrivals", "ceiling": 1, "minimum": 70_212} in capacity["checks"]
+
+
+@pytest.mark.parametrize("budget", [
+    None, {}, {"maximum_snapshots": True, "minimum_completion_delay": 0},
+    {"maximum_snapshots": 1, "minimum_completion_delay": -1},
+])
+def test_cli_rejects_invalid_snapshot_budget(manifest, budget):
+    manifest["outcome_snapshot_budget"] = budget
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "snapshot budget" in result.stderr
+    assert result.stdout == ""
+
+
 def test_cli_rejects_malformed_receipt_bound(manifest):
     manifest["outcome_receipt_bounds"] = [{"utc_span": [0, 601], "unexpected": 10}]
     result = _run(json.dumps(manifest))

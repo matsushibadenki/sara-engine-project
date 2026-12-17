@@ -3,6 +3,7 @@ import pytest
 from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
     OutcomeBatchSchedule,
+    OutcomeSnapshotBudget,
     ReceiptBatchSchedule,
     screen_manifest_capacity,
 )
@@ -137,6 +138,49 @@ def test_uses_fixed_numeric_gates_with_an_exact_shared_grid(period, expected_sta
     assert checks["development_arrivals"] == (arrivals, 70_212)
     assert checks["fit_positive_arrivals"] == (report.fit.cutoffs, 500)
     assert checks["confirmation_negative_utc_days"] == (report.confirmation.utc_days, 10)
+
+
+@pytest.mark.parametrize(("period", "scale", "delay", "maximum_snapshots", "ceiling"), [
+    (300, 1, 0, 180, 360),
+    (300, 1, 1, 180, 180),
+    (300, 1000, 300_000, 180, 180),
+    (300, 1000, 300_001, 180, 0),
+    (60, 1, 0, 180, 1080),
+    (60, 1, 0, 0, 0),
+    (None, 1, 1, 180, 900),
+])
+def test_snapshot_budget_jointly_bounds_splits_and_support(period, scale, delay, maximum_snapshots, ceiling):
+    boundary = 180 * SECONDS_PER_DAY * scale
+    stop = 270 * SECONDS_PER_DAY * scale
+    report = _screen(
+        (_extent("development", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop),
+        catalogue_scope=((0, stop),),
+        cutoff_grid=None if period is None else (0, period * scale),
+        ticks_per_second=scale,
+        outcome_snapshot_budget=OutcomeSnapshotBudget(maximum_snapshots, delay),
+    )
+    assert report.fit == ArrivalCapacity(ceiling, min(180, ceiling))
+    assert report.confirmation == ArrivalCapacity(ceiling, min(90, ceiling))
+    assert ("development_arrivals", ceiling, 70_212) in report.gates.checks
+    assert ("fit_positive_arrivals", ceiling, 500) in report.gates.checks
+    assert report.gates.status == "excluded"
+
+
+def test_shared_snapshot_budget_can_exclude_when_neither_split_ceiling_does():
+    boundary = 180 * SECONDS_PER_DAY
+    stop = 270 * SECONDS_PER_DAY
+    report = _screen(
+        (_extent("development", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop),
+        catalogue_scope=((0, stop),), cutoff_grid=(0, 300),
+        outcome_snapshot_budget=OutcomeSnapshotBudget(35_000, 0),
+    )
+    assert report.fit.cutoffs + report.confirmation.cutoffs == 77_756
+    assert [check.condition for check in report.gates.checks if check.ceiling < check.minimum] == [
+        "development_arrivals",
+    ]
+    assert ("development_arrivals", 70_000, 70_212) in report.gates.checks
 
 
 def test_counts_distinct_utc_dates_and_leaves_gap_between_splits_outside_development():

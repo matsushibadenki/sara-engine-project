@@ -6,6 +6,7 @@ import sys
 
 from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
+    OutcomeSnapshotBudget,
     PlacementCapacityScreen,
     ReceiptBatchSchedule,
     screen_manifest_capacity,
@@ -18,10 +19,12 @@ REQUIRED_FIELDS = {
 }
 RECEIPT_BOUND_FIELDS = {
     "current_receipt_bounds", "outcome_receipt_bounds", "current_batch_schedules", "outcome_batch_schedules",
+    "outcome_snapshot_budget",
 }
 OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 BATCH_FIELDS = {"utc_span", "phase", "period", "minimum_completion_delay"}
+SNAPSHOT_BUDGET_FIELDS = {"maximum_snapshots", "minimum_completion_delay"}
 
 
 def _unique_keys(pairs):
@@ -81,6 +84,12 @@ def _batches(records):
         )
 
 
+def _snapshot_budget(record):
+    if type(record) is not dict or record.keys() != SNAPSHOT_BUDGET_FIELDS:
+        raise ValueError("Expected maximum_snapshots and minimum_completion_delay in the snapshot budget")
+    return OutcomeSnapshotBudget(record["maximum_snapshots"], record["minimum_completion_delay"])
+
+
 def _capacity_json(report):
     if report is None or report.gates is None:
         return None
@@ -97,6 +106,9 @@ def _evaluate(document):
     if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
         raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
     grid = document.get("cutoff_grid")
+    snapshot_budget = (
+        _snapshot_budget(document["outcome_snapshot_budget"]) if "outcome_snapshot_budget" in document else None
+    )
     placement_change = (
         _interval(document["placement_change_bounds"]) if "placement_change_bounds" in document else None
     )
@@ -114,6 +126,7 @@ def _evaluate(document):
         current_batch_schedules=_batches(document.get("current_batch_schedules", [])),
         outcome_batch_schedules=_batches(document.get("outcome_batch_schedules", [])),
         placement_change_bounds=placement_change,
+        outcome_snapshot_budget=snapshot_budget,
     )
     lineage = report.lineage
     capacity_key = (

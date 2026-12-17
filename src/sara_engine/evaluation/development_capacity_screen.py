@@ -34,6 +34,7 @@ class DevelopmentCapacityScreen(NamedTuple):
 
 def screen_development_capacity(
     *, outer_utc_days: int | None, fit: SplitCapacity, confirmation: SplitCapacity,
+    joint_arrival_ceiling: int | None = None,
 ) -> DevelopmentCapacityScreen:
     """Rule out impossible numeric support without declaring qualification.
 
@@ -41,19 +42,28 @@ def screen_development_capacity(
     development splits with sealed time already excluded. Both labels must
     exhaust the eligible arrivals within each split. The caller checks the
     provenance and scope of each bound. None represents a missing bound.
+    A joint arrival ceiling can tighten the sum when the two splits share a
+    single budget. It does not assign a share of that budget to either split.
     Bounds for days and arrival counts can be attained by different cutoff
     schedules. A screen that rules nothing out still requires independent
     evidence for coverage, observed support and matched temporal histories.
     """
     if outer_utc_days is not None and (type(outer_utc_days) is not int or outer_utc_days < 0):
         raise ValueError("Expected a nonnegative outer UTC date ceiling or None")
+    if joint_arrival_ceiling is not None and (
+        type(joint_arrival_ceiling) is not int or joint_arrival_ceiling < 0
+    ):
+        raise ValueError("Expected a nonnegative integer joint arrival ceiling or None")
     fit = _tighten_split(fit)
     confirmation = _tighten_split(confirmation)
     development = _sum_capacity(fit.total, confirmation.total)
+    arrival_ceiling = development.cutoffs if development is not None else None
+    if joint_arrival_ceiling is not None:
+        arrival_ceiling = joint_arrival_ceiling if arrival_ceiling is None else min(arrival_ceiling, joint_arrival_ceiling)
     return DevelopmentCapacityScreen((
         CapacityCheck("outer_utc_days", outer_utc_days, 270),
         CapacityCheck("fit_utc_days", fit.total.utc_days if fit.total is not None else None, 180),
-        CapacityCheck("development_arrivals", development.cutoffs if development is not None else None, TARGET),
+        CapacityCheck("development_arrivals", arrival_ceiling, TARGET),
         *_split_checks("fit", fit, minimum_arrivals=500, minimum_days=20),
         *_split_checks("confirmation", confirmation, minimum_arrivals=200, minimum_days=10),
     ))

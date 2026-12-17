@@ -33,6 +33,13 @@ class ReceiptBatchSchedule(NamedTuple):
 OutcomeBatchSchedule = ReceiptBatchSchedule
 
 
+class OutcomeSnapshotBudget(NamedTuple):
+    """Maximum number of fixed snapshots jointly covering development outcomes."""
+
+    maximum_snapshots: int
+    minimum_completion_delay: int
+
+
 class ManifestCapacityScreen(NamedTuple):
     lineage: SourceLineageScreen
     fit: ArrivalCapacity | None = None
@@ -70,6 +77,7 @@ def screen_manifest_capacity(
     outcome_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     current_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     placement_change_bounds: tuple[int, int] | None = None,
+    outcome_snapshot_budget: OutcomeSnapshotBudget | None = None,
 ) -> ManifestCapacityScreen | PlacementCapacityScreen:
     """Bound one native series using catalogue evidence and receipt lower bounds.
 
@@ -93,6 +101,11 @@ def screen_manifest_capacity(
     A null phase uses a count ceiling valid for every phase. The period
     then gives a minimum separation between snapshots across all eligible
     delivery paths for the covered tags in that role.
+
+    A snapshot budget covers every eligible outcome path across both splits.
+    Each fixed payload at tick s contains tags through s at most and completes
+    no earlier than s plus its minimum delay. Delays use the specified UTC
+    ticks. Current availability is assessed independently.
 
     An optional pair of inclusive earliest and latest relocation ticks
     reports separate ceilings for the placements before and after a known
@@ -149,6 +162,11 @@ def screen_manifest_capacity(
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
     current_batches = _validate_batches(current_batch_schedules, development_ranges, "current")
     outcome_batches = _validate_batches(outcome_batch_schedules, development_ranges, "outcome")
+    if outcome_snapshot_budget is not None and (
+        type(outcome_snapshot_budget) is not OutcomeSnapshotBudget
+        or any(type(value) is not int or value < 0 for value in outcome_snapshot_budget)
+    ):
+        raise ValueError("Expected a snapshot budget with nonnegative integer count and delay")
     outcome_shift = MIN_OUTCOME_DELAY * ticks_per_second
     expiry = OUTCOME_EXPIRY * ticks_per_second
     outcome_receipt_allowance = expiry - outcome_shift
@@ -176,9 +194,7 @@ def screen_manifest_capacity(
             outcome_envelopes=_receipt_envelopes(scheduled_outcomes, outcome_bounds),
             outcome_catalogue_scope=(split,),
         )
-        grid_period = 1 if cutoff_grid is None else cutoff_grid[1]
-        minimum_spacing = MIN_CUTOFF_SPACING * ticks_per_second
-        spacing = ((minimum_spacing + grid_period - 1) // grid_period) * grid_period
+        spacing = _cutoff_spacing(ticks_per_second, cutoff_grid)
         cutoff_span = (
             max(split[0], placement[0]),
             min(split[1] - expiry, placement[1] - outcome_shift),
@@ -198,10 +214,23 @@ def screen_manifest_capacity(
     def screen(placement: tuple[int, int]) -> ManifestCapacityScreen:
         fit = capacity(fit_span, placement)
         confirmation = capacity(confirmation_span, placement)
+        joint_ceiling = None
+        if outcome_snapshot_budget is not None:
+            count, delay = outcome_snapshot_budget
+            spacing = _cutoff_spacing(ticks_per_second, cutoff_grid)
+            allowance = outcome_receipt_allowance - delay
+            # Eligible cutoffs from different splits are separated by more
+            # than the expiry, so the same spacing applies across splits.
+            joint_ceiling = count * max(0, allowance // spacing + 1)
+            fit = ArrivalCapacity(min(fit.cutoffs, joint_ceiling), min(fit.utc_days, joint_ceiling))
+            confirmation = ArrivalCapacity(
+                min(confirmation.cutoffs, joint_ceiling), min(confirmation.utc_days, joint_ceiling),
+            )
         gates = screen_development_capacity(
             outer_utc_days=outer_utc_days,
             fit=SplitCapacity(fit),
             confirmation=SplitCapacity(confirmation),
+            joint_arrival_ceiling=joint_ceiling,
         )
         return ManifestCapacityScreen(lineage, fit, confirmation, gates)
 
@@ -211,6 +240,12 @@ def screen_manifest_capacity(
     return PlacementCapacityScreen(
         lineage, before=screen((fit_span[0], latest)), after=screen((earliest, confirmation_span[1])),
     )
+
+
+def _cutoff_spacing(ticks_per_second: int, cutoff_grid: tuple[int, int] | None) -> int:
+    period = 1 if cutoff_grid is None else cutoff_grid[1]
+    minimum_spacing = MIN_CUTOFF_SPACING * ticks_per_second
+    return ((minimum_spacing + period - 1) // period) * period
 
 
 def _intersections(spans: Iterable[tuple[int, int]], window: tuple[int, int]) -> Iterable[tuple[int, int]]:
