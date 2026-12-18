@@ -41,6 +41,47 @@ def test_cli_reports_limited_capacity_and_fixed_gates(manifest):
     assert {"condition": "development_arrivals", "ceiling": 2, "minimum": 70_212} in capacity["checks"]
 
 
+def test_cli_pairs_exact_outcome_across_a_cadence_change(manifest):
+    manifest["development"][0]["utc_span"] = [0, 3600]
+    manifest["fit_span"] = [0, 1800]
+    manifest["confirmation_span"] = [1800, 3600]
+    manifest["catalogue_scope"] = [[0, 3600]]
+    manifest["observation_grids"] = [
+        {"utc_span": [650, 3600], "anchor": 0, "period": 900},
+        {"utc_span": [0, 650], "anchor": 0, "period": 300},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0, result.stderr
+    capacity = json.loads(result.stdout)["immediate_receipt_capacity"]
+    # The cutoff at 600 still pairs with the new schedule's outcome at 900.
+    assert capacity["fit"] == {"cutoffs": 3, "utc_days": 1}
+    assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+
+    manifest["outcome_receipt_bounds"] = [{"utc_span": [900, 901], "minimum_delay": 301}]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0, result.stderr
+    capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": 2, "utc_days": 1}
+
+
+@pytest.mark.parametrize(("grids", "global_grid", "reason"), [
+    ([{"utc_span": [0, 602], "anchor": 0, "period": 60},
+      {"utc_span": [601, 1202], "anchor": 0, "period": 300}], None, "disjoint"),
+    ([{"utc_span": [1201, 1203], "anchor": 0, "period": 900}], None, "development"),
+    ([{"utc_span": [0, 601], "anchor": False, "period": 60}], None, "integer"),
+    ([{"utc_span": [0, 601], "anchor": 0, "period": 0}], None, "integer"),
+    ([{"utc_span": [0, 601], "anchor": 0, "period": 60}], [0, 60], "either"),
+])
+def test_cli_rejects_invalid_dated_observation_grids(manifest, grids, global_grid, reason):
+    manifest["observation_grids"] = grids
+    if global_grid is not None:
+        manifest["cutoff_grid"] = global_grid
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert reason in result.stderr
+    assert result.stdout == ""
+
+
 @pytest.mark.parametrize("case", ["alias", "seal", "unknown"])
 def test_cli_reports_lineage_holds_without_numeric_capacity(manifest, case):
     candidate = manifest["development"][0]

@@ -9,7 +9,9 @@ from .calendar_slot_ceiling import (
     OUTCOME_EXPIRY,
     SECONDS_PER_UTC_DAY,
     ArrivalCapacity,
+    ObservationGrid,
     ReceiptDelayEnvelope,
+    _exact_grid_arrival_capacity,
     _intersect_spans,
     _merged_spans,
     _uncovered_spans,
@@ -80,6 +82,7 @@ def screen_manifest_capacity(
     catalogue_scope: Iterable[tuple[int, int]],
     ticks_per_second: int = 1,
     cutoff_grid: tuple[int, int] | None = None,
+    observation_grids: Iterable[ObservationGrid] = (),
     current_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
     outcome_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
     outcome_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
@@ -96,6 +99,9 @@ def screen_manifest_capacity(
     Both split windows must exclude sealed time on this deployment, even
     where the submitted development catalogue has no listed observations.
     A supplied grid applies to both current and required outcome tags.
+    Alternatively, observation_grids gives disjoint dated tag grids.
+    Untagged spans stay unconstrained. Both tags must obey the grid in
+    force at their own times, including across a cadence change.
     A receipt bound applies to every possible copy of a tag for its role.
     Timing outside its span remains unconstrained. Within each role, spans
     are disjoint and contained in development, like catalogue spans.
@@ -170,6 +176,10 @@ def screen_manifest_capacity(
         if not any(start <= span[0] < span[1] <= stop for start, stop in development_ranges):
             raise ValueError("Expected catalogue spans inside the registered development windows")
 
+    grids = _validate_observation_grids(observation_grids, development_ranges)
+    if grids and cutoff_grid is not None:
+        raise ValueError("Specify either cutoff_grid or dated observation_grids")
+
     current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
     current_batches = _validate_batches(current_batch_schedules, development_ranges, "current")
@@ -200,17 +210,22 @@ def screen_manifest_capacity(
         scheduled_outcomes = _batch_receipt_spans(possible, outcome_batches, outcome_receipt_allowance)
         if snapshot_outcomes is not None:
             scheduled_outcomes = _intersect_spans(scheduled_outcomes, snapshot_outcomes)
-        calendar = catalogued_arrival_capacity(
-            _receipt_envelopes(scheduled_current, current_bounds),
-            *split,
-            catalogue_scope=(split,),
-            ticks_per_second=ticks_per_second,
-            cutoff_grid=cutoff_grid,
-            outcome_on_cutoff_grid=cutoff_grid is not None,
-            exact_outcome=True,
-            outcome_envelopes=_receipt_envelopes(scheduled_outcomes, outcome_bounds),
-            outcome_catalogue_scope=(split,),
-        )
+        current = _receipt_envelopes(scheduled_current, current_bounds)
+        outcome = _receipt_envelopes(scheduled_outcomes, outcome_bounds)
+        if grids:
+            calendar = _exact_grid_arrival_capacity(current, outcome, *split, grids, ticks_per_second)
+        else:
+            calendar = catalogued_arrival_capacity(
+                current,
+                *split,
+                catalogue_scope=(split,),
+                ticks_per_second=ticks_per_second,
+                cutoff_grid=cutoff_grid,
+                outcome_on_cutoff_grid=cutoff_grid is not None,
+                exact_outcome=True,
+                outcome_envelopes=outcome,
+                outcome_catalogue_scope=(split,),
+            )
         spacing = _cutoff_spacing(ticks_per_second, cutoff_grid)
         cutoff_span = (
             max(split[0], placement[0]),
@@ -295,6 +310,26 @@ def _validate_span(span: tuple[int, int]) -> None:
         or any(type(tick) is not int for tick in span) or span[0] >= span[1]
     ):
         raise ValueError("Expected an increasing half-open integer UTC span")
+
+
+def _validate_observation_grids(
+    grids: Iterable[ObservationGrid], development_ranges: Iterable[tuple[int, int]],
+) -> list[ObservationGrid]:
+    validated = []
+    for grid in grids:
+        if type(grid) is not ObservationGrid:
+            raise ValueError("Expected a dated observation grid")
+        start, stop, anchor, period = grid
+        _validate_span((start, stop))
+        if not any(first <= start < stop <= last for first, last in development_ranges):
+            raise ValueError("Expected observation grids inside the registered development windows")
+        if type(anchor) is not int or type(period) is not int or period <= 0:
+            raise ValueError("Expected an integer observation grid anchor and positive integer period")
+        validated.append(grid)
+    validated.sort(key=lambda grid: grid.start)
+    if any(left.stop > right.start for left, right in zip(validated, validated[1:])):
+        raise ValueError("Expected disjoint observation grids")
+    return validated
 
 
 def _validate_receipt_bounds(

@@ -1,6 +1,6 @@
 import pytest
 
-from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ReceiptDelayEnvelope
+from sara_engine.evaluation.calendar_slot_ceiling import ArrivalCapacity, ObservationGrid, ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
     OutcomeBatchSchedule,
     OutcomeSnapshot,
@@ -27,6 +27,48 @@ def _screen(development, **options):
         "historical": (),
     }
     return screen_manifest_capacity(development=development, **(defaults | options))
+
+
+def test_dated_grids_keep_unknown_periods_possible_and_share_spacing_across_epochs():
+    report = _screen(
+        (_extent("fit", 0, 1000),),
+        fit_span=(0, 1000), confirmation_span=(1000, 2000),
+        catalogue_scope=((0, 2000),),
+        observation_grids=(ObservationGrid(0, 1, 0, 1000), ObservationGrid(1, 1000, 0, 100)),
+    )
+    assert report.fit == ArrivalCapacity(4, 1)
+
+    unverified = _screen(
+        (_extent("fit", 0, 1800),),
+        fit_span=(0, 1800), confirmation_span=(1800, 3600),
+        catalogue_scope=((0, 3600),),
+        observation_grids=(ObservationGrid(0, 650, 0, 300),),
+    )
+    assert unverified.fit == ArrivalCapacity(12, 1)
+
+    same_date = _screen(
+        (_extent("fit", 0, 1800),),
+        fit_span=(0, 1800), confirmation_span=(1800, 3600),
+        catalogue_scope=((0, 3600),),
+        observation_grids=(
+            ObservationGrid(0, 1, 0, SECONDS_PER_DAY),
+            ObservationGrid(1, 1800, 0, 300),
+        ),
+    )
+    assert same_date.fit == ArrivalCapacity(4, 1)
+
+
+@pytest.mark.parametrize(("outcome_phase", "count"), [(10, 1), (11, 0)])
+def test_dated_grid_pair_requires_compatible_timestamp_phases(outcome_phase, count):
+    report = _screen(
+        (_extent("fit", -310, 600),),
+        fit_span=(-310, 600), confirmation_span=(600, 1500), catalogue_scope=((-310, 1500),),
+        observation_grids=(
+            ObservationGrid(-310, 0, 70, 120),
+            ObservationGrid(0, 600, outcome_phase, 150),
+        ),
+    )
+    assert report.fit == ArrivalCapacity(count, count)
 
 
 @pytest.mark.parametrize("scale", [1, 1000])

@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from sara_engine.evaluation.calendar_slot_ceiling import ReceiptDelayEnvelope
+from sara_engine.evaluation.calendar_slot_ceiling import ObservationGrid, ReceiptDelayEnvelope
 from sara_engine.evaluation.manifest_capacity_screen import (
     OutcomeSnapshot,
     OutcomeSnapshotBudget,
@@ -23,7 +23,7 @@ RECEIPT_BOUND_FIELDS = {
     "outcome_snapshot_budget",
     "outcome_snapshots",
 }
-OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
+OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "observation_grids", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 BATCH_FIELDS = {"utc_span", "phase", "period", "minimum_completion_delay"}
 SNAPSHOT_BUDGET_FIELDS = {"maximum_snapshots", "minimum_completion_delay"}
@@ -73,6 +73,13 @@ def _receipt_bounds(records):
             record.get("available_not_before"),
             record.get("minimum_delay", 0),
         )
+
+
+def _observation_grids(records):
+    for record in _array(records):
+        if type(record) is not dict or record.keys() != {"utc_span", "anchor", "period"}:
+            raise ValueError("Expected utc_span, anchor and period for each observation grid")
+        yield ObservationGrid(*_interval(record["utc_span"]), record["anchor"], record["period"])
 
 
 def _batches(records):
@@ -131,6 +138,7 @@ def _evaluate(document):
         catalogue_scope=tuple(_interval(span) for span in _array(document["catalogue_scope"])),
         ticks_per_second=document.get("ticks_per_second", 1),
         cutoff_grid=None if grid is None else _interval(grid),
+        observation_grids=_observation_grids(document.get("observation_grids", [])),
         current_receipt_bounds=_receipt_bounds(document.get("current_receipt_bounds", [])),
         outcome_receipt_bounds=_receipt_bounds(document.get("outcome_receipt_bounds", [])),
         current_batch_schedules=_batches(document.get("current_batch_schedules", [])),

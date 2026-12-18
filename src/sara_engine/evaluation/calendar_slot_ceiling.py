@@ -1,5 +1,6 @@
 """Calendar capacity for metadata-only source screening."""
 from itertools import chain
+from math import gcd
 from typing import NamedTuple
 
 from .source_metadata_feasibility import calendar_envelope, positive_integer
@@ -22,6 +23,15 @@ class ReceiptDelayEnvelope(NamedTuple):
     stop: int
     available_not_before: int | None = None
     minimum_delay: int = 0
+
+
+class ObservationGrid(NamedTuple):
+    """Half-open UTC tag span with one documented anchor and period."""
+
+    start: int
+    stop: int
+    anchor: int
+    period: int
 
 
 def integration_receipt_envelope(
@@ -260,36 +270,106 @@ def catalogued_arrival_capacity(
     allowed = _uncovered_spans(exclusions, split_start, cutoff_stop)
     clipped = _intersect_spans(spans, allowed)
 
-    # Work in lattice indices so phase and spacing stay exact without
-    # enumerating ticks, even when a split spans several years.
-    grid_spans = []
-    for first, stop in clipped:
-        first_index = (first - anchor + period - 1) // period
-        stop_index = (stop - anchor + period - 1) // period
-        if first_index < stop_index:
-            grid_spans.append((first_index, stop_index))
-    spacing = (MIN_CUTOFF_SPACING * ticks_per_second + period - 1) // period
-    split_start_index = (split_start - anchor + period - 1) // period
-    arrivals = _spaced_cutoff_count(grid_spans, split_start_index, spacing)
-    ticks_per_day = SECONDS_PER_UTC_DAY * ticks_per_second
-    if period >= ticks_per_day:
-        return ArrivalCapacity(arrivals, arrivals)
+    return _grid_arrival_capacity(
+        (ObservationGrid(first, stop, anchor, period) for first, stop in clipped),
+        split_start,
+        ticks_per_second,
+    )
 
-    # Keep only the earliest feasible cutoff on each selected date. Replacing
-    # the first remaining pick of any schedule with this cutoff preserves its
-    # later dates and cannot make its subsequent spacing more restrictive.
-    days = 0
-    next_index = split_start_index
-    for first, stop in grid_spans:
-        index = max(first, next_index)
-        while index < stop:
+
+def _grid_arrival_capacity(grids, split_start, ticks_per_second):
+    """Count on chronological disjoint lattices while carrying spacing and UTC day."""
+    minimum_spacing = MIN_CUTOFF_SPACING * ticks_per_second
+    ticks_per_day = SECONDS_PER_UTC_DAY * ticks_per_second
+    arrivals = days = 0
+    next_arrival = next_day_pick = split_start
+    for start, stop, anchor, period in grids:
+        first = max(start, next_arrival)
+        first += (anchor - first) % period
+        spacing = ((minimum_spacing + period - 1) // period) * period
+        if first < stop:
+            count = (stop - 1 - first) // spacing + 1
+            arrivals += count
+            next_arrival = first + (count - 1) * spacing + minimum_spacing
+
+        # Taking the first feasible cutoff on each selected date leaves all
+        # later dates that a later pick on the same date could reach.
+        first = max(start, next_day_pick)
+        first += (anchor - first) % period
+        if period >= ticks_per_day and first < stop:
+            count = (stop - 1 - first) // spacing + 1
+            days += count
+            last = first + (count - 1) * spacing
+            next_day_pick = max(last + minimum_spacing, (last // ticks_per_day + 1) * ticks_per_day)
+            continue
+        while first < stop:
             days += 1
-            day = (anchor + index * period) // ticks_per_day
-            next_midnight = (day + 1) * ticks_per_day
-            next_date_index = (next_midnight - anchor + period - 1) // period
-            next_index = max(index + spacing, next_date_index)
-            index = next_index
+            next_midnight = (first // ticks_per_day + 1) * ticks_per_day
+            next_day_pick = max(first + minimum_spacing, next_midnight)
+            first = next_day_pick + (anchor - next_day_pick) % period
     return ArrivalCapacity(arrivals, days)
+
+
+def _exact_outcome_grids(grids, split_start, split_stop, shift):
+    """Intersect the current lattice with the outcome lattice shifted back by shift."""
+    epochs = []
+    cursor = split_start
+    for grid in grids:
+        start, stop = max(grid.start, split_start), min(grid.stop, split_stop)
+        if start >= stop:
+            continue
+        if cursor < start:
+            epochs.append(ObservationGrid(cursor, start, 0, 1))
+        epochs.append(ObservationGrid(start, stop, grid.anchor, grid.period))
+        cursor = stop
+    if cursor < split_stop:
+        epochs.append(ObservationGrid(cursor, split_stop, 0, 1))
+
+    outcomes = iter(epochs)
+    outcome = next(outcomes, None)
+    for current in epochs:
+        while outcome is not None and outcome.start - shift < current.stop:
+            start = max(current.start, outcome.start - shift)
+            stop = min(current.stop, outcome.stop - shift)
+            if start < stop:
+                spacing_gcd = gcd(current.period, outcome.period)
+                phase_difference = outcome.anchor - shift - current.anchor
+                if phase_difference % spacing_gcd == 0:
+                    # Solve the two modular conditions without enumerating tags.
+                    reduced_period = outcome.period // spacing_gcd
+                    offset = phase_difference // spacing_gcd * pow(
+                        current.period // spacing_gcd, -1, reduced_period,
+                    ) % reduced_period
+                    yield ObservationGrid(start, stop, current.anchor + offset * current.period,
+                                          current.period * reduced_period)
+            if outcome.stop - shift > current.stop:
+                break
+            outcome = next(outcomes, None)
+
+
+def _exact_grid_arrival_capacity(current, outcome, split_start, split_stop, grids, ticks_per_second):
+    """Bound exact pairs on piecewise documented observation grids."""
+    shift = MIN_OUTCOME_DELAY * ticks_per_second
+    expiry = OUTCOME_EXPIRY * ticks_per_second
+    possible = iter(_possible_cutoff_spans(
+        current, split_start, split_stop, ticks_per_second,
+        outcome_envelopes=outcome, exact_outcome=True,
+    ))
+    span = next(possible, None)
+
+    def eligible_grids():
+        nonlocal span
+        for grid in _exact_outcome_grids(grids, split_start, split_stop, shift):
+            while span is not None and span[0] < grid.stop:
+                first = max(grid.start, span[0])
+                stop = min(grid.stop, span[1], split_stop - expiry)
+                if first < stop:
+                    yield ObservationGrid(first, stop, grid.anchor, grid.period)
+                if span[1] > grid.stop:
+                    break
+                span = next(possible, None)
+
+    return _grid_arrival_capacity(eligible_grids(), split_start, ticks_per_second)
 
 
 def _relative_outcome_exclusions(bounds, split_start, split_stop, minimum_delay, expiry, *, grid):
