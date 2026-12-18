@@ -23,13 +23,17 @@ from .source_metadata_feasibility import positive_integer
 
 
 class ReceiptBatchSchedule(NamedTuple):
-    """Observation-tag span and batch timing in UTC ticks, with optional phase."""
+    """Observation-tag span, snapshot timing and delays in UTC ticks."""
 
     start: int
     stop: int
     phase: int | None
     period: int
     minimum_completion_delay: int
+    minimum_source_delay: int = 0
+
+    def eligible_tag_width(self, allowance: int) -> int:
+        return allowance - self.minimum_completion_delay - self.minimum_source_delay + 1
 
 
 # Keep the existing name for callers supplying outcome schedules.
@@ -107,9 +111,10 @@ def screen_manifest_capacity(
     are disjoint and contained in development, like catalogue spans.
 
     A periodic schedule bounds all eligible copies for its role and span.
-    The earliest eligible snapshot lies on the phase and
-    period grid at or after the tag. No copy can be usable before that
-    snapshot plus the minimum completion delay. Current tags have zero
+    The earliest eligible snapshot lies on the phase and period grid at or
+    after the tag plus minimum_source_delay, the earliest possible source
+    readiness. No copy can be usable before that snapshot plus the minimum
+    completion delay. Current tags have zero
     receipt allowance. Outcome tags have the registered outcome receipt
     allowance. Schedule spans are disjoint within each role and describe
     observation tags. Manual bounds can further restrict the same tags.
@@ -363,7 +368,7 @@ def _validate_batches(
     for schedule in schedules:
         if type(schedule) is not ReceiptBatchSchedule:
             raise ValueError(f"Expected a batch schedule for the {role} role")
-        start, stop, phase, period, delay = schedule
+        start, stop, phase, period, delay, source_delay = schedule
         _validate_span((start, stop))
         if not any(first <= start < stop <= last for first, last in development_ranges):
             raise ValueError(f"Expected {role} batch spans inside the registered development windows")
@@ -371,6 +376,8 @@ def _validate_batches(
             raise ValueError("Expected an integer or null batch phase and positive integer period")
         if type(delay) is not int or delay < 0:
             raise ValueError("Expected a nonnegative integer batch completion delay")
+        if type(source_delay) is not int or source_delay < 0:
+            raise ValueError("Expected a nonnegative integer batch source delay")
         validated.append(schedule)
     validated.sort(key=lambda schedule: schedule.start)
     if any(left.stop > right.start for left, right in zip(validated, validated[1:])):
@@ -402,17 +409,18 @@ def _timely_batch_tags(
     schedule: ReceiptBatchSchedule, start: int, stop: int, allowance: int,
 ) -> Iterable[tuple[int, int]]:
     # A snapshot at s can deliver tags in the inclusive window
-    # [s + minimum_completion_delay - allowance, s].
-    width = allowance - schedule.minimum_completion_delay + 1
+    # [s + minimum_completion_delay - allowance, s - minimum_source_delay].
+    width = schedule.eligible_tag_width(allowance)
     if width <= 0:
         return
     if schedule.phase is None or width >= schedule.period:
         yield start, stop
         return
 
-    first_snapshot = start + (schedule.phase - start) % schedule.period
-    for snapshot in range(first_snapshot, stop + width - 1, schedule.period):
-        yield max(start, snapshot - width + 1), min(stop, snapshot + 1)
+    latest_tag_phase = schedule.phase - schedule.minimum_source_delay
+    first_latest_tag = start + (latest_tag_phase - start) % schedule.period
+    for latest_tag in range(first_latest_tag, stop + width - 1, schedule.period):
+        yield max(start, latest_tag - width + 1), min(stop, latest_tag + 1)
 
 
 def _phase_independent_cutoff_ceiling(
@@ -434,11 +442,11 @@ def _phase_independent_cutoff_ceiling(
         if start >= stop:
             continue
         covered.append((start, stop))
-        width = allowance - schedule.minimum_completion_delay + 1
+        width = schedule.eligible_tag_width(allowance)
         if width <= 0:
             continue
-        # Snapshots for tags [start+shift, stop+shift) can fall up to
-        # width - 1 ticks after the last covered tag.
+        # Latest eligible tags of snapshots can fall up to width - 1 ticks
+        # after the last covered tag. Source delay translates the snapshot grid.
         snapshot_span = stop - start + width - 1
         snapshots = (snapshot_span + schedule.period - 1) // schedule.period
         per_snapshot = (width + spacing - 1) // spacing

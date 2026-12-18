@@ -200,6 +200,50 @@ def test_cli_periodic_batches_use_original_outcome_tag_and_inclusive_deadline(ma
     assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
 
 
+@pytest.mark.parametrize("phase", [350, None])
+def test_cli_requires_source_readiness_at_snapshot_and_completion_at_expiry(manifest, phase):
+    manifest["outcome_batch_schedules"] = [
+        {"utc_span": [300, 301], "phase": phase, "period": 900,
+         "minimum_completion_delay": 250, "minimum_source_delay": 50},
+        {"utc_span": [901, 902], "phase": 951 if phase is not None else None, "period": 900,
+         "minimum_completion_delay": 250, "minimum_source_delay": 51},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0, result.stderr
+    capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": 1, "utc_days": 1}
+    assert capacity["confirmation"] == {"cutoffs": 0, "utc_days": 0}
+
+
+def test_cli_source_and_transfer_delays_remove_different_snapshot_endpoints(manifest):
+    manifest["outcome_batch_schedules"] = [
+        {"utc_span": [300, 301], "phase": 300, "period": 900,
+         "minimum_completion_delay": 1},
+        {"utc_span": [901, 902], "phase": 1201, "period": 900,
+         "minimum_completion_delay": 1},
+    ]
+    for delay_field, counts in (("minimum_completion_delay", (1, 0)), ("minimum_source_delay", (0, 1))):
+        for schedule in manifest["outcome_batch_schedules"]:
+            schedule.update(minimum_completion_delay=0, minimum_source_delay=0)
+            schedule[delay_field] = 1
+        result = _run(json.dumps(manifest))
+        assert result.returncode == 0, result.stderr
+        capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+        assert (capacity["fit"]["cutoffs"], capacity["confirmation"]["cutoffs"]) == counts
+
+
+@pytest.mark.parametrize("source_delay", [True, None, -1, 0.5])
+def test_cli_rejects_invalid_snapshot_source_delay(manifest, source_delay):
+    manifest["outcome_batch_schedules"] = [
+        {"utc_span": [300, 301], "phase": 350, "period": 900,
+         "minimum_completion_delay": 0, "minimum_source_delay": source_delay},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 2
+    assert "batch source delay" in result.stderr
+    assert result.stdout == ""
+
+
 def test_cli_current_batch_keeps_only_receipts_available_at_original_cutoff(manifest):
     manifest["current_batch_schedules"] = [
         {"utc_span": [0, 601], "phase": 0, "period": 900, "minimum_completion_delay": 0},

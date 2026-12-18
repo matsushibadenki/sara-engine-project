@@ -26,6 +26,7 @@ RECEIPT_BOUND_FIELDS = {
 OPTIONAL_FIELDS = {"ticks_per_second", "cutoff_grid", "observation_grids", "placement_change_bounds"} | RECEIPT_BOUND_FIELDS
 EXTENT_FIELDS = {"entry_id", "deployment_id", "channel_id", "utc_span"}
 BATCH_FIELDS = {"utc_span", "phase", "period", "minimum_completion_delay"}
+BATCH_OPTIONAL_FIELDS = {"minimum_source_delay"}
 SNAPSHOT_BUDGET_FIELDS = {"maximum_snapshots", "minimum_completion_delay"}
 SNAPSHOT_FIELDS = {"snapshot_tick", "minimum_completion_delay"}
 
@@ -84,13 +85,14 @@ def _observation_grids(records):
 
 def _batches(records):
     for record in _array(records):
-        if type(record) is not dict or record.keys() != BATCH_FIELDS:
-            raise ValueError("Expected utc_span, phase, period and minimum_completion_delay for each batch")
+        if type(record) is not dict or not BATCH_FIELDS <= record.keys() <= BATCH_FIELDS | BATCH_OPTIONAL_FIELDS:
+            raise ValueError("Expected utc_span, phase, period, minimum_completion_delay and optional minimum_source_delay")
         yield ReceiptBatchSchedule(
             *_interval(record["utc_span"]),
             record["phase"],
             record["period"],
             record["minimum_completion_delay"],
+            record.get("minimum_source_delay", 0),
         )
 
 

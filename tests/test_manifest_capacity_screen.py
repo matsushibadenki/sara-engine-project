@@ -554,10 +554,20 @@ def test_unknown_phase_allows_outcome_snapshot_after_its_covered_tag_span(scale)
 
 
 @pytest.mark.parametrize("scale", [1, 10])
-@pytest.mark.parametrize("role,shift,delay", [("current", 0, 0), ("outcome", 300, 294)])
-def test_partial_batch_ceiling_covers_every_phase_and_keeps_uncovered_tags(scale, role, shift, delay):
+@pytest.mark.parametrize("role,shift,delay,source_delay,fit_count", [
+    ("current", 0, 0, 0, 6),
+    ("current", 0, 0, 1, 3),
+    ("outcome", 300, 294, 0, 6),
+    ("outcome", 300, 294, 4, 6),
+    ("outcome", 300, 294, 7, 3),
+])
+def test_partial_batch_ceiling_covers_every_phase_and_keeps_uncovered_tags(
+    scale, role, shift, delay, source_delay, fit_count,
+):
     start, fit_end, end = -120 * scale, 840 * scale + 1, 1800 * scale + 1
-    schedule = ReceiptBatchSchedule(shift * scale, (181 + shift) * scale, None, 83 * scale, delay * scale)
+    schedule = ReceiptBatchSchedule(
+        shift * scale, (181 + shift) * scale, None, 83 * scale, delay * scale, source_delay * scale,
+    )
     report = _screen(
         (_extent("calendar", start, end),),
         fit_span=(start, fit_end), confirmation_span=(fit_end, end),
@@ -572,12 +582,37 @@ def test_partial_batch_ceiling_covers_every_phase_and_keeps_uncovered_tags(scale
         timely = [
             cutoff for cutoff in fit_cutoffs
             if not schedule.start <= cutoff + allowance < schedule.stop
-            or (phase - cutoff - allowance) % schedule.period + schedule.minimum_completion_delay <= allowance
+            or (
+                (phase - cutoff - allowance - schedule.minimum_source_delay) % schedule.period
+                + schedule.minimum_source_delay + schedule.minimum_completion_delay <= allowance
+            )
         ]
         assert len(timely) <= report.fit.cutoffs
         assert len({cutoff // (SECONDS_PER_DAY * scale) for cutoff in timely}) <= report.fit.utc_days
-    assert report.fit == ArrivalCapacity(6, 2)
+    assert report.fit == ArrivalCapacity(fit_count, 2)
     assert report.confirmation == ArrivalCapacity(6, 1)
+
+
+@pytest.mark.parametrize("phase,source_delay,counts", [
+    (0, 0, (35_034, 35_130)),
+    (0, 1, (29_195, 29_275)),
+    (None, 1, (29_200, 29_280)),
+])
+def test_90_minute_batch_cap_accounts_for_source_ready_time(phase, source_delay, counts):
+    scale = 1000
+    boundary, stop = (days * SECONDS_PER_DAY * scale for days in (365, 731))
+    period = 5400 * scale
+    report = _screen(
+        (_extent("scenario", 0, stop),),
+        fit_span=(0, boundary), confirmation_span=(boundary, stop), catalogue_scope=((0, stop),),
+        sealed=(_extent("sealed", stop, stop + SECONDS_PER_DAY * scale),),
+        ticks_per_second=scale, cutoff_grid=(0, 60 * scale),
+        outcome_batch_schedules=(ReceiptBatchSchedule(0, stop, phase, period, 0, source_delay),),
+    )
+    assert report.fit == ArrivalCapacity(counts[0], 365)
+    assert report.confirmation == ArrivalCapacity(counts[1], 366)
+    assert ("development_arrivals", sum(counts), 70_212) in report.gates.checks
+    assert report.gates.status == "excluded"
 
 
 @pytest.mark.parametrize("schedules,error", [
