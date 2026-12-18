@@ -7693,3 +7693,56 @@ The best-case minute scenarios leave room for 180 valid fit days and 70,212 deve
 日本語　Lindonの公開目録で分値と表示された2024年8件・2025年12件を確認した。2024年の一覧は直接アクセス時に403を返し、検索索引の表示も省略されるため、全ファイル名とUTC区間は未確認。880 nmはAE33の`BC6`だが、Lindon実機の記録設定、UTC測定窓、締切時の有効性、原記録IDで結ぶ初回完全受信と台帳の網羅範囲は確認できなかった。2024年を最大8つの完全なUTC月と仮定すると247候補日・881,240件、固定UTC−7の月を元のUTC開発期間へ切り詰めた場合は251候補日・880,820件が上限。代替のDenver La Casaは、現地DBと中央DBへの複製構成が公開され、2023年8月〜2024年7月の対象月で訓練244候補日・527,020件の余地がある。先にDenverの台帳と月別目録を確認する。180有効日、70,212件の実績、両クラス・対照履歴は未確認で、観測本体は取得せず、既存条件・負の結果・2026年以降の封印を維持した。
 
 简体中文　Lindon公开目录列出2024年8个和2025年12个分钟级条目。直接访问2024年目录返回403，索引的文件名有截断，完整文件名和UTC覆盖仍待核实。AE33的880纳米为 `BC6`，Lindon实际配置、UTC测量窗口、截止有效性、按原始ID关联的首次完整接收及台账覆盖均未证实。若2024年最多有8个完整UTC月，上限为247个拟合候选日和881,240条记录；固定UTC−7的月按原UTC开发期裁切后，上限为251天和880,820条。备选Denver La Casa公开站点数据库与中央数据库镜像架构，2023年8月至2024年7月的理想分钟网格可容纳244个拟合候选日和527,020条记录。优先核实其接收台账与月目录。180个有效日、70,212条实际记录、两个类别及对照历史均未证实。未获取观测本体，保留既有条件、负面结果及2026年起的封存。
+
+### Denver La Casa archive and receipt audit and Tacoma South 36th screen
+
+Retain one Denver La Casa AE33 and its 880 nm equivalent black carbon series. Use the registered half-open UTC splits `[2023-08-01, 2024-04-01)` for fit and `[2024-04-01, 2024-08-01)` for confirmation. Screen the physically independent Tacoma South 36th Street aethalometer (`53-053-0024`) separately with UTC 2023 fit and UTC 2024 confirmation. Keep all existing test seals, including 2026 onward. Read only public documentation, file listings and rendered metadata. No observation ZIP, CSV, live feed or learning process was opened or run.
+
+#### Denver month inventory and development-only export
+
+The NSF NCAR GDEX HTTPS file lists for `d389501` have 12 Denver files in each of groups 12, 21 and 22. Each group has exactly one `LaCasa` object for every target month, with names spanning the first through last calendar day including February 29, 2024. Group 12 uses `ASCENT_AE33_LaCasa_YYYYMMDD_YYYYMMDD_L1b.zip`. Groups 21 and 22 use hyphenated dates and suffixes `_L2.zip` and `_L2_native.zip`. Each object is separately selectable. GDEX and ASCENT distinguish automatic QC (L1b), hourly validated data (L2), and manually validated native-resolution data with diagnostic fields (L2N). Selectability of these packages establishes development-month export for the archive products. It leaves exact native UTC edges, original status and acquisition and receiver records open. L1b and L2N are products of the same instrument and cannot be added together to increase counts. [L1b file list](https://gdex.k8s.ucar.edu/datasets/d389501/filelist/12/) · [Hourly L2 file list](https://gdex.k8s.ucar.edu/datasets/d389501/filelist/21/) · [Native L2N file list](https://gdex.k8s.ucar.edu/datasets/d389501/filelist/22/) · [ASCENT product definitions](https://ascent.caltech.edu/data)
+
+GDEX's rendered metadata for all 12 L2N objects repeats those calendar ranges and lists one platform ID per object. It supplies counts and dates rather than record times and does not establish a single serial throughout the interval. The counts below came from archive metadata without reading concentrations. [Example GDEX metadata, August 2023](https://gdex.k8s.ucar.edu/cgi-bin/transform?xml=%2Fdatasets%2Fd389501%2Fmetadata%2Fwfmd%2FL2N%2FASCENT_AE33_LaCasa_2023-08-01_2023-08-31_L2_native.zip.ObML)
+
+| Fit month | L2N observations in metadata | Confirmation month | L2N observations in metadata |
+| --- | ---: | --- | ---: |
+| 2023-08 | 44,150 | 2024-04 | 42,715 |
+| 2023-09 | 42,630 | 2024-05 | 43,296 |
+| 2023-10 | 44,149 | 2024-06 | 42,713 |
+| 2023-11 | 42,709 | 2024-07 | 40,541 |
+| 2023-12 | 44,098 | | |
+| 2024-01 | 38,342 | | |
+| 2024-02 | 41,089 | | |
+| 2024-03 | 44,093 | | |
+| Total | 341,260 | Total | 169,265 |
+
+#### Denver UTC status and original-ID receipt
+
+- **Measurement and validity.** The AE33 manual identifies 880 nm as `BC6` and permits a measurement timestamp at the start or end of its configured interval. Instrument status covers flow, stoppage and tape advance. The archive describes one-minute data, with centralized automated and manual QC at different stages. The dated La Casa serial, native timebase, start/end setting, UTC synchronization or drift and original validity decision available before the cutoff remain unverified. An unqualified local 01:05 on November 5, 2023 maps to both 07:05 UTC and 08:05 UTC in a synthetic Denver-clock check. That ambiguity only applies if a local timestamp lacking an offset is used. A diagnostic column in L2N does not establish when its value was first available. [AE33 manual, §§8 and 12](https://www.scribd.com/document/975311243/Manual-for-AE33-Aethalometer) · [GDEX measurement description](https://gdex.ucar.edu/datasets/d389501/) · [ASCENT QC stages](https://ascent.caltech.edu/data)
+- **First complete local and central receipt.** ASCENT documents site acquisition and a site database followed by mirroring to a central database and QC. Colorado's separate ambient monitoring SOP describes scheduled and manual polls with a “Time Initiated” field and success or error status. That field denotes the start of a poll, and the public evidence does not establish that this SOP governs the ASCENT AE33 path. Neither source publishes a La Casa receipt ledger linking an immutable original record ID and revision to the first complete copy, with both value and status, at each database before deduplication or replay. Coverage of retries, maintenance, clock changes and UTC gaps is unresolved. Archive dates cannot distinguish a missing measurement from a measurement lost during transfer. [ASCENT site-to-central data flow](https://www.epa.gov/system/files/documents/2024-10/wed340_pmspeciation_raffuse.pdf#page=19) · [Colorado central logger SOP, §9.2.5](https://apcd.state.co.us/aqidev/tech_doc_repository.aspx?action=open&file=AppD1_SOP_DataLoggersCentral.pdf#page=68) · [Existing receipt contract](R2_FIELD_RECEIPT_BENCH_CONTRACT.md)
+
+#### Tacoma South 36th alternative
+
+The Washington network plan identifies `53-053-0024` as Tacoma South 36th Street, distinct from Tacoma L Street. The Puget Sound Clean Air Agency's annual summaries list 276 black-carbon daily values in 2023 and 364 in 2024 for South 36th Street. These counts establish observations in both years and do not establish native-minute dates, qualified UTC days or missing intervals. The Washington Ecology AE33 operating procedure describes a 60-second timebase, `BC6` on Envidas channel 54, raw and scaled readings, and a maintenance mode that flags test periods. That procedure gives a concrete route to investigate, while the dated station-specific instrument assignment, actual UTC configuration and any receiver logs still need evidence. PSCAA offers requests by station, parameter and date span. Its public request documentation does not establish delivery of original minute IDs and the complete receive ledger restricted to the UTC split. No request was submitted. [Washington site plan](https://apps.ecology.wa.gov/publications/documents/2402017.pdf#page=96) · [2023 black carbon summary](https://www.pscleanair.gov/DocumentCenter/View/5649/Air-Quality-Data-Summary-2023?bidId=#page=80) · [2024 black carbon summary](https://pscleanair.gov/DocumentCenter/View/6035/2024-Data-Summary?bidId=#page=84) · [Washington AE33 and Envidas procedure](https://apps.ecology.wa.gov/publications/documents/2402019.pdf#page=20) · [PSCAA date-range request](https://www.pscleanair.gov/157/Request-Air-Quality-Data)
+
+#### Fixed upper bounds and priority
+
+The manifest CLI agreed with independent timestamp enumeration on eight scenarios using millisecond delay bounds. Keep complete valid current access by the original tag `t`, the same series' exact outcome at `t + 300 s`, full valid delivery by `t + 600 s` inclusive, strict expiry inside each split and at least 60 seconds between cutoffs. A separate check applies the fixed numeric gate to the L2N product totals. Counting one distinct indexed observation for every eligible current tag in its assigned development split gives at most 510,525 cutoffs from those products. These are metadata ceilings, including where a product count is used, and do not establish timely or valid data or absence on another path.
+
+| Scenario | Fit candidate UTC dates / arrivals | Confirmation candidate UTC dates / arrivals | Development arrivals |
+| --- | ---: | ---: | ---: |
+| Denver full minute grid with timely access | 244 / 351,350 | 122 / 175,670 | 527,020 |
+| Denver same scope with L2N observation-count ceilings | 244 / 341,260 | 122 / 169,265 | 510,525 |
+| Denver hourly L2 grid | 0 / 0 | 0 / 0 | 0 |
+| Denver one-minute window tagged at its start | 0 / 0 | 0 / 0 | 0 |
+| Denver earliest complete current receipt one millisecond late | 0 / 0 | 0 / 0 | 0 |
+| Denver timely local current and complete central outcome exactly at expiry | 244 / 351,350 | 122 / 175,670 | 527,020 |
+| Denver earliest complete outcome one millisecond past expiry | 0 / 0 | 0 / 0 | 0 |
+| Tacoma full raw minute grid with timely access | 365 / 525,590 | 366 / 527,030 | 1,052,620 |
+| Tacoma daily aggregate alone | 0 / 0 | 0 / 0 | 0 |
+
+The optimistic products and calendars have room for 180 valid fit days and 70,212 arrivals. Keep 500 cases across at least 20 fit UTC dates and 200 cases across at least 10 confirmation UTC dates for each class. Require opposing eight-event histories at the same native current value and cutoff-known context. Neither source establishes these supports. Hold Denver acquisition on the original timestamp, validity and two-database evidence. Prioritize Tacoma's site-specific AE33 deployment, local Envidas receipt and date-limited native export. Preserve existing negative results and test seals. Retain matched actual local updates against an event-driven scalar control after qualification.
+
+日本語　Denver La Casaの2023年8月〜2024年7月について、L1b、時別L2、分値L2Nを各12ファイル、計36件の公開目録で照合した。分値L2Nのメタデータ上限は訓練341,260件・確認169,265件、計510,525件。訓練の暦上限244候補日には余裕があるが、880 nmの元のUTC測定窓、締切時の有効性、原記録IDで結ぶ現地・中央DBの初回完全受信と台帳の網羅範囲は未確認。代替はTacoma South 36th Street。2023・2024年の年報と州の分値ロガー手順を確認し、実機との対応と開発期間限定の元記録を次に優先する。180有効日・70,212件の実績、両クラスと対照履歴は未確認。観測本体は取得せず、既存条件・負の結果・2026年以降の封印を維持した。
+
+简体中文　核对Denver La Casa从2023年8月至2024年7月的公开目录，L1b、小时L2及分钟L2N分别有12个文件，共36个。L2N目录计数上限为拟合341,260条、确认169,265条，共510,525条，拟合日历上限为244天。880纳米的原始UTC测量窗口、截止有效性、按原始ID核对站点与中央数据库的首次完整接收和台账覆盖仍待证实。备选Tacoma South 36th Street具备2023–2024年度汇总及州级分钟记录器规程，优先核实实际仪器与原始开发期导出。180个有效日、70,212条实际记录、两个类别及对照历史均未证实。未获取观测本体，保留既有条件、负面结果及2026年起的封存。
