@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务进展。** 并行筛查公开档案并设计独立地面采集。NCAR Foothills 可单独选择开发期的 UTC 文件，实际时标写入方法及按原始记录 ID 关联的接收台账覆盖范围仍待核实。下一步优先核查 NASA Goddard B33 的 CS125 一分钟粒子计数，包括实际记录结构和接收台账覆盖范围。现场设计包括设备侧截止检查、独立接收台账和单独保管测试期。仍要求拟合期 180 个有效日、开发期 70,212 条、两类结果及相同当前状态和上下文中的对照历史。先验证独立任务的实用性和因果效应，再测量全流程速度和能耗。 [筛选条件](doc/ROADMAP.md#independent-task-selection) · [现场设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [最新公开档案审查](doc/ROADMAP_NEXT_READINESS.md#foothills-timestamp-audit-and-goddard-b33-source-screen)
+**独立任务进展。** 并行筛查公开档案并设计独立地面采集。NCAR Foothills 可单独选择开发期的 UTC 文件，实际时标写入方法及按原始记录 ID 关联的接收台账覆盖范围仍待核实。NASA Goddard B33 暂缓，等待实际记录器和首次完整接收证据。下一步优先核查 Lutjewad PAR009。公开记录程序在收到串口响应前标记请求时间，实际 UTC 测量窗口、原始接收证据和当前月度导出仍待核实。现场设计包括设备侧截止检查、独立接收台账和单独保管测试期。仍要求拟合期 180 个有效日、开发期 70,212 条、两类结果及相同当前状态和上下文中的对照历史。先验证独立任务的实用性和因果效应，再测量全流程速度和能耗。 [筛选条件](doc/ROADMAP.md#independent-task-selection) · [现场设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [最新公开档案审查](doc/ROADMAP_NEXT_READINESS.md#goddard-b33-logger-audit-and-lutjewad-par009-source-screen)
 
 ## 快速开始
 
