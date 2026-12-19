@@ -9,6 +9,7 @@ from sara_engine.evaluation.receipt_deadline import (
     ReceiptCopyEvidence,
     ReceiptRecordEvidence,
     ReceiverReceiptEvidence,
+    bounded_exact_pair_receipt_timing,
     bounded_receipt_deadline_status,
     delayed_pair_timing,
     exact_pair_receipt_timing,
@@ -539,6 +540,9 @@ def test_exact_pair_requires_confirmed_capture_and_positive_native_validity(nati
     assert getattr(timing, side).deadline_timing == (captured, "on_time")
     assert getattr(timing, side + "_valid") is valid
     assert not timing.timely_valid_pair
+    bounded = bounded_exact_pair_receipt_timing(*pair, 0, 601, current_utc=(0, 0), outcome_utc=(300, 300))
+    assert bounded.receipt_timing == timing
+    assert not bounded.timely_valid_pair
 
 
 @pytest.mark.parametrize("captured", [True, False, None])
@@ -592,6 +596,91 @@ def test_exact_pair_rejects_invalid_native_evidence_and_split_end(native_pair):
         )
     with pytest.raises(ValueError, match="inside one split"):
         exact_pair_receipt_timing(current, outcome, 0, 600)
+
+
+def test_bounded_pair_clock_status_matches_integer_enumeration(native_pair):
+    current, outcome = native_pair
+    empty_ledger = (ReceiverReceiptEvidence("receiver", ()),)
+    intervals = list(combinations_with_replacement(range(-2, 3), 2))
+    for (current_start, current_end), (offset_start, offset_end) in product(intervals, repeat=2):
+        outcome_start, outcome_end = 300 + offset_start, 300 + offset_end
+        gaps = {
+            right - left
+            for left, right in product(
+                range(current_start, current_end + 1), range(outcome_start, outcome_end + 1),
+            )
+        }
+        expected = "unknown" if 300 in gaps else "incompatible"
+        if gaps == {300}:
+            expected = "exact"
+        current_record = current._replace(
+            receipt=current.receipt._replace(observation=current_start, receivers=empty_ledger),
+        )
+        outcome_record = outcome._replace(
+            receipt=outcome.receipt._replace(observation=outcome_start, receivers=empty_ledger),
+        )
+        timing = bounded_exact_pair_receipt_timing(
+            current_record, outcome_record, -2, 603,
+            current_utc=(current_start, current_end), outcome_utc=(outcome_start, outcome_end),
+        )
+        assert timing.clock_status == expected
+        assert (timing.receipt_timing is not None) == (expected == "exact")
+        assert not timing.timely_valid_pair
+
+
+@pytest.mark.parametrize("current_utc,outcome_utc,expected", [
+    ((-30, 30), (270, 330), "unknown"),
+    ((None, None), (300, 300), "unknown"),
+    ((0, None), (None, 300), "unknown"),
+    ((0, None), (None, 299), "incompatible"),
+    ((None, 0), (301, None), "incompatible"),
+])
+def test_bounded_pair_skips_receipt_evaluation_without_proven_ticks(native_pair, current_utc, outcome_utc, expected):
+    current, outcome = native_pair
+
+    def unneeded_receivers():
+        pytest.fail("Clock decision must precede reading receipt evidence")
+        yield
+
+    outcome = outcome._replace(receipt=outcome.receipt._replace(receivers=unneeded_receivers()))
+    timing = bounded_exact_pair_receipt_timing(
+        current, outcome, 0, 601, current_utc=current_utc, outcome_utc=outcome_utc,
+    )
+    assert timing == (expected, None)
+    assert not timing.timely_valid_pair
+
+
+@pytest.mark.parametrize("rate", [1, 1000])
+def test_bounded_pair_with_exact_ticks_preserves_receipt_and_split_rules(native_pair, rate):
+    current, outcome = native_pair
+    outcome_tick, expiry = 300 * rate, 600 * rate
+    outcome_receipt = outcome.receipt._replace(observation=outcome_tick)
+    bounds = {"current_utc": (0, 0), "outcome_utc": (outcome_tick, outcome_tick), "ticks_per_second": rate}
+    for completion in (expiry, expiry + 1):
+        copy = ReceiptCopyEvidence("outcome", "copy", (outcome_tick, outcome_tick), (completion, completion))
+        receiver = ReceiverReceiptEvidence("receiver", (copy,), ((outcome_tick, completion + 1),))
+        outcome = outcome._replace(receipt=outcome_receipt._replace(receivers=(receiver,)))
+        timing = bounded_exact_pair_receipt_timing(current, outcome, 0, expiry + 1, **bounds)
+        assert timing.clock_status == "exact"
+        assert timing.receipt_timing == exact_pair_receipt_timing(
+            current, outcome, 0, expiry + 1, ticks_per_second=rate,
+        )
+        assert timing.timely_valid_pair == (completion == expiry)
+    with pytest.raises(ValueError, match="inside one split"):
+        bounded_exact_pair_receipt_timing(current, outcome, 0, expiry, **bounds)
+
+
+@pytest.mark.parametrize("outcome_utc,error", [
+    ((301, 301), "must match"),
+    ((1, 0), "exceeds"),
+    ((False, None), "Expected an integer"),
+    ((299.5, 301), "Expected an integer"),
+    ((300,), "bounds pair"),
+    ([299, 301], "bounds pair"),
+])
+def test_bounded_pair_rejects_bad_evidence_even_if_other_clock_is_unknown(native_pair, outcome_utc, error):
+    with pytest.raises(ValueError, match=error):
+        bounded_exact_pair_receipt_timing(*native_pair, 0, 601, current_utc=(None, None), outcome_utc=outcome_utc)
 
 
 @pytest.mark.parametrize("exact_outcome", (1, None, "true"))

@@ -10,6 +10,8 @@ from .source_metadata_feasibility import positive_integer
 ReceiptStatus = Literal["on_time", "late", "unknown"]
 ReceiptBounds = tuple[int | None, int | None]
 RecordReceiptStatus = Literal["on_time", "late", "missing", "unknown"]
+ObservationBounds = tuple[int | None, int | None]
+ExactPairClockStatus = Literal["exact", "incompatible", "unknown"]
 
 
 class ReceiptCopyEvidence(NamedTuple):
@@ -91,6 +93,15 @@ class ExactPairReceiptTiming(NamedTuple):
             and self.current.deadline_timing == (True, "on_time")
             and self.outcome.deadline_timing == (True, "on_time")
         )
+
+
+class BoundedExactPairReceiptTiming(NamedTuple):
+    clock_status: ExactPairClockStatus
+    receipt_timing: ExactPairReceiptTiming | None
+
+    @property
+    def timely_valid_pair(self) -> bool:
+        return self.receipt_timing is not None and self.receipt_timing.timely_valid_pair
 
 
 class DelayedPairTiming(NamedTuple):
@@ -597,9 +608,69 @@ def exact_pair_receipt_timing(
     capture evidence in addition to a timely copy. A timely copy can witness
     availability while the first copy's identity remains unknown.
 
+    Supply exact native UTC ticks here. Use bounded_exact_pair_receipt_timing
+    when the original clock evidence consists of bounds.
+
     This check covers the two named observations. Full-window coverage,
     history, labels and support still require independent checks.
     """
+    _validate_native_pair(current, outcome)
+    return _exact_pair_receipt_timing(current, outcome, split_start, split_stop, ticks_per_second)
+
+
+def bounded_exact_pair_receipt_timing(
+    current: NativeObservationEvidence,
+    outcome: NativeObservationEvidence,
+    split_start: int,
+    split_stop: int,
+    *,
+    current_utc: ObservationBounds,
+    outcome_utc: ObservationBounds,
+    ticks_per_second: int = 1,
+) -> BoundedExactPairReceiptTiming:
+    """Qualify exact pairs with inclusive native UTC observation bounds.
+
+    Use the same tick unit for all times. None marks an unknown endpoint.
+    Bounds apply to the named original records. Only point bounds bind the
+    receipt records' observation ticks. Never use rounded labels to infer
+    clock correlation. An unresolved or incompatible clock decision gives
+    no receipt or split membership verdict.
+    """
+    _validate_native_pair(current, outcome)
+    delay = MIN_OUTCOME_DELAY * positive_integer(ticks_per_second)
+    if any(type(tick) is not int for tick in (split_start, split_stop)) or split_start >= split_stop:
+        raise ValueError("Expected an increasing integer split")
+
+    current_exact = _exact_native_tick(current, current_utc)
+    outcome_exact = _exact_native_tick(outcome, outcome_utc)
+    current_start, current_end = current_utc
+    outcome_start, outcome_end = outcome_utc
+    if (
+        (outcome_start is not None and current_end is not None and outcome_start - current_end > delay)
+        or (outcome_end is not None and current_start is not None and outcome_end - current_start < delay)
+    ):
+        return BoundedExactPairReceiptTiming("incompatible", None)
+    if not (current_exact and outcome_exact):
+        return BoundedExactPairReceiptTiming("unknown", None)
+    return BoundedExactPairReceiptTiming(
+        "exact", _exact_pair_receipt_timing(current, outcome, split_start, split_stop, ticks_per_second),
+    )
+
+
+def _exact_native_tick(record: NativeObservationEvidence, bounds: ObservationBounds) -> bool:
+    if type(bounds) is not tuple or len(bounds) != 2:
+        raise ValueError("Expected an (earliest, latest) native UTC observation bounds pair")
+    earliest, latest = bounds
+    _validate_time_bounds(earliest, latest, "native UTC observation")
+    if earliest is None or earliest != latest:
+        return False
+    observation = record.receipt.observation
+    if type(observation) is not int or observation != earliest:
+        raise ValueError("Native UTC point must match the record's observation tick")
+    return True
+
+
+def _validate_native_pair(current: NativeObservationEvidence, outcome: NativeObservationEvidence) -> None:
     for evidence in (current, outcome):
         if (type(evidence) is not NativeObservationEvidence
                 or type(evidence.receipt) is not MultiReceiverRecordEvidence):
@@ -617,6 +688,14 @@ def exact_pair_receipt_timing(
     if current.receipt.record_id == outcome.receipt.record_id:
         raise ValueError("Current and outcome must name distinct source records")
 
+
+def _exact_pair_receipt_timing(
+    current: NativeObservationEvidence,
+    outcome: NativeObservationEvidence,
+    split_start: int,
+    split_stop: int,
+    ticks_per_second: int,
+) -> ExactPairReceiptTiming:
     cutoff = current.receipt.observation
     required_outcome, expiry = _delayed_pair_window(
         cutoff, outcome.receipt.observation, split_start, split_stop, ticks_per_second,

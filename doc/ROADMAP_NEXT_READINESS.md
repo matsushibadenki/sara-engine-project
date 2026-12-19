@@ -8117,3 +8117,19 @@ The manifest CLI and independent enumeration agreed for all five route scenarios
 日本語　CloudnetでPAR009の実機番号450907を照合し、訓練76日・確認334日の受領日別ファイル、確認295日の処理済み製品を確認した。即時利用を仮定した受領側の開発上限は590,350件だが、訓練76日が180有効日に届かないため固定分割では除外。4TUの現行月別目録は確認できず、2023〜2024年の実稼働版、元のUTC測定窓、締切時の値と有効性、原記録IDでの初回完全受信は未確認。別候補はDWD Wittenberg（10474）のThies LPMを優先する。公開版の丸め時刻から正確な5分後の観測を証明できないため、丸め前の記録と受信台帳を確認する。観測本体は取得せず、両クラス・対照履歴の条件、負の結果、2025年以降の封印を維持した。
 
 简体中文　Cloudnet确认PAR009序列号450907。已接收文件覆盖76个拟合日和334个确认日，其中确认期295日有处理产品。即使假设即时可用，接收路径上限为590,350条，76个拟合日仍达不到180个有效日，故该路径在固定划分下排除。4TU当前月度目录、2023至2024年实际部署版本、原始UTC测量区间、截止值和有效性以及按原始记录ID核对的首次完整接收仍待核实。优先核查独立候选DWD Wittenberg（10474）的Thies LPM。公开版的舍入时间无法证明精确五分钟配对，需核对舍入前记录和接收台账。未获取观测本体，保留两类结果与对照历史要求、负面结果及2025年起的测试封存。
+
+### Native UTC precision in exact outcome verification
+
+#### Verification scope fixed before implementation
+
+Use synthetic records and the existing receipt deadline contract. For a proposed same-series pair, independently justified inclusive UTC bounds on each native observation must establish both observation ticks before the original receipt decision can qualify the pair. A required 300-second gap outside the possible difference interval is incompatible. A gap still possible with an uncertain tick remains unknown. Use the same tick units for source bounds and receipt deadlines. Do not infer clock correlation from shared hardware or equal published rounding. Reject contradictions between point bounds and the named records, and defer all receipt claims for an unresolved pair.
+
+Compare the clock decision with an independent enumeration of small integer intervals around the exact boundary. Cover aligned rounded labels, one-sided and missing bounds, mismatched record times, and resolved UTC points in whole seconds and milliseconds. For resolved pairs check inclusive expiry, strict split containment, and independent capture, validity and complete-copy receipt. Leave observation bodies, sealed periods, registered class and history support, 180 fit days, 70,212 arrivals and all prior negative results untouched. This is qualification tooling for the independent task, with no new candidate support counts.
+
+#### Result
+
+The clock classification agreed with direct enumeration over 225 interval pairs. Rounded labels at 0 and 300 seconds with 30 seconds of uncertainty each remain unknown, and one-sided bounds can rule out the gap. Neither case inspects receipt entries. With exact UTC tags, complete receipt at the inclusive expiry qualifies and a one-tick delay fails, in both whole seconds and milliseconds. The split end remains exclusive, and missing capture evidence or a nonpositive validity verdict still blocks qualification. The research CI test list passed locally with 919 tests. Keep Wittenberg pending its unrounded UTC records, cutoff validity, dated coverage and first complete receipt keyed by original ID. No observation bodies or sealed periods were opened, and no candidate support or SNN performance was inferred.
+
+日本語　公開時刻に丸めがある場合に、元のUTC時刻の範囲から「300秒差が成立しない」「確定できない」を区別する判定を追加した。合成225組の全列挙と一致し、両時刻が確定した場合は既存の締切・分割・採取・有効性の条件が働くことを確認した。Wittenbergの原記録と初回完全受信の台帳は引き続き確認対象とし、観測本体を取得せず、負の結果とテスト封印を維持した。
+
+简体中文　为舍入时标加入原始UTC区间验证，可区分精确300秒差不可能和仍未确定。结果与225组人工区间的逐个枚举一致。两个原始时刻确定后，继续执行既有截止、数据划分、采集和有效性检查。Wittenberg的原始记录和首次完整接收台账仍待核实。未获取观测本体，保留负面结果及测试封存。
