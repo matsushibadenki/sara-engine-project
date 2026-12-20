@@ -41,6 +41,18 @@ def test_cli_reports_limited_capacity_and_fixed_gates(manifest):
     assert {"condition": "development_arrivals", "ceiling": 2, "minimum": 70_212} in capacity["checks"]
 
 
+@pytest.mark.parametrize(("period", "fit_cutoffs"), [(600, 1), (601, 0), (86_400, 0)])
+def test_cli_matches_shared_batches_to_the_inclusive_expiry(manifest, period, fit_cutoffs):
+    manifest["shared_receipt_batch_schedules"] = [
+        {"utc_span": [0, 1202], "phase": None, "period": period, "minimum_completion_delay": 0},
+    ]
+    result = _run(json.dumps(manifest))
+    assert result.returncode == 0, result.stderr
+    capacity = json.loads(result.stdout)["receipt_bounded_capacity"]
+    assert capacity["fit"] == {"cutoffs": fit_cutoffs, "utc_days": fit_cutoffs}
+    assert capacity["confirmation"] == capacity["fit"]
+
+
 def test_cli_pairs_exact_outcome_across_a_cadence_change(manifest):
     manifest["development"][0]["utc_span"] = [0, 3600]
     manifest["fit_span"] = [0, 1800]

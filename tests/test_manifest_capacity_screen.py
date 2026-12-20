@@ -518,6 +518,29 @@ def test_current_schedule_preserves_uncovered_tags_with_a_millisecond_clock():
     assert report.confirmation == ArrivalCapacity(1, 1)
 
 
+@pytest.mark.parametrize(("start", "stop", "expected"), [
+    (0, 300_000, 1),
+    (1, 300_001, 1),
+    (0, 300_001, 0),
+])
+def test_long_shared_schedule_requires_both_tags_in_coverage(start, stop, expected):
+    entries = (_extent("calendar", 0, 1_202_000),)
+    report = _screen(
+        entries, ticks_per_second=1000, cutoff_grid=(0, 60_000),
+        fit_span=(0, 601_000), confirmation_span=(601_000, 1_202_000),
+        catalogue_scope=((0, 1_202_000),),
+        shared_receipt_batch_schedules=(ReceiptBatchSchedule(start, stop, None, 600_001, 0),),
+    )
+    assert report.fit == ArrivalCapacity(expected, expected)
+
+
+def test_shared_schedule_rejects_overlapping_current_role_schedule():
+    schedule = ReceiptBatchSchedule(0, 1202, None, 601, 0)
+    with pytest.raises(ValueError, match="disjoint current batch schedule spans"):
+        _screen((_extent("calendar", 0, 1202),),
+                shared_receipt_batch_schedules=(schedule,), current_batch_schedules=(schedule,))
+
+
 @pytest.mark.parametrize("role,period,delay,expected", [
     ("outcome", 900, 1, 70_176),
     ("outcome", 1200, 1, 52_632),

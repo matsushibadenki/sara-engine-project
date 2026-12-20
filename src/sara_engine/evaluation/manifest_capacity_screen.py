@@ -91,6 +91,7 @@ def screen_manifest_capacity(
     outcome_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
     outcome_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     current_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
+    shared_receipt_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     placement_change_bounds: tuple[int, int] | None = None,
     outcome_snapshot_budget: OutcomeSnapshotBudget | None = None,
     outcome_snapshots: Iterable[OutcomeSnapshot] | None = None,
@@ -121,6 +122,11 @@ def screen_manifest_capacity(
     A null phase uses a count ceiling valid for every phase. The period
     then gives a minimum separation between snapshots across all eligible
     delivery paths for the covered tags in that role.
+
+    A shared receipt schedule covers both roles on the same batch stream.
+    When both tags are covered by one schedule, the current snapshot must
+    occur at the cutoff. An outcome needs a later snapshot. A period
+    longer than the expiry rules out such pairs even with unknown phase.
 
     A snapshot budget covers every eligible outcome path across both splits.
     Each fixed payload at tick s contains tags through s at most and completes
@@ -187,8 +193,9 @@ def screen_manifest_capacity(
 
     current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
-    current_batches = _validate_batches(current_batch_schedules, development_ranges, "current")
-    outcome_batches = _validate_batches(outcome_batch_schedules, development_ranges, "outcome")
+    shared_batches = _validate_batches(shared_receipt_batch_schedules, development_ranges, "shared")
+    current_batches = _validate_batches((*current_batch_schedules, *shared_batches), development_ranges, "current")
+    outcome_batches = _validate_batches((*outcome_batch_schedules, *shared_batches), development_ranges, "outcome")
     if outcome_snapshot_budget is not None and (
         type(outcome_snapshot_budget) is not OutcomeSnapshotBudget
         or any(type(value) is not int or value < 0 for value in outcome_snapshot_budget)
@@ -197,6 +204,13 @@ def screen_manifest_capacity(
     outcome_shift = MIN_OUTCOME_DELAY * ticks_per_second
     expiry = OUTCOME_EXPIRY * ticks_per_second
     outcome_receipt_allowance = expiry - outcome_shift
+    # Express blocked pairs as outcome tags so a cutoff near the start of a
+    # shared span can still use an independent current receipt outside it.
+    blocked_shared_outcomes = [
+        (schedule.start + outcome_shift, schedule.stop)
+        for schedule in shared_batches
+        if schedule.period > expiry and schedule.start + outcome_shift < schedule.stop
+    ]
     snapshot_outcomes = None if outcome_snapshots is None else _snapshot_outcome_spans(
         outcome_snapshots, development_ranges, outcome_receipt_allowance,
     )
@@ -213,6 +227,9 @@ def screen_manifest_capacity(
         possible = tuple(_intersections(possible, placement))
         scheduled_current = _batch_receipt_spans(possible, current_batches, allowance=0)
         scheduled_outcomes = _batch_receipt_spans(possible, outcome_batches, outcome_receipt_allowance)
+        if blocked_shared_outcomes:
+            allowed_outcomes = _uncovered_spans(blocked_shared_outcomes, *split)
+            scheduled_outcomes = _intersect_spans(scheduled_outcomes, allowed_outcomes)
         if snapshot_outcomes is not None:
             scheduled_outcomes = _intersect_spans(scheduled_outcomes, snapshot_outcomes)
         current = _receipt_envelopes(scheduled_current, current_bounds)
@@ -362,7 +379,7 @@ def _validate_receipt_bounds(
 def _validate_batches(
     schedules: Iterable[ReceiptBatchSchedule],
     development_ranges: Iterable[tuple[int, int]],
-    role: Literal["current", "outcome"],
+    role: Literal["current", "outcome", "shared"],
 ) -> list[ReceiptBatchSchedule]:
     validated = []
     for schedule in schedules:
