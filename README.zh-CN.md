@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务进展。** GeoNet WEL的记录仪已确认，但UTC启动历史与首次完整接收的原始ID关联尚未证实。尼泊尔S8618在2021年的100 Hz序列理想上限为243个拟合日及525,580条开发期记录。若只能从公开FDSN获取结果，30分钟延迟使上限为零。暂缓获取两个候选，优先核实截止有效性及接收台账，以确认180个有效拟合日、70,212条记录、两类结果和对照历史。 [WEL后续核查](doc/R2_GEONET_WEL_ORIGINAL_RECEIPT_SCREEN.md#wel-clock-and-seedlink-ledger-follow-up) · [尼泊尔S8618核查](doc/R2_NSSN_S8618_ORIGINAL_RECEIPT_SCREEN.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立任务进展。** 尼泊尔S8618的2021年研究确认了本地记录与中央SeedLink路径。实机UTC时钟、截止有效性及按原始ID关联首次完整接收的台账尚未证实。理想上限为243个拟合日及525,580条开发期记录，若仅从公开FDSN获取结果，上限为零。替代候选HEKY的理想上限为181个拟合日及525,580条，已测量的直连UDP路径仍需证实原截止时刻的记录关联。暂缓获取两者，优先验证180个有效日、70,212条记录、两类结果和对照历史的实际支持。 [S8618后续核查](doc/R2_NSSN_S8618_ORIGINAL_RECEIPT_SCREEN.md#s8618-deployed-clock-and-receipt-follow-up) · [HEKY核查](doc/R2_HEKY_ORIGINAL_RECEIPT_SCREEN.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## 快速开始
 

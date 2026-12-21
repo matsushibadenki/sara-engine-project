@@ -27,3 +27,26 @@ The legacy outcome route makes a sample at `t+300 s` available no earlier than `
 日本語　ネパールS8618の2021年100 Hz系列は公開研究で収録率99.7%と報告。瞬時に有効な値が揃う理想上限は訓練243日・開発525,580件。公開FDSNだけで結果を受け取る場合は30分遅延のため上限0件。締切時の有効性、初回完全受信の原記録ID照合、台帳の網羅範囲とUTC開発限定取得、両クラス・対照履歴の実支持は未確認で取得保留。観測本体を取得せず、2022年以降を封印した。
 
 简体中文　公开研究报告尼泊尔S8618在2021年的100 Hz序列采集率为99.7%。即时获得完整有效值的理想上限为243个拟合日与525,580条开发期记录。若只能从公开FDSN获取结果，30分钟延迟使上限为零。截止有效性、按原始ID关联各路径首次完整接收、台账覆盖范围、仅限UTC开发期的导出及两类结果和对照历史的实际支持仍待核实，暂缓获取。未获取观测本体，封存2022年及以后测试期。
+
+## S8618 deployed clock and receipt follow-up
+
+🟢 [Done] Checked what the original school deployment and 2021 timing and SeedLink documentation establish for `AM.S8618.00.EHZ`. Kept the registered UTC splits, receipt deadlines and support thresholds.
+
+| Evidence needed | Confirmed and open |
+| --- | --- |
+| Deployed configuration | The original network paper describes RS1D school installations with a UPS and wired router connection. The 2021 inventory assigns S8618 and EHZ to Balkalyan Secondary School. The study of 2021 data confirms local miniSEED and forwarding to a central SeedLink server. Its SeisComP 5.0 description concerns earthquake processing. The deployed board serial and revisions of the logger, timing and central receive configurations for this station remain unverified. [Deployment paper](https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2020.00073/full) · [2021 inventory](https://wp.unil.ch/orog3ny/files/2021/09/Subedi2021_EqkLocTutorial.pdf#page=5) · [2021 network study](https://link.springer.com/article/10.1186/s40623-024-02047-y) |
+| UTC clock and cutoff validity | In April 2021 the manufacturer described logging dated time tears in `odf_SL_plugin.err`, updated on startup or restart, with no separate continuous GPS connectivity log. The timing manual describes NTP/GPS and when the miniSEED timing quality is written. The S8618 file itself, its retained coverage, boot history, actual synchronization source and UTC offset intervals were not found. The time tag and nominal rate alone leave open when each sample had both its value and validity available. [April 2021 technical support](https://community.raspberryshake.org/t/gps-timing-status/2088) · [Producer timing documentation](https://manual.raspberryshake.org/ntp.html) |
+| Same original ID across receivers | Legacy SeedLink uses a six-hex-digit packet sequence in front of miniSEED. Matching a number or archive tag across nodes cannot establish native sample identity, full-payload receipt time or first-copy attribution after a replay. No S8618 mapping from boot-qualified sample ordinal to the first complete valid copy on each path, receiver clock offsets, or covered intervals was found. The manufacturer documents that unsynchronized local recording can continue while remote transmission is suspended. Local capture, unusable timing and transfer gaps therefore require separate evidence. [Legacy SeedLink documentation](https://www.seiscomp.de/seiscomp3/doc/seattle/2014.084/apps/seedlink.html) · [Producer timing documentation](https://manual.raspberryshake.org/ntp.html) |
+| UTC development-only retrieval | An archive request can express the 2021 UTC interval. The earlier availability checks did not confirm the exact series payload boundaries or a similarly bounded export of the paired logs. The public FDSN path has a 30-minute publication floor. [FDSN selection](https://data.raspberryshake.org/fdsnws/dataselect/1/) · [Public legacy service](https://raspberryshake.org/legacy-data/) |
+
+### Verification using only public metadata and hand-written records
+
+The existing manifest screen and independent enumeration agree at 243 ideal fit dates and 525,580 total ideal cutoffs, including the +7 ms phase case. All eight originals span 70 ms. The result tag is 30,000 native steps later. A legacy-only outcome again yields zero because the earliest delivery at `t+2100 s` falls after `t+600 s`.
+
+On the synthetic 10 ms grid, the paired-ledger preflight accepted exact UTC tags and on-time complete copies. It held a result with ±10 ms timestamp uncertainty and rejected a receipt carrying the wrong original ID at the expected UTC tag. It rejected validity delivered 1 ms after the current cutoff. A missing original tag was incompatible when covered by the source journal, and unknown when coverage was absent. A covered source with an uncovered receiver and no receipt remained unknown. These cases exercise the evidence check without making any assertion about what S8618 actually received.
+
+⭕️ [Pending] Hold S8618 acquisition. The 99.7% archive collection and ideal headroom leave 180 valid fit dates, 70,212 arrivals and the class and opposing-history support unverified. Prefer a new deployment with a covered source-to-receiver crosswalk. The [HEKY alternative](R2_HEKY_ORIGINAL_RECEIPT_SCREEN.md) has a measured direct path whose role as the current input is still unresolved. No observation body, live feed or ledger body was obtained.
+
+日本語　2021年の資料からS8618の現地miniSEEDと中央SeedLink経路を確認した。実機の時計・起動履歴と、締切時の有効性・経路別初回完全受信を結ぶ原記録ID付き台帳は未確認。理想上限は訓練243日・開発525,580件、公開FDSNだけで結果を得る場合は0件。開発期だけの台帳取得と両クラス・対照履歴の支持も未確認のため保留し、観測本体と2022年以降のテストを取得しなかった。
+
+简体中文　2021年资料确认S8618本地miniSEED与中央SeedLink路径。实机时钟、启动历史、截止有效性及按原始ID关联各路径首次完整接收的台账仍待核实。理想上限为243个拟合日及525,580个开发期截止点。若结果仅经公开FDSN取得，上限为零。仅限开发期的台账导出、两类与对照历史支持也未证实，继续暂缓获取，未获取观测本体或2022年及以后测试数据。
