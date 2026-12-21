@@ -35,6 +35,7 @@ jobs:
           tests/test_loggernet_receipt.py
           tests/test_field_receipt_bench.py
           tests/test_history_credit_timing.py
+          tests/test_paired_ledger_preflight.py
           tests/test_route_arithmetic_reconstruction.py
           tests/test_roadmap_gate_check.py
           tests/test_roadmap_completion_audit.py
