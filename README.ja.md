@@ -18,7 +18,7 @@ SARAは、遅延結果からの局所学習をCPUで再現可能に検証する�
 - **研究結果。** 合成課題では時間状態を加えると精度が70.8%から90.0%に上がり、不応期を加えた条件も90.0%でした。独立した世帯HH103では、各群56,028回の実更新を揃えた比較で、履歴を使う読み出しのバランス精度は59.98%、現在状態の対照は62.54%でした。Cardingtonは日数と件数を満たしましたが、同じ現在状態で履歴と結果が異なる事例の支持が不足しました。スパイク固有の予測効果と実測での省エネルギー性は未確認です。 [合成実験](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington監査](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **今後の優先順位。** 独立課題の成立確認を最優先とします。元の締切時点の値と有効性、初回の完全受信、観測欠測と転送中断を区別できる記録、開発期間の支持を確認します。成立後は、強い現在状態対照、十分な履歴を持つ対照、イベント駆動スカラー対照を使い、実更新回数を揃えて枝への遅延結果の割り当てを検証します。テスト期間を封印し、独立課題での有用性と因果効果を確認するまで追加資源計測を保留します。 [ロードマップ](doc/ROADMAP.md) · [研究上の判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立課題の進捗。** GFZ Potsdamでは、現地の原記録と受信センターで再構成したファイルの照合手順が公開されています。公称30秒格子では8件の履歴を直接更新でき、正確に5分後の観測もあります。履歴を含めた理想上限は訓練334日・開発1,007,974件です。原記録IDでの照合、開発限定取得、訓練180有効日・開発70,212件、両クラスと同一状態・同一文脈での対照履歴の確認が必要です。 原記録IDで両台帳のメタデータを結合し、観測記録やUTC時刻の根拠が不足する場合を判定できます。 [Potsdamの調査](doc/R2_POTS_ORIGINAL_RECEIPT_SCREEN.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md)
+**独立課題の進捗。** Potsdamの局ログで受信機とファームウェアを確認し、EUREFとGFZの目録で公称700日分を照合しました。理想的な30秒格子では履歴8件の直接更新と正確に5分後の観測が両立し、履歴付きの上限は訓練334日・開発1,007,974件です。原記録IDによる照合、締切時の有効性、初回完全受信と網羅範囲、UTC開発限定出力が未確認のため、取得は保留です。180有効日・70,212件、両クラスと同一状態・同一文脈での対照履歴を引き続き確認します。 [Potsdamの調査](doc/R2_POTS_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-paired-ledger-follow-up) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md)
 
 ## はじめに
 
