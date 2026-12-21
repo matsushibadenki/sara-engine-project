@@ -18,7 +18,7 @@ SARAは、遅延結果からの局所学習をCPUで再現可能に検証する�
 - **研究結果。** 合成課題では時間状態を加えると精度が70.8%から90.0%に上がり、不応期を加えた条件も90.0%でした。独立した世帯HH103では、各群56,028回の実更新を揃えた比較で、履歴を使う読み出しのバランス精度は59.98%、現在状態の対照は62.54%でした。Cardingtonは日数と件数を満たしましたが、同じ現在状態で履歴と結果が異なる事例の支持が不足しました。スパイク固有の予測効果と実測での省エネルギー性は未確認です。 [合成実験](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington監査](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **今後の優先順位。** 独立課題の成立確認を最優先とします。元の締切時点の値と有効性、初回の完全受信、観測欠測と転送中断を区別できる記録、開発期間の支持を確認します。成立後は、強い現在状態対照、十分な履歴を持つ対照、イベント駆動スカラー対照を使い、実更新回数を揃えて枝への遅延結果の割り当てを検証します。テスト期間を封印し、独立課題での有用性と因果効果を確認するまで追加資源計測を保留します。 [ロードマップ](doc/ROADMAP.md) · [研究上の判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立課題の進捗。** OGSのZOUF観測所を、原記録と受信台帳の照合を確認する次の候補に選びました。EUREF目録は訓練351日・確認359日です。目録が連続する区間で30秒間隔と即時受信を仮定した履歴付き上限は、開発1,022,318件です。締切時の有効性・初回完全受信の原記録ID照合、UTC開発限定取得、180有効日・実際の70,212件、両クラスと対照履歴の実支持は未確認です。ZOUFとPotsdamの取得は保留です。 [ZOUFの調査](doc/R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立課題の進捗。** OGSの公開資料に単一局の配信名 `OGS_ZOUF` を確認しました。2022〜2023年の実配信設定と、締切時の有効性・初回完全受信を原記録IDで結ぶ台帳は未確認です。GPS日付の仮定でUTC境界をまたぎ得る年初2ファイルを除いた場合、30秒間隔の履歴8件を含む理想上限は訓練350日・開発1,019,438件です。180有効日・70,212件、両クラスと対照履歴の実支持は未確認で、ZOUFとPotsdamの取得は保留です。 [ZOUFの追跡調査](doc/R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-single-station-follow-up) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## はじめに
 

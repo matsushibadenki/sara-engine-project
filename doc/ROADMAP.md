@@ -6,15 +6,15 @@ This page tracks current progress, priorities and the conditions for advancing. 
 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
-1. 🟠 [Next] **Verify the ZOUF source-to-receiver join.** Seek dated native logging settings for GB-1000 serial T224367, the corresponding OGS single-station RTCM epoch mapping, coverage before deduplication and a UTC development-only export of both journals. If those remain unavailable, prioritize other independent deployments with documented original-ID joins. Keep Potsdam on hold. [ZOUF evidence](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md) · [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Apply the fixed-interval preflight to independent sources.** ZOUF lists 351 fit and 359 confirmation dates in EUREF. Its ideal 30-second catalogue ceiling with history and gaps is 1,022,316–1,022,318 arrivals across the two clock interpretations. Receipt and class/history support remain unverified. CERN's bounded 2024 proton-physics slice has at most 175 fit dates. [Timing and receipt checks](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md#fixed-interval-preflight)
+1. 🟠 [Next] **Find an independent source with paired original and receipt ledgers.** Prioritize documented cutoff validity and pre-deduplication first complete receipt under the same original ID, with UTC development-only export. Apply the fixed history and delayed-outcome preflight. Reopen ZOUF only with dated native and RTCM epoch mappings and certified coverage for both journals. Keep ZOUF and Potsdam acquisition on hold. [ZOUF follow-up](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-single-station-follow-up) · [Selection procedure](#independent-task-selection)
+2. 🟢 [Done] **Check ZOUF’s deployed configuration and single-base route.** The public site log identifies GB-1000 T224367. Historical OGS material places `OGS_ZOUF` on different RTCM versions before and after the target years. Omitting both UTC boundary-crossing files in the conditional GPS-day scenario leaves a ceiling of 350 fit dates and 1,019,438 development cutoffs. The covered 2022–2023 epoch join and class/history support remain unverified. CERN’s bounded 2024 proton-physics slice has at most 175 fit dates. [Route and UTC checks](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-single-station-follow-up)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立候補ZOUFの公開目録で訓練351日・確認359日を照合した。30秒間隔の理想上限は履歴と目録の空白を含めて開発1,022,316〜1,022,318件。元観測と締切時の有効性・初回完全受信を原記録IDで結ぶ台帳とUTC開発限定取得は未確認。ZOUFとPotsdamは取得保留。両クラスと対照履歴の実支持が揃ってから6群比較へ進む。
+日本語　ZOUFの実機世代と単一局の配信名を公開資料で確認した。GPS日付の仮定でUTC境界をまたぐ年初2ファイルを除くと、理想上限は訓練350日・開発1,019,438件。2022〜2023年の配信設定・締切時の有効性・初回完全受信を原記録IDで結ぶ台帳とUTC開発限定取得は未確認。ZOUFとPotsdamの取得を保留し、対の台帳を確認できる独立候補を優先する。両クラスと対照履歴の実支持が揃ってから6群比較へ進む。
 
-简体中文　独立候选ZOUF的公开目录列出351个拟合日期和359个确认日期。30秒网格计入历史和目录空缺后的理想上限为1,022,316至1,022,318条。按原始ID关联截止有效性与首次完整接收、覆盖范围及仅限UTC开发期的导出仍待核实。暂缓获取ZOUF和Potsdam。两类结果与对照历史实际支持达标后再开展六组比较。
+简体中文　公开资料确认了ZOUF的设备版本与单站挂载点。按GPS日期排除跨UTC边界的两份年初文件后，理想上限为350个拟合日及1,019,438条开发期记录。2022–2023年传输配置、按原始ID关联截止有效性与首次完整接收的台账及仅限UTC开发期的导出仍待核实。暂缓获取ZOUF和Potsdam，优先选择可核实成对台账的独立候选。两类结果与对照历史实际支持达标后再开展六组比较。
 
 ## Current progress
 
@@ -50,7 +50,7 @@ Continue CPU-first local temporal learning. The highest-value research question 
 
 ### Parallel paths to an independent task
 
-**Public sources.** ZOUF's operator documents single-station RTCM and raw collection. A 30-second conditional screen survives the date and volume floors, even when restricted to the EUREF-listed dates. Continuity of the native epoch ID, cutoff validity and pre-merge receipt coverage remain unresolved. [ZOUF screen](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md)
+**Public sources.** OGS identifies the historical single-base name `OGS_ZOUF`. Even with conservative GPS-day file selection the 30-second ideal ceiling leaves room for the date and volume floors. The target-period RTCM mapping, cutoff validity, pre-merge receipt coverage and UTC-only paired export remain unresolved. Prioritize other deployments where the operator documents these jointly. [ZOUF follow-up](R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-single-station-follow-up)
 
 Potsdam's 30-second catalogue admits the exact history and outcome timing under ideal receipt. The site log and file metadata identify the equipment and nominal dates. The deployed per-epoch clock, native validity and complete-receipt logs still require evidence. [Potsdam follow-up](R2_POTS_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-paired-ledger-follow-up)
 
