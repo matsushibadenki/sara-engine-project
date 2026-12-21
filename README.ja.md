@@ -18,7 +18,7 @@ SARAは、遅延結果からの局所学習をCPUで再現可能に検証する�
 - **研究結果。** 合成課題では時間状態を加えると精度が70.8%から90.0%に上がり、不応期を加えた条件も90.0%でした。独立した世帯HH103では、各群56,028回の実更新を揃えた比較で、履歴を使う読み出しのバランス精度は59.98%、現在状態の対照は62.54%でした。Cardingtonは日数と件数を満たしましたが、同じ現在状態で履歴と結果が異なる事例の支持が不足しました。スパイク固有の予測効果と実測での省エネルギー性は未確認です。 [合成実験](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington監査](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **今後の優先順位。** 独立課題の成立確認を最優先とします。元の締切時点の値と有効性、初回の完全受信、観測欠測と転送中断を区別できる記録、開発期間の支持を確認します。成立後は、強い現在状態対照、十分な履歴を持つ対照、イベント駆動スカラー対照を使い、実更新回数を揃えて枝への遅延結果の割り当てを検証します。テスト期間を封印し、独立課題での有用性と因果効果を確認するまで追加資源計測を保留します。 [ロードマップ](doc/ROADMAP.md) · [研究上の判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立課題の進捗。** Caltech PASCの1秒系列はUTC日別目録を確認し、連続8件を含む理想上限は訓練365日・開発1,051,180件でした。フィルター補正後の時刻と締切時の値・有効性の対応、原記録IDで照合できる受信台帳は未確認です。Brnoの90分間隔では正確に5分後の観測が成立しません。固定した時刻・受信条件で180有効日・70,212件・両クラス・対照履歴を満たす独立候補は未確認です。 [PASCとBrnoの調査](doc/R2_PASC_AND_BRNO_ORIGINAL_RECEIPT_SCREEN.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立課題の進捗。** GeoNet WELの1秒系列は、元の収録器が稼働したUTC日別ファイルに絞ると、理想上限は訓練365日・開発1,010,865件です。Caltech PASCのQ330HRも特定しました。両候補とも締切時の有効性と初回完全受信を原記録IDで照合できる台帳、その網羅範囲、UTC開発期間だけの取得は未確認です。180有効日・70,212件・両クラス・対照履歴の実支持は未確認です。 [GeoNet WELの調査](doc/R2_GEONET_WEL_ORIGINAL_RECEIPT_SCREEN.md) · [PASCの追跡調査](doc/R2_PASC_AND_BRNO_ORIGINAL_RECEIPT_SCREEN.md#pasc-deployed-logger-and-receipt-follow-up) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## はじめに
 
