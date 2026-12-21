@@ -5,6 +5,7 @@ import json
 import sys
 
 from sara_engine.evaluation.calendar_slot_ceiling import ObservationGrid, ReceiptDelayEnvelope
+from sara_engine.evaluation.history_credit_timing import regular_grid_timing
 from sara_engine.evaluation.manifest_capacity_screen import (
     OutcomeSnapshot,
     OutcomeSnapshotBudget,
@@ -122,7 +123,7 @@ def _capacity_json(report):
     }
 
 
-def _evaluate(document):
+def _evaluate(document, *, history_credit_timing=False):
     if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
         raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
     grid = document.get("cutoff_grid")
@@ -166,7 +167,7 @@ def _evaluate(document):
         }
     else:
         capacity = _capacity_json(report)
-    return {
+    result = {
         "lineage": {
             "status": lineage.status,
             "development_overlaps": [overlap._asdict() for overlap in lineage.development_overlaps],
@@ -176,14 +177,33 @@ def _evaluate(document):
         },
         capacity_key: capacity,
     }
+    if history_credit_timing:
+        scale = document.get("ticks_per_second", 1)
+        diagnostic = {"status": "unknown", "ticks_per_second": scale, "grids": []}
+        if lineage.status != "clear_in_manifest":
+            diagnostic["status"] = "lineage_hold"
+        elif grid is not None or document.get("observation_grids"):
+            periods = {item["period"] for item in document.get("observation_grids", [])}
+            if grid is not None:
+                periods.add(grid[1])
+            diagnostic["status"] = "conditional_on_uninterrupted_grid"
+            for period in sorted(periods):
+                timing = regular_grid_timing(period, ticks_per_second=scale)
+                diagnostic["grids"].append(dict(timing._asdict(), direct_all_eight=timing.direct_all_eight))
+        result["history_credit_timing"] = diagnostic
+    return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument(
+        "--history-credit-timing", action="store_true",
+        help="Report conditional eight-event timing for each distinct native period.",
+    )
+    args = parser.parse_args()
     try:
         document = json.load(sys.stdin, object_pairs_hook=_unique_keys)
-        result = _evaluate(document)
+        result = _evaluate(document, history_credit_timing=args.history_credit_timing)
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

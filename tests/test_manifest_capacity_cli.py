@@ -22,11 +22,40 @@ def manifest():
     }
 
 
-def _run(document):
+def _run(document, *args):
     return subprocess.run(
-        [sys.executable, "-B", "-m", "scripts.eval.manifest_capacity_screen"],
+        [sys.executable, "-B", "-m", "scripts.eval.manifest_capacity_screen", *args],
         input=document, text=True, capture_output=True, check=False,
     )
+
+
+@pytest.mark.parametrize("case", ["missing", "global", "dated", "hold"])
+def test_history_credit_diagnostic_preserves_capacity_and_lineage(manifest, case):
+    if case == "global":
+        manifest["cutoff_grid"] = [0, 60]
+    if case == "dated":
+        manifest["observation_grids"] = [
+            {"utc_span": [0, 601], "anchor": 0, "period": 60},
+            {"utc_span": [601, 1202], "anchor": 0, "period": 40},
+        ]
+    if case == "hold":
+        manifest["development"][0]["deployment_id"] = None
+        manifest["cutoff_grid"] = [0, 30]
+    document = json.dumps(manifest)
+    result = _run(document, "--history-credit-timing")
+    assert result.returncode == 0, result.stderr
+    output = json.loads(result.stdout)
+    timing = output.pop("history_credit_timing")
+    assert output == json.loads(_run(document).stdout)
+    if case in ("hold", "missing"):
+        assert timing["status"] == ("lineage_hold" if case == "hold" else "unknown")
+        assert timing["grids"] == []
+    else:
+        assert timing["status"] == "conditional_on_uninterrupted_grid"
+        assert not any(grid["direct_all_eight"] for grid in timing["grids"])
+        assert timing["grids"][-1]["credit_positions"] == list(range(2, 8))
+        if case == "dated":
+            assert timing["grids"][0]["exact_outcome_on_grid"] is False
 
 
 def test_cli_reports_limited_capacity_and_fixed_gates(manifest):
