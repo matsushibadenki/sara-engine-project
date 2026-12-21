@@ -2,9 +2,16 @@
 
 from collections import defaultdict
 from collections.abc import Iterable
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
-from .history_credit_timing import HISTORY_SIZE, Status, WindowTiming, screen_history_credit
+from .calendar_slot_ceiling import (
+    MIN_CUTOFF_SPACING,
+    MIN_OUTCOME_DELAY,
+    OUTCOME_EXPIRY,
+    ObservationGrid,
+    complete_interval_ceiling,
+)
+from .history_credit_timing import HISTORY_SIZE, Status, WindowTiming, regular_grid_timing, screen_history_credit
 from .receipt_deadline import (
     MultiReceiverRecordEvidence,
     NativeObservationEvidence,
@@ -16,6 +23,7 @@ from .receipt_deadline import (
     _validate_time_bounds,
     _validated_clock_offset,
 )
+from .source_metadata_feasibility import positive_integer
 
 
 class SourceEpoch(NamedTuple):
@@ -45,6 +53,27 @@ class PairedLedgerTiming(NamedTuple):
         return self.window.status
 
 
+SlotStatus = Literal["identified", "invalid", "missing", "ambiguous", "unknown"]
+
+
+class RequiredEpoch(NamedTuple):
+    tick: int
+    status: SlotStatus
+    record_id: str | None = None
+
+
+class RegularLedgerTiming(NamedTuple):
+    grid_compatible: bool
+    slots: tuple[RequiredEpoch, ...]
+    paired: PairedLedgerTiming | None
+
+    @property
+    def status(self) -> Status:
+        if not self.grid_compatible or any(slot.status in ("invalid", "missing") for slot in self.slots):
+            return "incompatible"
+        return "unknown" if self.paired is None else self.paired.status
+
+
 def _valid_id(value: object) -> bool:
     return type(value) is str and bool(value)
 
@@ -56,14 +85,14 @@ def _check_bounds(bounds: ReceiptBounds, name: str) -> None:
 
 
 def _source_by_id(
-    rows: Iterable[SourceEpoch], series_id: str, selected: set[str],
+    rows: Iterable[SourceEpoch], series_id: str, selected: set[str] | None = None,
 ) -> dict[str, SourceEpoch]:
     result = {}
     for row in rows:
         if type(row) is not SourceEpoch or not _valid_id(row.series_id) or row.series_id != series_id:
             raise ValueError("Source row must name the selected series and generation")
         key = row.record_id
-        if not _valid_id(key) or key not in selected or key in result:
+        if not _valid_id(key) or key in result or (selected is not None and key not in selected):
             raise ValueError("Expected a unique source row for a selected original ID")
         _check_bounds(row.utc_bounds, "native UTC")
         for verdict in (row.captured, row.valid):
@@ -184,3 +213,114 @@ def screen_paired_ledgers(
         ticks_per_second=ticks_per_second, previous_cutoff=previous_cutoff,
     )
     return PairedLedgerTiming(window, tuple(missing), tuple(receipt_only), tuple(unresolved_utc), tuple(invalid))
+
+
+def _regular_slots(
+    sources: dict[str, SourceEpoch], required: tuple[int, ...], grid: ObservationGrid,
+    coverage: tuple[tuple[int, int], ...], split_start: int, split_stop: int,
+) -> tuple[RequiredEpoch, ...]:
+    exact = {}
+    bounded = []
+    for row in sources.values():
+        earliest, latest = row.utc_bounds
+        if earliest is None or earliest != latest:
+            bounded.append(row)
+            continue
+        tick = earliest
+        if (not max(grid.start, split_start) <= tick < min(grid.stop, split_stop)
+                or (tick - grid.anchor) % grid.period):
+            raise ValueError("Exact source tag must be inside the declared grid and split")
+        if tick in exact:
+            raise ValueError("A native grid tag cannot identify two source originals")
+        exact[tick] = row
+
+    slots = []
+    for tick in required:
+        row = exact.get(tick)
+        possible = 0
+        for other in bounded:
+            lower, upper = other.utc_bounds
+            if (lower is None or lower <= tick) and (upper is None or tick <= upper):
+                possible += 1
+        if possible > 1 or (possible and row is not None):
+            slots.append(RequiredEpoch(tick, "ambiguous"))
+        elif possible:
+            slots.append(RequiredEpoch(tick, "unknown"))
+        elif row is not None:
+            status = "invalid" if row.captured is False or row.valid is False else "identified"
+            slots.append(RequiredEpoch(tick, status, row.record_id))
+        else:
+            covered = any(start <= tick < stop for start, stop in coverage)
+            slots.append(RequiredEpoch(tick, "missing" if covered else "unknown"))
+    return tuple(slots)
+
+
+def screen_regular_ledger_window(
+    series_id: str,
+    grid: ObservationGrid,
+    *,
+    source: Iterable[SourceEpoch],
+    receivers: Iterable[ReceiverLedger],
+    receiver_roster_complete: bool,
+    cutoff: int,
+    split_start: int,
+    split_stop: int,
+    source_journal_coverage: Iterable[tuple[int, int]] = (),
+    ticks_per_second: int = 1,
+    previous_cutoff: int | None = None,
+) -> RegularLedgerTiming:
+    """Derive the consecutive history and exact outcome from one native grid.
+
+    Supply an independently evidenced grid with at most one original per tag
+    in this series and generation. The half-open coverage spans certify that
+    this source export contains all originals with tags in those spans.
+    Use empty coverage for an unverified or filtered export. Exact source
+    tags must lie inside both the grid and the development split. A receipt
+    copy cannot supply a missing original tag. Inspect `paired` for receipt
+    timing and attribution after all nine original identities resolve.
+    """
+    if not _valid_id(series_id):
+        raise ValueError("Expected a nonempty series and generation ID")
+    if not isinstance(grid, ObservationGrid) or any(type(tick) is not int for tick in grid):
+        raise ValueError("Expected an integer native observation grid")
+    if grid.start >= grid.stop:
+        raise ValueError("Expected an increasing native grid interval")
+    if any(type(tick) is not int for tick in (cutoff, split_start, split_stop)) or split_start >= split_stop:
+        raise ValueError("Expected integer UTC ticks and an increasing split")
+    if previous_cutoff is not None and type(previous_cutoff) is not int:
+        raise ValueError("Expected an integer previous cutoff")
+    if type(receiver_roster_complete) is not bool:
+        raise ValueError("Expected boolean receiver roster evidence")
+
+    scale = positive_integer(ticks_per_second)
+    geometry = regular_grid_timing(grid.period, ticks_per_second=scale)
+    first = cutoff - geometry.history_span_ticks
+    outcome = cutoff + MIN_OUTCOME_DELAY * scale
+    expiry = cutoff + OUTCOME_EXPIRY * scale
+    grid_compatible = (
+        geometry.direct_all_eight
+        and (cutoff - grid.anchor) % grid.period == 0
+        and max(grid.start, split_start) <= first <= cutoff
+        and outcome < grid.stop
+        and expiry < split_stop
+        and (previous_cutoff is None or cutoff - previous_cutoff >= MIN_CUTOFF_SPACING * scale)
+    )
+    if not grid_compatible:
+        return RegularLedgerTiming(False, (), None)
+
+    sources = _source_by_id(source, series_id)
+    coverage = tuple(source_journal_coverage)
+    # Validate the coverage intervals using the same half-open UTC convention.
+    complete_interval_ceiling(coverage, split_start, split_stop, 1)
+    required = (*range(first, cutoff + 1, grid.period), outcome)
+    slots = _regular_slots(sources, required, grid, coverage, split_start, split_stop)
+    ids = tuple(slot.record_id for slot in slots if slot.record_id is not None)
+    if len(ids) != HISTORY_SIZE + 1:
+        return RegularLedgerTiming(True, slots, None)
+
+    paired = screen_paired_ledgers(
+        series_id, ids[:-1], ids[-1], source=(sources[key] for key in ids), receivers=receivers,
+        receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
+        split_stop=split_stop, ticks_per_second=scale, previous_cutoff=previous_cutoff,
+    )
+    return RegularLedgerTiming(True, slots, paired)

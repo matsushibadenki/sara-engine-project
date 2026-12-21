@@ -2,8 +2,14 @@
 
 import pytest
 
+from sara_engine.evaluation.calendar_slot_ceiling import ObservationGrid
 from sara_engine.evaluation.history_credit_timing import screen_history_credit
-from sara_engine.evaluation.paired_ledger_preflight import ReceiverLedger, SourceEpoch, screen_paired_ledgers
+from sara_engine.evaluation.paired_ledger_preflight import (
+    ReceiverLedger,
+    SourceEpoch,
+    screen_paired_ledgers,
+    screen_regular_ledger_window,
+)
 from sara_engine.evaluation.receipt_deadline import (
     MultiReceiverRecordEvidence,
     NativeObservationEvidence,
@@ -195,3 +201,110 @@ def test_rejects_ambiguous_identity_and_malformed_path_metadata(evidence):
         screen_paired_ledgers(
             SERIES, HISTORY, HISTORY[-1], source=source, receivers=(local,), receiver_roster_complete=True, **OPTIONS,
         )
+
+
+GRID = ObservationGrid(0, EXPIRY + 1, 0, 30_000)
+
+
+def check_grid(source, receivers, *, grid=GRID, **overrides):
+    settings = dict(receiver_roster_complete=True, **OPTIONS) | overrides
+    return screen_regular_ledger_window(SERIES, grid, source=source, receivers=receivers, **settings)
+
+
+def test_grid_derives_ids_from_tags_and_preserves_receipt_timing(evidence):
+    source, copies = evidence
+    shifted = tuple(row._replace(utc_bounds=point(row.utc_bounds[0] + 17)) for row in source)
+    shifted_copies = tuple(copy(a.record_id, a.copy_id, a.value_bounds[0] + 17) for a in copies)
+    readers = (ledger("live", shifted_copies, coverage=((0, EXPIRY + 18),)),)
+    settings = dict(cutoff=CUTOFF + 17, split_stop=EXPIRY + 18)
+    result = check_grid(reversed(shifted), readers, grid=GRID._replace(anchor=17), **settings)
+    assert result.status == "compatible"
+    assert result.paired == check(shifted, readers, **settings)
+    assert tuple(slot.record_id for slot in result.slots) == (*HISTORY, OUTCOME)
+    assert tuple(slot.tick for slot in result.slots) == tuple(row.utc_bounds[0] for row in shifted)
+
+
+@pytest.mark.parametrize("slot_index", range(9))
+def test_absent_required_tag_is_unknown_or_missing_by_source_coverage(evidence, slot_index):
+    source, copies = evidence
+    target = source[slot_index].utc_bounds[0]
+    remaining = (*source[:slot_index], *source[slot_index + 1:])
+    # A receipt with the expected timestamp does not establish source identity.
+    readers = (ledger("live", copies),)
+    uncovered = check_grid(remaining, readers, source_journal_coverage=((0, target), (target + 1, EXPIRY)))
+    assert uncovered.status == "unknown"
+    assert uncovered.slots[slot_index] == (target, "unknown", None)
+    covered = check_grid(remaining, readers, source_journal_coverage=((target, target + 1),))
+    assert covered.status == "incompatible"
+    assert covered.slots[slot_index] == (target, "missing", None)
+    assert uncovered.paired is covered.paired is None
+
+
+def test_grid_cannot_replace_an_invalid_history_epoch_with_an_older_one(evidence):
+    source, copies = evidence
+    older = source[0]._replace(record_id="older", utc_bounds=point(360_000))
+    index = 3
+    invalid = source[index]._replace(valid=False)
+    selected = (older, *source[:index], *source[index + 1:])
+    rows = (*selected, invalid)
+    readers = (ledger("live", (copy("older", "first", 360_000), *copies)),)
+    explicit = screen_paired_ledgers(
+        SERIES, tuple(row.record_id for row in selected[:-1]), OUTCOME,
+        source=selected, receivers=readers, receiver_roster_complete=True, **OPTIONS,
+    )
+    assert explicit.status == "compatible"
+    result = check_grid(rows, readers)
+    assert result.status == "incompatible"
+    assert result.slots[index].record_id == invalid.record_id
+    assert result.slots[index].status == "invalid"
+    assert "older" not in result.paired.window.credit_ids_by_age
+
+
+def test_clock_bounds_can_neither_supply_a_tag_nor_hide_ambiguity(evidence):
+    source, copies = evidence
+    current = source[-2]
+    bounded = current._replace(utc_bounds=(CUTOFF - 1, CUTOFF))
+    remaining = (*source[:-2], bounded, source[-1])
+    readers = (ledger("live", copies),)
+    diagnostic = check_grid(remaining, readers, source_journal_coverage=((0, EXPIRY),))
+    assert diagnostic.status == "unknown"
+    assert diagnostic.slots[-2] == (CUTOFF, "unknown", None)
+    conflict = check_grid((*source, bounded._replace(record_id="unresolved")), readers)
+    assert conflict.status == "unknown"
+    assert conflict.slots[-2] == (CUTOFF, "ambiguous", None)
+
+
+@pytest.mark.parametrize("grid,options", [
+    (GRID, {"cutoff": CUTOFF + 1}),
+    (GRID, {"split_start": 390_001}),
+    (GRID, {"split_stop": EXPIRY}),
+    (GRID, {"previous_cutoff": CUTOFF - 59_999}),
+    (GRID._replace(stop=CUTOFF + 300_000), {}),
+    (GRID._replace(period=40_000), {}),
+    (GRID._replace(period=60_000), {}),
+])
+def test_impossible_grid_exits_before_reading_any_ledger(grid, options):
+    def unread():
+        pytest.fail("Ledger consumed for an impossible window")
+        yield
+
+    result = check_grid(unread(), unread(), grid=grid, **options)
+    assert result.status == "incompatible"
+    assert result.paired is None and result.slots == ()
+
+
+def test_grid_rejects_duplicate_and_off_grid_source_tags(evidence):
+    source, copies = evidence
+    extra = source[0]._replace(record_id="extra")
+    with pytest.raises(ValueError, match="two source originals"):
+        check_grid((*source, extra), (ledger("live", copies),))
+    with pytest.raises(ValueError, match="declared grid and split"):
+        check_grid((*source, extra._replace(utc_bounds=point(390_001))), (ledger("live", copies),))
+
+
+def test_outcome_cannot_be_replaced_by_the_next_epoch(evidence):
+    source, copies = evidence
+    following = SourceEpoch(SERIES, "next", point(930_000), True, True)
+    assert check_grid(
+        (*source[:-1], following), (ledger("live", copies),), source_journal_coverage=((900_000, 930_000),),
+    ).slots[-1] == (900_000, "missing", None)

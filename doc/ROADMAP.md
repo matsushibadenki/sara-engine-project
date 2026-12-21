@@ -6,15 +6,15 @@ This page tracks current progress, priorities and the conditions for advancing. 
 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
-1. 🟠 [Next] **Prioritize sources with documented paired journals.** Seek an independent deployment with replay-stable original IDs in the source and pre-merge receiver journals, exact UTC timing, cutoff validity, dated coverage and a UTC development-only export. Apply the timing and paired-ledger preflights before checking file inventories. Keep Potsdam on hold until its specific original-epoch join and coverage are documented. [Selection procedure](#independent-task-selection) · [Paired ledger preflight](R2_PAIRED_LEDGER_PREFLIGHT.md)
+1. 🟠 [Next] **Prioritize sources with documented paired journals.** Seek an independent deployment with replay-stable original IDs in the source and pre-merge receiver journals, exact UTC timing, cutoff validity, dated coverage and a UTC development-only export. Apply the timing and paired-ledger preflights before checking file inventories. For a documented fixed native cadence, derive the required original tags from the cutoff before qualifying any joined window. Keep Potsdam on hold until its specific original-epoch join and coverage are documented. [Selection procedure](#independent-task-selection) · [Paired ledger preflight](R2_PAIRED_LEDGER_PREFLIGHT.md)
 2. 🟢 [Done] **Follow up on the Potsdam epoch join.** The site log identifies the receiver, firmware and tinyPC. EUREF and GFZ together list 700 nominal dates. The ideal 30-second history ceiling remains 334 fit days and 1,007,974 development arrivals. The paired-ledger test leaves native cutoff validity, first complete receipt, coverage and isolated UTC export unresolved. [Deployed configuration and limits](R2_POTS_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-paired-ledger-follow-up)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　Potsdamは局の実機と700日分の公称ファイル名を確認した。原記録IDで締切時の有効性と初回完全受信を結ぶ台帳、経路別の網羅範囲、UTC開発限定出力が未確認のため取得は保留。次は両台帳の対応が文書化された独立候補を優先し、両クラスと対照履歴の実支持が揃ってから6群比較に進む。
+日本語　Potsdamは局の実機と700日分の公称ファイル名を確認した。原記録IDで締切時の有効性と初回完全受信を結ぶ台帳、経路別の網羅範囲、UTC開発限定出力が未確認のため取得は保留。固定間隔が文書で確認できる系列には、履歴8件と5分後の原観測を時刻から照合する事前判定を適用する。次は両台帳の対応が文書化された独立候補を優先し、両クラスと対照履歴の実支持が揃ってから6群比較に進む。
 
-简体中文　已核对Potsdam的设备和700个标称日期的文件名。由于原始ID与截止有效性和首次完整接收的对应、各路径台账覆盖范围及仅限UTC开发期的导出尚未核实，暂缓获取。下一步优先筛选有两侧台账对应文档的独立候选。两类结果和对照历史实际支持达标后再开展六组比较。
+简体中文　已核对Potsdam的设备和700个标称日期的文件名。由于原始ID与截止有效性和首次完整接收的对应、各路径台账覆盖范围及仅限UTC开发期的导出尚未核实，暂缓获取。对有原生固定间隔文档的候选，可按时间核验八条连续历史及恰好五分钟后的原始观测。下一步优先筛选有两侧台账对应文档的独立候选。两类结果和对照历史实际支持达标后再开展六组比较。
 
 ## Current progress
 
@@ -57,6 +57,8 @@ The 19 commits after `43075fb` through `17abe61` updated only the roadmap and it
 **Field collection.** Tsukuba remains the first site considered and Tottori the reserve. All three reviewed hardware placements need work after the observation deadline. Reopen bench commissioning only with a distinct consumer path that preserves the full window and demonstrates availability of the count, validity and ID at the original tag, plus site approval, independent timing and separate test custody. [Site review](R2_FIELD_SITE_AND_LOGGER_SCREEN.md) · [Timing counterexample](R2_FIELD_ACQUISITION_PATH_REVIEW.md) · [Field bench](R2_FIELD_RECEIPT_BENCH_CONTRACT.md)
 
 ### History and credit timing
+
+🟢 [Done] Derive the eight consecutive history tags and the exact outcome tag from a documented native grid. A regression showed that hand-picked IDs could skip an invalid epoch. The fixed-grid preflight kept that epoch in its position and rejected the window. A missing required tag is excluded when the source journal certifies coverage and stays unknown when coverage is unresolved. [Fixed-grid check](R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 🟢 [Done] Join separate source and receiver metadata for a selected eight-event window and its outcome by original record ID within one series generation. The adapter reports receipt-only IDs and unresolved source clocks. It reuses pre-merge receipt coverage, expiry and history checks. Synthetic ledger tests pass. Potsdam still requires the dated field mapping and covered UTC export. [Paired ledger preflight](R2_PAIRED_LEDGER_PREFLIGHT.md)
 

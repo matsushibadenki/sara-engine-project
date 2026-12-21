@@ -54,3 +54,42 @@ Use the documented full original IDs for the series generation and the actual re
 日本語　合成台帳で、原記録IDによる照合、再送と後日の補完、片側にしかない記録、網羅範囲の不明な受信経路、UTC時計のずれを検証した。Potsdamの実台帳を用いた独立課題の成立確認は保留。
 
 简体中文　使用合成台账核验了原始ID关联、重传与补传、仅在一侧出现的记录、覆盖范围未知的接收路径以及UTC时钟偏差。Potsdam真实台账和独立任务的成立仍待核实。
+
+## Selecting consecutive originals on a fixed grid
+
+🟢 [Done] For a series with a documented native cadence and one original per tag, use `screen_regular_ledger_window`. It derives the eight consecutive tags ending at the cutoff and the outcome tag at exactly +300 seconds. It checks the grid span, phase, direct-credit age, 60-second cutoff spacing and split bounds before reading either ledger. When the originals resolve, it calls the same paired-ledger receipt checker. The explicit-ID API remains available for irregular series with an independently established history sequence.
+
+The caller supplies exact UTC grid coordinates and independently evidenced half-open coverage of the **source journal export**. A missing tag inside that coverage is incompatible. A missing tag outside that coverage or a tag with unresolved clock bounds stays unknown. Multiple possible originals at a tag leave attribution ambiguous. Duplicate exact tags and exact tags outside the declared grid and development split raise an error. Coverage of receipt logs remains a separate input. A catalogue with a file name for a date cannot certify source journal coverage.
+
+Using the synthetic variables from the previous example, derive original IDs without supplying them to the checker. The snapshot contains all required originals. An invalid selected epoch stays in its position and prevents qualification.
+
+```python
+from sara_engine.evaluation.calendar_slot_ceiling import ObservationGrid
+from sara_engine.evaluation.paired_ledger_preflight import screen_regular_ledger_window
+
+grid = ObservationGrid(0, 1_201, 0, 30)
+options = dict(receivers=(local,), receiver_roster_complete=True,
+               cutoff=cutoff, split_start=0, split_stop=1_201)
+derived = screen_regular_ledger_window(series, grid, source=source, **options)
+assert derived.status == "compatible"
+assert tuple(item.record_id for item in derived.slots) == ids
+assert derived.paired == report
+
+incomplete = screen_regular_ledger_window(series, grid, source=source[1:], **options)
+assert incomplete.status == "unknown"
+assert incomplete.slots[0].status == "unknown"
+
+missing = screen_regular_ledger_window(
+    series, grid, source=source[1:], source_journal_coverage=((390, 391),), **options,
+)
+assert missing.status == "incompatible"
+assert missing.slots[0].status == "missing"
+```
+
+A synthetic counterexample supplied eight individually timely IDs to the explicit adapter while omitting an invalid epoch in the middle and including an older valid record. The explicit adapter accepted those inputs under its assumption of a caller-verified sequence. The new grid check selected the actual eight positions and rejected the invalid record. Tests also cover an absent slot at each of the nine positions, an observation at +330 seconds, a shifted UTC phase, ambiguous bounds, duplicate exact tags and split and expiry boundaries. The related suite passed 1,087 tests and both documentation examples ran successfully.
+
+Potsdam's 30-second archive cadence still needs a deployed native grid and covered source journal to use this check with real records. The 180-day and 70,212-arrival thresholds, class and contrasting history requirements, earlier negative results and test seals remain in force. The checks use synthetic metadata only.
+
+日本語　実機の固定観測間隔が文書で確認できる系列では、履歴8件と正確に5分後の結果の時刻を先に確定し、各時刻の原記録IDを照合する。欠測・無効な記録は前後の観測で補わない。観測台帳の網羅範囲外や時計の対応が曖昧な場合は保留する。
+
+简体中文　对已证实原生固定间隔的序列，先计算八条连续历史及恰好五分钟后的结果所需时刻，再匹配原始记录ID。缺失或无效的记录保持在原位置。观测台账覆盖范围或时钟映射不明确时，保留未知状态。
