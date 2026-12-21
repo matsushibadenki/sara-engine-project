@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务进展。** Potsdam站点日志确认了接收机与固件，EUREF和GFZ目录合计覆盖700个标称日期。在理想的30秒网格上，八条历史可直接更新，且恰好五分钟后有观测。包含历史的上限为334个拟合日和1,007,974条开发期记录。原始ID关联、截止有效性、首次完整接收及覆盖范围、仅限UTC开发期的导出仍待确认，暂缓获取。固定间隔预检可从截止时刻推导所需的连续原始观测。仍要求180个有效拟合日、70,212条开发期记录，以及两类结果和相同当前状态与上下文中的对照历史。 [Potsdam调查](doc/R2_POTS_ORIGINAL_RECEIPT_SCREEN.md#deployed-configuration-and-paired-ledger-follow-up) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立任务进展。** OGS的ZOUF站作为核查原始记录与接收台账关联的下一候选。EUREF目录含351个拟合日期和359个确认日期。假定目录内连续区间以30秒记录且即时接收，计入八条历史后的开发期上限为1,022,318条。原始ID与截止有效性及首次完整接收的关联、仅限UTC开发期的导出、180个有效拟合日与实际70,212条记录，以及两类结果和对照历史的实际支持仍待确认。暂缓获取ZOUF及Potsdam。 [ZOUF调查](doc/R2_ZOUF_ORIGINAL_RECEIPT_SCREEN.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## 快速开始
 
