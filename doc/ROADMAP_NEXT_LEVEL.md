@@ -7,7 +7,7 @@
 The current research priority is a CPU-first local temporal learner with verified memory. First qualify an independent task with delayed outcomes and repeated present-state contexts. Then compare the smallest causal mechanism with strong current-state and event-driven scalar controls under matched inputs and actual local updates. [Original decision and detailed R0–R3 gates](ROADMAP_NEXT_LEVEL_HISTORY.md#research-focus-reset--2026-09-05)
 
 - 🟢 [Done] The bounded synthetic route comparison covers learning, delayed credit, reactivation and durable receipt recovery. [Current progress](ROADMAP.md#current-progress)
-- 🟠 [Next] Select and preregister a fresh independent task against the original source, support and delayed-outcome conditions. [Original queue](ROADMAP_NEXT_LEVEL_HISTORY.md#active-queue)
+- 🟠 [Next] Check the source-to-receiver ID link and compatibility of the full history, exact outcome and credit window before preregistering a fresh independent task. [Current decisions](ROADMAP.md#priorities) · [Original queue](ROADMAP_NEXT_LEVEL_HISTORY.md#active-queue)
 - ⭕️ [Pending] SNN-specific causal attribution and resource comparisons require independent task evidence and matched controls. Physical-time refractory hypotheses require their own source-pinned comparison and fresh development identities. [Benchmark direction](ROADMAP_HISTORY.md#selected-external-benchmark-direction--2026-09-17)
 - 🔴 [Later] Structural cognition, generative transfer and broader runtime expansion follow the phase acceptance gates. [Phase 21 onward](ROADMAP_NEXT_LEVEL_HISTORY.md#phase-21-structural-cognition-core)
 
