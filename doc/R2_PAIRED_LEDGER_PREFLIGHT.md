@@ -93,3 +93,37 @@ Potsdam's 30-second archive cadence still needs a deployed native grid and cover
 日本語　実機の固定観測間隔が文書で確認できる系列では、履歴8件と正確に5分後の結果の時刻を先に確定し、各時刻の原記録IDを照合する。欠測・無効な記録は前後の観測で補わない。観測台帳の網羅範囲外や時計の対応が曖昧な場合は保留する。
 
 简体中文　对已证实原生固定间隔的序列，先计算八条连续历史及恰好五分钟后的结果所需时刻，再匹配原始记录ID。缺失或无效的记录保持在原位置。观测台账覆盖范围或时钟映射不明确时，保留未知状态。
+
+## Source review with first complete receipt
+
+The source review requires attribution of the first complete receipt for each of the nine originals. A later complete copy can establish deadline availability while an uncovered path or tied receipt still leaves attribution unknown. Keep the existing timing verdict for callers. Report a separate source-review verdict that requires a compatible window and an unambiguous `(receiver_id, copy_id)` for every original. Clock bounds may span multiple ticks when precedence and the deadline hold throughout the bounds.
+
+The offline CLI takes a single metadata-only fixed-grid witness from standard input. The caller supplies the independently reviewed grid, split, original IDs, clocks and coverage. The CLI shows the required slots, timing verdict, source-review verdict, and IDs for which a receipt was evaluated but the first copy could not be attributed. An impossible window stays incompatible. Unresolved source slots remain visible by UTC tag. Covered receipt intervals, incomplete path rosters, a tied arrival and a late result are tested on hand-defined metadata. The CLI only screens the declared witness. The 180 fit dates, 70,212 arrivals, class and opposing-history requirements and all test seals still apply.
+
+Generate a JSON witness from the synthetic variables above and pipe it to `PYTHONPATH=src:. python3.10 -B -m scripts.eval.paired_ledger_screen`. The optional `source_journal_coverage` is separate from the receiver's coverage. Omitted clock offsets mean the corresponding timestamps are already on the UTC clock. Use `[null, null]` for an evidenced clock domain with an unresolved UTC offset. Bounds for individual times are inclusive and coverage spans are half-open.
+
+```python
+import json
+
+print(json.dumps({
+    "series_id": series,
+    "grid": grid._asdict(),
+    "cutoff": cutoff,
+    "split_span": [0, 1_201],
+    "receiver_roster_complete": True,
+    "source_journal_coverage": [[0, 1_201]],
+    "source": [epoch._asdict() for epoch in source],
+    "receivers": [{
+        "series_id": series,
+        "receiver_id": "local",
+        "ledger_coverage_spans": [[0, 1_201]],
+        "copies": [attempt._asdict() for attempt in copies],
+    }],
+}))
+```
+
+Both verdicts are `compatible` for this example. With an uncovered alternative receiver, `timing_status` stays `compatible` and `first_receipt_status` becomes `unknown`. When a source slot is unresolved the CLI reports that slot and leaves the receipt report empty. Process exit 0 means the CLI returned a report. Check the verdicts before advancing the witness. Invalid JSON or a rejected schema exits 2.
+
+日本語　締切内に受信できたかと、各原記録の初回完全受信を特定できたかを別々に報告する。初回経路やコピーが未確定なら候補審査を保留し、対象IDまたは時刻を表示する。開発期間の支持条件とテスト封印は維持する。
+
+简体中文　分别报告是否按期收到完整记录，以及是否能识别每条原始记录的首次完整接收。首次接收路径或副本无法确定时，保留待核实状态并列出相应ID或时刻。维持开发期支持条件与测试封存。

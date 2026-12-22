@@ -115,15 +115,17 @@ When all possible snapshot timings are available, merge eligible outcome tag win
 
 🟢 [Done] The [offline manifest CLI](TOOLS.md#independent-source-screening) checks lineage, split boundaries, cadence, receipt bounds, snapshots, batches and placement changes. An excluded path rules out that route under the supplied assumptions. A missing bound or a surviving ceiling still requires direct evidence. [Verification history](ROADMAP_SOURCE_HISTORY.md#development-capacity-tools-and-worked-decisions)
 
+🟢 [Done] The fixed-grid paired-ledger CLI reports deadline compatibility and first-complete-receipt attribution separately. A covered timely copy may coexist with an unresolved first path or a tie. The report lists missing source tags and unattributed original IDs. Use it on a development-only metadata witness once a candidate has a documented original-ID crosswalk and receiver coverage. A passing witness checks one window. Independent task qualification still needs duration, volume, class and opposing-history support. [First-receipt review](R2_PAIRED_LEDGER_PREFLIGHT.md#source-review-with-first-complete-receipt)
+
 ⭕️ [Pending] After qualification, preregister a single branch-local delayed eligibility comparison. Fix routing, shared input, delivery and state budgets. Compare intact, disabled and permuted eligibility with strong current-state and sufficient-history controls, matching positive actual changed writes. Require agreement with the equation-matched event-driven scalar for correctness. Keep new resource work on hold until independent usefulness, causal benefit and a decision-changing cost question are established. [Control contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Resource decision](R2_MECHANISM_DECISION_GATE.md)
 
 Autobot dashboard verification and the publisher pilot have their own operational milestones. Their results cover monitoring and delivery reliability. [Autobot roadmap](../bot/ROADMAP.md) · [Pilot readiness](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
 🔴 [Later] Use the RISA and knowledge-server cache experiments to define the exact-reuse comparison after an independent task qualifies. Compare uncached, second-use admission and a higher threshold before eviction under identical requests and state. Include cold recovery, invalidation on changed dependencies and measured full-path cost. [Cache evidence and adoption conditions](ROADMAP_NEXT_READINESS.md#exact-reuse-evidence)
 
-日本語　ファイル目録を精査する前に、実機の元時刻、締切までに利用できる値と有効性、経路別の初回完全受信を同じ原記録IDで照合する。独立課題を優先し、開発期間だけで同じ現在状態と文脈でも履歴により未来を識別できるかを確かめる。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
+日本語　ファイル目録を精査する前に、実機の元時刻、締切までに利用できる値と有効性、経路別の初回完全受信を同じ原記録IDで照合する。台帳検査は締切内の受信と初回完全受信の特定を分け、未確定の原記録ID・時刻を報告する。独立課題を優先し、開発期間だけで同じ現在状態と文脈でも履歴により未来を識別できるかを確かめる。成立後に枝ごとの遅延適格性を対照群と比較する。SNN固有の予測効果と省エネルギー性は未確認。
 
-简体中文　在详细列举文件前，按同一原始记录标识核实现场设备原始时间、截止时可用的值与有效性，以及各路径首次完整接收。优先验证独立任务，并在开发期检查当前状态及上下文相同时，不同历史能否区分未来结果。随后比较分支局部延迟资格迹及其对照。SNN特有的预测收益和节能效果仍待验证。
+简体中文　在详细列举文件前，按同一原始记录标识核实现场设备原始时间、截止时可用的值与有效性，以及各路径首次完整接收。台账核验分别报告按期接收和首次完整接收是否可识别，并列出未核实的原始ID及时间。优先验证独立任务，并在开发期检查当前状态及上下文相同时，不同历史能否区分未来结果。随后比较分支局部延迟资格迹及其对照。SNN特有的预测收益和节能效果仍待验证。
 
 ## Later research
 

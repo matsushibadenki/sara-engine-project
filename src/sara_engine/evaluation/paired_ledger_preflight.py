@@ -52,6 +52,19 @@ class PairedLedgerTiming(NamedTuple):
             return "incompatible"
         return self.window.status
 
+    @property
+    def unattributed_receipt_ids(self) -> tuple[str, ...]:
+        """Originals evaluated for receipt whose first complete copy is unresolved."""
+        return tuple(key for key, timing in self.window.receipts.items() if timing.first_copy is None)
+
+    @property
+    def first_receipt_status(self) -> Status:
+        """Require timely valid receipt and first-copy attribution for all originals."""
+        status = self.status
+        if status == "compatible" and self.unattributed_receipt_ids:
+            return "unknown"
+        return status
+
 
 SlotStatus = Literal["identified", "invalid", "missing", "ambiguous", "unknown"]
 
@@ -72,6 +85,12 @@ class RegularLedgerTiming(NamedTuple):
         if not self.grid_compatible or any(slot.status in ("invalid", "missing") for slot in self.slots):
             return "incompatible"
         return "unknown" if self.paired is None else self.paired.status
+
+    @property
+    def first_receipt_status(self) -> Status:
+        if self.paired is None:
+            return self.status
+        return self.paired.first_receipt_status
 
 
 def _valid_id(value: object) -> bool:

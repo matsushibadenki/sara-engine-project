@@ -1,5 +1,9 @@
 """Exercise separate synthetic source and receiver exports."""
 
+import json
+import subprocess
+import sys
+
 import pytest
 
 from sara_engine.evaluation.calendar_slot_ceiling import ObservationGrid
@@ -209,6 +213,104 @@ GRID = ObservationGrid(0, EXPIRY + 1, 0, 30_000)
 def check_grid(source, receivers, *, grid=GRID, **overrides):
     settings = dict(receiver_roster_complete=True, **OPTIONS) | overrides
     return screen_regular_ledger_window(SERIES, grid, source=source, receivers=receivers, **settings)
+
+
+def test_first_receipt_requires_precedence_and_continuous_coverage(evidence):
+    source, copies = evidence
+    local = ledger("local", copies)
+    gap = ledger("second", coverage=((0, EXPIRY),))
+    tied = ledger("second", (copy(OUTCOME, "tied", EXPIRY),))
+    for other in (gap, tied):
+        result = check_grid(source, (local, other))
+        assert result.status == "compatible"
+        assert result.first_receipt_status == "unknown"
+        assert result.paired.unattributed_receipt_ids == (OUTCOME,)
+        assert result.paired.window.receipts[OUTCOME].first_bounds == point(EXPIRY)
+
+    bounded = copies[-1]._replace(value_bounds=(EXPIRY - 2, EXPIRY), validity_bounds=(EXPIRY - 1, EXPIRY))
+    resolved = check_grid(source, (ledger("local", (*copies[:-1], bounded)), ledger("second")))
+    assert resolved.status == resolved.first_receipt_status == "compatible"
+    assert resolved.paired.unattributed_receipt_ids == ()
+    assert resolved.paired.window.receipts[OUTCOME].first_bounds == (EXPIRY - 1, EXPIRY)
+
+
+def test_first_receipt_status_preserves_invalid_missing_and_unresolved_slots(evidence):
+    source, copies = evidence
+    local = ledger("local", copies)
+    roster_incomplete = check_grid(source, (local,), receiver_roster_complete=False)
+    assert roster_incomplete.status == "compatible"
+    assert roster_incomplete.first_receipt_status == "unknown"
+    assert roster_incomplete.paired.unattributed_receipt_ids == (*HISTORY, OUTCOME)
+
+    unknown = check_grid(source[1:], (local,))
+    first_tick = source[0].utc_bounds[0]
+    missing = check_grid(source[1:], (local,), source_journal_coverage=((first_tick, first_tick + 1),))
+    invalid = check_grid((source[0]._replace(valid=False), *source[1:]), (local,))
+    off_grid = check_grid(source, (local,), cutoff=CUTOFF + 1)
+    assert unknown.first_receipt_status == "unknown"
+    assert missing.first_receipt_status == invalid.first_receipt_status == off_grid.first_receipt_status == "incompatible"
+
+
+def _run_cli(document):
+    return subprocess.run(
+        [sys.executable, "-B", "-m", "scripts.eval.paired_ledger_screen"],
+        input=document, text=True, capture_output=True, check=False,
+    )
+
+
+@pytest.fixture
+def witness(evidence):
+    source, copies = evidence
+    return {
+        "series_id": SERIES, "grid": GRID._asdict(), "cutoff": CUTOFF,
+        "split_span": [0, EXPIRY + 1], "ticks_per_second": OPTIONS["ticks_per_second"],
+        "receiver_roster_complete": True, "source": [row._asdict() for row in source],
+        "receivers": [{
+            "series_id": SERIES, "receiver_id": "local", "ledger_coverage_spans": [[0, EXPIRY + 2]],
+            "copies": [attempt._asdict() for attempt in copies],
+        }],
+    }
+
+
+@pytest.mark.parametrize("case, timing, first", [
+    ("complete", "compatible", "compatible"),
+    ("unknown_receiver_clock", "compatible", "unknown"),
+    ("late_validity", "incompatible", "incompatible"),
+    ("unknown_source_tag", "unknown", "unknown"),
+])
+def test_cli_reports_source_review_separately_from_deadline(witness, case, timing, first):
+    if case == "unknown_receiver_clock":
+        witness["receivers"].append({
+            "series_id": SERIES, "receiver_id": "remote", "copies": [],
+            "ledger_coverage_spans": [[0, EXPIRY + 2]], "ledger_clock_offset": [None, None],
+        })
+    elif case == "late_validity":
+        witness["receivers"][0]["copies"][-1]["validity_bounds"] = point(EXPIRY + 1)
+    elif case == "unknown_source_tag":
+        witness["source"].pop()
+    run = _run_cli(json.dumps(witness))
+    assert run.returncode == 0, run.stderr
+    report = json.loads(run.stdout)
+    assert report["timing_status"] == timing
+    assert report["first_receipt_status"] == first
+    if case == "unknown_source_tag":
+        assert report["slots"][-1] == {"tick": CUTOFF + 300_000, "status": "unknown", "record_id": None}
+        assert report["receipts"] == {}
+    elif case == "unknown_receiver_clock":
+        assert report["unattributed_receipt_ids"] == [*HISTORY, OUTCOME]
+        assert report["receipts"][OUTCOME]["deadline_status"] == "on_time"
+        assert report["receipts"][OUTCOME]["first_copy"] is None
+    else:
+        assert report["unattributed_receipt_ids"] == []
+        assert report["receipts"][OUTCOME]["first_copy"] == ["local", "first"]
+
+
+def test_cli_refuses_duplicate_metadata_keys_and_non_metadata_fields(witness):
+    bad_field = witness | {"observations": [42]}
+    for document in ('{"cutoff": 0, "cutoff": 600}', json.dumps(bad_field)):
+        run = _run_cli(document)
+        assert run.returncode == 2
+        assert run.stdout == ""
 
 
 def test_grid_derives_ids_from_tags_and_preserves_receipt_timing(evidence):
