@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务进展。** Davos公开目录在727个目标日标签中匹配到715个。每日暂存路径上限为4,362条，按公布的ETH接收路径上限为零。Graciosa的1秒序列在理想情况下可容纳365个拟合日、1,051,180条开发记录。两个候选仍需按原始ID关联截止时有效性和首次完整接收，确认仅限UTC开发期的台账，以及两类样本和对照历史。 [Davos和Graciosa核查](doc/R2_DAVOS_AND_ENA_CPC_ORIGINAL_RECEIPT_SCREEN.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立任务进展。** Davos已确认历史HS50编号和记录器编号。若并行二进制目录中切换至HS100的记录也适用于F05，单台HS50最多覆盖65个拟合UTC日。替代候选Mycklemossen在假定整份目录文件即时可用时，上限为365个拟合日和1,046,865条记录，仅用公开档案的及时结果上限为零。验证两类与对照历史前仍需确认设备安装区间、截止时有效性及按原始ID关联的现场接收台账。 [Davos和Mycklemossen核查](doc/R2_DAVOS_HS50_AND_MYCKLEMOSSEN_RECEIPT_FOLLOWUP.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## 快速开始
 
