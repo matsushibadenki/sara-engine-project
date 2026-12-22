@@ -18,7 +18,7 @@ SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反�
 - **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立任务进展。** USArray Z55A的合并归档指标在365天均为100%。理想上限为242个拟合日及525,580条记录。若采用公开的0.5秒时标校正，同一BHZ值晚于原截止时刻才完整可用。BGS ESK的理想上限为365个拟合日及1,051,180条记录。两处均未核实在UTC开发期内按原始ID关联有效性与首次完整接收的台账。暂缓获取，直至证实180个有效日、70,212条记录、两类及对照历史。 [Z55A与ESK核查](doc/R2_USARRAY_Z55A_AND_BGS_ESK_RECEIPT_SCREEN.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立任务进展。** BGS Eskdalemuir响应元数据列出合计0.304秒的时标校正。爱丁堡的逐日档案仍未证实按原始ID关联截止有效性和首次完整接收。替代候选BFO的合并目录在假定即时接收时至多支持303个拟合日、961,895条记录，时标校正为0.43045秒。如实机应用公开配置，两处在原截止时刻可用的上限均为零。优先核实仅限UTC开发期的台账以及两类与对照历史的实际支持。 [ESK与BFO核查](doc/R2_BGS_ESK_AND_BFO_ORIGINAL_RECEIPT_FOLLOWUP.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## 快速开始
 
