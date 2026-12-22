@@ -88,8 +88,9 @@ class RegularLedgerTiming(NamedTuple):
 
     @property
     def first_receipt_status(self) -> Status:
-        if self.paired is None:
-            return self.status
+        status = self.status
+        if status != "compatible" or self.paired is None:
+            return status
         return self.paired.first_receipt_status
 
 
@@ -201,12 +202,33 @@ def screen_paired_ledgers(
     if type(receiver_roster_complete) is not bool:
         raise ValueError("Expected boolean receiver roster evidence")
 
-    selected = set(originals)
-    sources = _source_by_id(source, series_id, selected)
-    receipts = _receiver_rows(receivers, series_id, selected)
+    return _screen_originals(
+        series_id, originals, _source_by_id(source, series_id, set(originals)), receivers,
+        receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
+        split_stop=split_stop, ticks_per_second=ticks_per_second, previous_cutoff=previous_cutoff,
+    )
+
+
+def _screen_originals(
+    series_id: str,
+    originals: tuple[str | None, ...],
+    sources: dict[str, SourceEpoch],
+    receivers: Iterable[ReceiverLedger],
+    *,
+    receiver_roster_complete: bool,
+    cutoff: int,
+    split_start: int,
+    split_stop: int,
+    ticks_per_second: int,
+    previous_cutoff: int | None,
+) -> PairedLedgerTiming:
+    receipts = _receiver_rows(receivers, series_id, {key for key in originals if key is not None})
     joined = []
     missing, receipt_only, unresolved_utc, invalid = [], [], [], []
     for key in originals:
+        if key is None:
+            joined.append(None)
+            continue
         row = sources.get(key)
         has_copy = any(path.copies for path in receipts[key])
         if row is None:
@@ -295,8 +317,8 @@ def screen_regular_ledger_window(
     this source export contains all originals with tags in those spans.
     Use empty coverage for an unverified or filtered export. Exact source
     tags must lie inside both the grid and the development split. A receipt
-    copy cannot supply a missing original tag. Inspect `paired` for receipt
-    timing and attribution after all nine original identities resolve.
+    copy cannot supply a missing original tag. Inspect `paired` for the
+    identified originals. Unknown slots retain their position and deadline role.
     """
     if not _valid_id(series_id):
         raise ValueError("Expected a nonempty series and generation ID")
@@ -333,12 +355,16 @@ def screen_regular_ledger_window(
     complete_interval_ceiling(coverage, split_start, split_stop, 1)
     required = (*range(first, cutoff + 1, grid.period), outcome)
     slots = _regular_slots(sources, required, grid, coverage, split_start, split_stop)
-    ids = tuple(slot.record_id for slot in slots if slot.record_id is not None)
-    if len(ids) != HISTORY_SIZE + 1:
+    ids = tuple(slot.record_id for slot in slots)
+    if all(key is None for key in ids):
         return RegularLedgerTiming(True, slots, None)
+    if None in ids:
+        receivers = tuple(receivers)
+        if not receivers:
+            return RegularLedgerTiming(True, slots, None)
 
-    paired = screen_paired_ledgers(
-        series_id, ids[:-1], ids[-1], source=(sources[key] for key in ids), receivers=receivers,
+    paired = _screen_originals(
+        series_id, ids, sources, receivers,
         receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
         split_stop=split_stop, ticks_per_second=scale, previous_cutoff=previous_cutoff,
     )

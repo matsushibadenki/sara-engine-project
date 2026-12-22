@@ -277,6 +277,7 @@ def witness(evidence):
     ("unknown_receiver_clock", "compatible", "unknown"),
     ("late_validity", "incompatible", "incompatible"),
     ("unknown_source_tag", "unknown", "unknown"),
+    ("unknown_history_and_late_outcome", "incompatible", "incompatible"),
 ])
 def test_cli_reports_source_review_separately_from_deadline(witness, case, timing, first):
     if case == "unknown_receiver_clock":
@@ -284,10 +285,13 @@ def test_cli_reports_source_review_separately_from_deadline(witness, case, timin
             "series_id": SERIES, "receiver_id": "remote", "copies": [],
             "ledger_coverage_spans": [[0, EXPIRY + 2]], "ledger_clock_offset": [None, None],
         })
-    elif case == "late_validity":
+    elif case in ("late_validity", "unknown_history_and_late_outcome"):
         witness["receivers"][0]["copies"][-1]["validity_bounds"] = point(EXPIRY + 1)
+        if case == "unknown_history_and_late_outcome":
+            witness["source"].pop(0)
     elif case == "unknown_source_tag":
         witness["source"].pop()
+        witness["receivers"][0]["copies"][-1]["validity_bounds"] = point(EXPIRY + 1)
     run = _run_cli(json.dumps(witness))
     assert run.returncode == 0, run.stderr
     report = json.loads(run.stdout)
@@ -295,7 +299,11 @@ def test_cli_reports_source_review_separately_from_deadline(witness, case, timin
     assert report["first_receipt_status"] == first
     if case == "unknown_source_tag":
         assert report["slots"][-1] == {"tick": CUTOFF + 300_000, "status": "unknown", "record_id": None}
-        assert report["receipts"] == {}
+        assert list(report["receipts"]) == list(HISTORY)
+    elif case == "unknown_history_and_late_outcome":
+        assert report["slots"][0] == {"tick": 390_000, "status": "unknown", "record_id": None}
+        assert HISTORY[0] not in report["receipts"]
+        assert report["receipts"][OUTCOME]["deadline_status"] == "late"
     elif case == "unknown_receiver_clock":
         assert report["unattributed_receipt_ids"] == [*HISTORY, OUTCOME]
         assert report["receipts"][OUTCOME]["deadline_status"] == "on_time"
@@ -339,7 +347,27 @@ def test_absent_required_tag_is_unknown_or_missing_by_source_coverage(evidence, 
     covered = check_grid(remaining, readers, source_journal_coverage=((target, target + 1),))
     assert covered.status == "incompatible"
     assert covered.slots[slot_index] == (target, "missing", None)
-    assert uncovered.paired is covered.paired is None
+    remaining_ids = [row.record_id for row in remaining]
+    assert list(uncovered.paired.window.receipts) == list(covered.paired.window.receipts) == remaining_ids
+    assert covered.first_receipt_status == "incompatible"
+
+
+def test_partial_coverage_preserves_missing_transfer_and_unknown_first_copy(evidence):
+    source, copies = evidence
+    unknown = HISTORY[0]
+    transfer = HISTORY[1]
+    readers = (ledger("live", copies[2:]),)
+    result = check_grid(source[1:], readers)
+    assert result.first_receipt_status == "incompatible"
+    assert result.slots[0].status == "unknown"
+    assert unknown not in result.paired.window.receipts
+    assert result.paired.window.receipts[transfer].deadline_timing.receipt == "missing"
+    assert result.paired.unattributed_receipt_ids == (transfer,)
+
+    no_receiver_rows = check_grid(source[1:], (), receiver_roster_complete=False)
+    assert no_receiver_rows.first_receipt_status == "unknown"
+    assert no_receiver_rows.slots == result.slots
+    assert no_receiver_rows.paired is None
 
 
 def test_grid_cannot_replace_an_invalid_history_epoch_with_an_older_one(evidence):

@@ -122,8 +122,14 @@ print(json.dumps({
 }))
 ```
 
-Both verdicts are `compatible` for this example. With an uncovered alternative receiver, `timing_status` stays `compatible` and `first_receipt_status` becomes `unknown`. When a source slot is unresolved the CLI reports that slot and leaves the receipt report empty. Process exit 0 means the CLI returned a report. Check the verdicts before advancing the witness. Invalid JSON or a rejected schema exits 2.
+Both verdicts are `compatible` for this example. With an uncovered alternative receiver, `timing_status` stays `compatible` and `first_receipt_status` becomes `unknown`. Process exit 0 means the CLI returned a report. Check the verdicts before advancing the witness. Invalid JSON or a rejected schema exits 2.
 
-日本語　締切内に受信できたかと、各原記録の初回完全受信を特定できたかを別々に報告する。初回経路やコピーが未確定なら候補審査を保留し、対象IDまたは時刻を表示する。開発期間の支持条件とテスト封印は維持する。
+### Partial ledger evidence
 
-简体中文　分别报告是否按期收到完整记录，以及是否能识别每条原始记录的首次完整接收。首次接收路径或副本无法确定时，保留待核实状态并列出相应ID或时刻。维持开发期支持条件与测试封存。
+🟢 [Done] In a partially joined window, the CLI preserves every required slot and reports receipt evidence for resolved originals. Each history entry keeps the cutoff deadline, and the outcome keeps its expiry deadline. A known late receipt or a missing transfer established by covered receiver ledgers makes the window incompatible even when another original is unknown. A timely identified subset leaves unresolved slots open. A copy whose source tag is unresolved cannot establish a receipt for that slot. With no resolved source slot, the receipt report is empty.
+
+The regression witness omits the oldest source entry and records validity for the identified outcome one tick past expiry. Both verdicts are `incompatible` while the oldest entry remains `unknown`. The complementary case omits the outcome source entry and keeps the late copy. The CLI reports the known history receipts and leaves the outcome and both verdicts `unknown`. Replaying DARW's metadata-only witness still gives nine unknown slots. [DARW witness](R2_DARW_ORIGINAL_RECEIPT_SCREEN.md#cli-results-and-fixed-ceilings)
+
+日本語　締切内に受信できたかと、各原記録の初回完全受信を特定できたかを別々に報告する。一部の原記録が不明でも、照合済みの記録で期限超過や転送欠落が確定した場合は窓を不適合とする。未照合の記録は元の位置で未確定のまま表示する。開発期間の支持条件とテスト封印は維持する。
+
+简体中文　分别报告是否按期收到完整记录，以及是否能识别每条原始记录的首次完整接收。部分原始记录未知时，已关联记录若证实逾期或传输缺失，窗口仍判为不符合。未关联记录在原位置保留未知状态。维持开发期支持条件与测试封存。
