@@ -176,6 +176,16 @@ Compare frozen predictions and abstentions on each original and modified pair, t
 
 简体中文　在开发期的合成对照中，只改变不影响结果的无关线索，检查预测或暂不作答是否变化。用生成规则独立确认结果不变，并在两个类别中平衡线索分配。与交换相关历史的结果分别报告，事件驱动标量对照采用相同条件。优先确认独立任务成立，保留既有负面结果与测试封存。
 
+#### Hand-built reference for branch-local interventions
+
+🔴 [Later] Adopt traceable, hand-specified circuits and activation replacement as design references from Vals AI's *A Language Model Built by Hand*. The author reports that replacing all intermediate channels except channel 28 preserved next-byte predictions on two passages. The architecture still executes all 1,024 layers for each token, and designers received repeated aggregate feedback from the same hidden tests. Use the intervention idea to test a specific dependency under a frozen contract. Treat the reported passage result as local to its two probes and keep any final checks sealed through design. [Vals AI report, probing and channel replacement](https://www.vals.ai/research/hand-built-language-model#what-this-is-not)
+
+After the independent-task gate, preregister a small deterministic synthetic reference circuit for one named branch eligibility rule. Freeze an integer state-transition specification, an independently derived expected trace and a bounded set of fresh cue and history variations. At one named boundary, change only the branch eligibility in an isolated read-only copy, and check the resulting local update proposal at delayed delivery. Include the unchanged reference, a replacement of unrelated state with an unchanged expected proposal, and a replacement of the relevant eligibility state with a specified changed proposal. Compare exact changed fields and unaffected routes with an event-driven scalar implementation under the same observer, timing and state budgets. Keep these probes out of live state and write totals, and preserve matched actual updates in the parent learning comparison. Use mismatches to locate the failing boundary. Independent task qualification, prior negative results and test seals remain binding. [Branch-local credit contract](R2_LOCAL_CREDIT_CONTRACT.md)
+
+日本語　手作業で定義した小さな参照回路を将来の検証対象にする。独立課題の成立後、整数状態の遷移規則と期待トレースを事前に固定する。読み取り専用の複製で、枝の適格性または無関係な状態を一つだけ置き換え、遅延結果の配送時に提案される更新と影響を受けない経路をイベント駆動スカラー対照と照合する。既存の負の結果・テスト封印・実更新数の条件を維持する。
+
+简体中文　将手工定义的小型参考电路列为后续验证对象。独立任务通过后，预先固定整数状态转换规则和预期轨迹。在只读副本中单独替换分支资格状态或无关状态，与事件驱动标量对照核对延迟结果到达时的更新提案及未受影响的路径。保留既有负面结果、测试封存及实际更新次数要求。
+
 #### Order-sensitive state tracking
 
 Peng et al. compare cumulative multiplication in order-sensitive and commutative groups. Their RWKV-7 results motivate a test for state tracking under reordered events. The paper evaluates a matrix-valued recurrence with trained parameters, while the SARA diagnostic uses integer event symbols and ordered scalar transitions. The paper's performance figures apply to its own models and hardware. [RWKV-7, §§4.1, 7.6 and 8](https://arxiv.org/html/2503.14456v2#S7.SS6)
