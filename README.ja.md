@@ -18,7 +18,7 @@ SARAは、遅延結果からの局所学習をCPUで再現可能に検証する�
 - **研究結果。** 合成課題では時間状態を加えると精度が70.8%から90.0%に上がり、不応期を加えた条件も90.0%でした。独立した世帯HH103では、各群56,028回の実更新を揃えた比較で、履歴を使う読み出しのバランス精度は59.98%、現在状態の対照は62.54%でした。Cardingtonは日数と件数を満たしましたが、同じ現在状態で履歴と結果が異なる事例の支持が不足しました。スパイク固有の予測効果と実測での省エネルギー性は未確認です。 [合成実験](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington監査](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
 - **今後の優先順位。** 独立課題の成立確認を最優先とします。元の締切時点の値と有効性、初回の完全受信、観測欠測と転送中断を区別できる記録、開発期間の支持を確認します。成立後は、強い現在状態対照、十分な履歴を持つ対照、イベント駆動スカラー対照を使い、実更新回数を揃えて枝への遅延結果の割り当てを検証します。テスト期間を封印し、独立課題での有用性と因果効果を確認するまで追加資源計測を保留します。 [ロードマップ](doc/ROADMAP.md) · [研究上の判定](doc/R2_MECHANISM_DECISION_GATE.md)
 
-**独立課題の進捗。** Mycklemossenの交換機H231505とCR6 2615を確認しました。2024年7月5日からの稼働を仮定した訓練上限は180日、7月6日なら179日で、公開配信だけの期限内結果は0件です。別候補のWFIP2サイト10の理想上限は訓練275日・開発525,580件ですが、公開版には行ごとの時刻がなく、現地の初回完全受信は未確認です。両クラスと対照履歴を検証するには、元の締切での有効性と受信台帳が必要です。 [Mycklemossen・WFIP2監査](doc/R2_MYCKLEMOSSEN_AND_WFIP2_Z10_RECEIPT_FOLLOWUP.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+**独立課題の進捗。** WFIP2サイト10では開発期間の30分原版16,427件を目録で確認しました。欠落を反映した即時受信の上限は訓練259日・開発492,725件です。目録の受信時刻を最早利用時刻とする公開経路の条件付き上限は102件です。別候補のHohes Holz 49 mは24か月の目録を確認しましたが、CSAT3の出力遅延が元の観測締切に適用される場合は0件です。現地受信、有効性、両クラスと対照履歴は引き続き検証が必要です。 [WFIP2・Hohes Holz監査](doc/R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 ## はじめに
 
