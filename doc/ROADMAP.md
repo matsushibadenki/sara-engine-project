@@ -6,15 +6,15 @@ This page tracks current progress, priorities and the conditions for advancing. 
 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
-1. 🟠 [Next] **Verify an original-ID source-to-receiver join for an independent task.** Prioritize native series with a dated clock, measurement completion at the original tag and a covered local receiver journal. Hold WFIP2 site 10 pending the deployed R3-50 and 9XTend settings and original-ID receipt evidence. Hold Hohes Holz unless the CSAT3 UTC timing and a local path can be established under the original cutoff. [Selection procedure](#independent-task-selection) · [WFIP2 and Hohes Holz audit](R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md)
-2. 🟢 [Done] **Match WFIP2 site 10's original catalogue and screen Hohes Holz.** The 16,427 dated `.00` objects give a gap-aware ideal ceiling of 259 fit dates and 492,725 development cutoffs. Using only the listed copies and their inventory receive timestamps gives a conditional ceiling of 102 cutoffs. The independent Hohes Holz 49 m candidate has 24 monthly archive labels and a documented two-trigger CSAT3 output delay. Its conditional native-cutoff cap is zero when that delay applies. [WFIP2 and Hohes Holz audit](R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md)
+1. 🟠 [Next] **Verify an original-ID source-to-receiver join for an independent task.** Prioritize published evidence of a native UTC tag, value and validity by cutoff, and covered first complete receipt before further file enumeration. Hold WFIP2 site 10, Hohes Holz and NEON HARV sonic until the deployed clocks and same-ID local receipt evidence can be verified. [Selection procedure](#independent-task-selection) · [Sonic receipt audit](R2_SONIC_SOURCE_RECEIPT_DECISION.md)
+2. 🟢 [Done] **Check the sonic acquisition paths and screen NEON HARV.** The WFIP2 conversion drops internal timestamps. EDDYMEAS documents bounded error logging. Neither establishes first complete receipt per original record. The HARV sonic product lists 24 development months. Its ideal calendar allows 366 fit dates and 1,052,620 cutoffs, with zero cutoffs on the monthly publication-only path. [Sonic receipt audit](R2_SONIC_SOURCE_RECEIPT_DECISION.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　WFIP2サイト10の30分原版16,427件を目録で確認した。欠落を反映した即時受信の上限は訓練259日・開発492,725件。公開目録の登録時刻を受信下限とする場合は102件。代替のHohes HolzのCSAT3は出力が2トリガー遅れ、元の観測締切に適用される場合は0件。独立課題の成立確認を優先し、元のUTC時刻・有効性・初回完全受信を原記録IDで照合できる現地台帳を探す。
+日本語　独立課題の成立確認を最優先とする。WFIP2とHohes Holzは原記録IDでの初回完全受信を確認できなかった。NEON HARVの塔上20 Hz風速は開発24か月の目録があり、即時受信の理想上限は訓練366日・開発1,052,620件で、月次公開のみの経路では0件。元のUTC時刻・締切時の有効性・初回完全受信を照合できる現地台帳を優先する。
 
-简体中文　WFIP2站点10的目录匹配16,427个原版30分钟文件。计入空缺后，即时接收的上限为259个拟合日和492,725条开发记录。若以公开目录的接收字段作为最早可用时间，上限为102条。替代候选Hohes Holz的CSAT3输出延迟两个触发周期，若适用于原观测截止点，则上限为零。优先确认独立任务，寻找可按原始ID关联UTC原时刻、截止时有效性与首次完整接收的现场台账。
+简体中文　优先确认独立任务。WFIP2和Hohes Holz仍无法按原始ID核实首次完整接收。NEON HARV塔顶20 Hz风速的目录包含24个开发月，立即接收的理想上限为366个拟合日及1,052,620条开发记录，仅通过月度发布时上限为零。优先寻找可关联UTC原时刻、截止时有效性与首次完整接收的现场台账。
 
 ## Current progress
 
@@ -51,6 +51,8 @@ Continue CPU-first local temporal learning. The highest-value research question 
 ### Parallel paths to an independent task
 
 **Public sources.** The public WFIP2 guest inventory establishes 30-minute original-tier labels before July 10, 2016. The 259-date metadata ceiling leaves 180 eligible fit dates unresolved. The documented serial-to-radio path lacks a dated deployment, UTC sample phase, cutoff validity and receiver crosswalk. Hohes Holz's 24 monthly labels and 20 Hz nominal grid leave room in the ideal calendar. The calendar-day descriptions, sample-to-output timing and local complete receipt evidence still need verification. [WFIP2 and Hohes Holz audit](R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md)
+
+NEON HARV has 24 released development-month labels for its separate 20 Hz tower sonic candidate. The network specification describes receiver-side serial decoding and diagnostics. Site-specific device continuity, cutoff validity and a covered same-ID journal remain open. The monthly release path misses the fixed delivery deadline. [Sonic receipt audit](R2_SONIC_SOURCE_RECEIPT_DECISION.md#fixed-screening-result)
 
 Mycklemossen's replacement date, deployed CR6 clock and covered same-ID receive evidence remain open. Its UTC whole-object ceiling under immediate receipt is 1,046,865, with zero on the portal outcome path. [Mycklemossen follow-up](R2_MYCKLEMOSSEN_AND_WFIP2_Z10_RECEIPT_FOLLOWUP.md#mycklemossen-20242025)
 
@@ -131,6 +133,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 4. 🔴 [Later] Evaluate local repair with explicit constraints and a bounded stopping rule. [Evaluation design](#local-constraint-repair)
 5. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
 6. 🔴 [Later] Test whether recall survives clearing transient state and subsequent interference. [Paired recall diagnostic](#recall-after-clearing-short-term-state)
+7. 🔴 [Later] Test fixed sparse recurrent dynamics with a local readout, then evaluate relative phase as a separate branch-local learning signal if the recurrent comparison warrants it. [Evaluation design](#fixed-recurrent-dynamics-with-a-local-readout)
 
 ### Timing and delayed branch credit
 
@@ -143,6 +146,20 @@ Phase 33 already exercised local coincidence and structured branches on designed
 日本語　元時刻と稼働記録がそろい、無イベントと欠測を判別できる非同期系列を優先する。独立課題の成立後、固定時間窓の枝局所タグが遅延結果の信用割り当てに寄与するか、同じ時間情報を使うスカラー対照と検証する。
 
 简体中文　优先筛查保留原始事件时间和运行记录、可区分静默与缺测的异步序列。独立任务成立后，再用拥有相同时间信息的标量对照，检验固定时间窗的分支局部标签能否改善延迟信用分配。
+
+#### Fixed recurrent dynamics with a local readout
+
+🔴 [Later] Use the reservoir principle of fixed recurrent dynamics and a trainable readout as a design reference. After independent-task qualification and the registered delayed credit comparison, preregister a CPU-only sparse circuit with fixed recurrent weights and the existing branch-local count readout. Separate transient recurrent state from learned readout state. Freeze topology, seed, state budget, and reset and gap handling. Compare recurrence enabled and disabled with the same input projection, and include the strong current-state and bounded sufficient-history controls. Run same-role event-driven scalar counterparts with the same inputs, timing, resource limits and delayed-outcome rules. [Maass, Natschläger and Markram, 2002](https://pubmed.ncbi.nlm.nih.gov/12433288/) · [Local credit contract](R2_LOCAL_CREDIT_CONTRACT.md)
+
+Compare histories with different futures at the same exact current state and observable context. Report both-class support, delayed prediction error and history retention. Use independently implemented event-driven scalar counterparts for the enabled and disabled roles, with the same inputs, topology for that role, event ordering, resets, arithmetic order and causal visibility. Compare receipt-time predictions and committed readout states within each equivalent role before interpreting differences across roles. A gain reproduced by the scalar counterpart supports the shared dynamics. [Independent scalar evidence](SPARSE_ROUTE_MULTICYCLE_COMPARISON.md)
+
+Freeze the eligible receipt IDs, delivery order, number and roles of allocated update slots, and common readout rule before scoring. Give each arm the same observer fields, history availability, delayed outcomes, expiry and state budget. On each eligible delivery, use the prediction captured at receipt. Derive actual changed learning fields from the committed before/after values and log the original receipt ID, slot role and field. Require the same positive number of actual route updates and changed learning fields for each matched delivery, with identical counts for paired streams at every checkpoint. Counts of eligible proposals, repeated delivery, no-ops, aborted writes and transient recurrent changes are separate diagnostics. If saturation, missing state or differing writes break parity, record the mismatch and keep that registered comparison unresolved. No outcome-based rescheduling or padding is permitted. Keep recurrent weights fixed and separately account for fan-out, transient state, shared observation, pending receipts and expiry. On frozen evaluation streams, require zero learning writes in every arm. Preserve the existing thresholds, negative results and test seals. [Fixed-allocation precedent](SPARSE_ROUTE_FIXED_ALLOCATION_CONTRACT.md)
+
+If the comparison supports a contribution from recurrent state, preregister a separate test of an event-triggered relative-phase eligibility tag. Hold the readout and delivery rules fixed. Compare it with the fixed coincidence tag and a within-context phase permutation that preserves event timestamps and marginal phase frequencies. Keep phase state and decay bounded, count the cost of maintaining them, and report results for irregular timing separately when the development data support it. Delayed local error remains available under the branch-local contract.
+
+日本語　独立課題の成立確認と既定の遅延信用割り当て比較を優先する。その後、固定重みの疎な再帰回路と枝局所カウント読み出しを、再帰無効・現在状態のみ・十分な履歴を使う対照と比較する。再帰の有効・無効それぞれに独立実装のイベント駆動スカラー対照を置き、同じ受信情報・処理順・遅延結果・期限を適用する。配送ごとに確定した経路更新数と変更フィールド数を照合し、差異があれば未判定とする。評価区間は全方式で学習更新をゼロとする。再帰状態が寄与した場合に限り相対位相のタグを別途検証する。既存の閾値・負の結果・テスト封印を維持する。
+
+简体中文　优先确认独立任务成立并完成已登记的延迟信用分配比较。随后比较固定权重的稀疏循环回路与分支局部计数读出，并加入禁用循环、仅用当前状态和使用充分历史的对照。循环开启和关闭各配一个独立实现的事件驱动标量对照，统一接收信息、处理顺序、延迟结果与到期规则。按每次投递核对已提交的路径更新数与变化字段数，出现差异时保留未判定状态。冻结评估阶段各组学习更新为零。只有循环状态显示贡献后，才另行检验相对相位标签。保留现有阈值、负面结果和测试封存。
 
 ### History beyond shared context
 
