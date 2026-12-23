@@ -8,6 +8,7 @@ from .receipt_deadline import (
     MultiReceiverReceiptTiming,
     MultiReceiverRecordEvidence,
     NativeObservationEvidence,
+    ReceiverTimings,
     first_complete_receipt_across_receivers,
 )
 from .source_metadata_feasibility import positive_integer
@@ -69,6 +70,7 @@ def _status(checks: list[bool | None]) -> Status:
 
 def _receipt_evidence(
     records: tuple[NativeObservationEvidence | None, ...], cutoff: int, expiry: int,
+    receiver_details: dict[str, ReceiverTimings] | None,
 ) -> tuple[Status, dict[str, MultiReceiverReceiptTiming]]:
     series = None
     receipts = {}
@@ -91,10 +93,14 @@ def _receipt_evidence(
             raise ValueError("Native validity conflicts with a capture gap")
 
         deadline = expiry if position == HISTORY_SIZE else cutoff
+        by_receiver = {} if receiver_details is not None else None
         timing = first_complete_receipt_across_receivers(
             source.record_id, source.observation, deadline, captured=source.captured,
             receivers=source.receivers, receiver_roster_complete=source.receiver_roster_complete,
+            by_receiver=by_receiver,
         )
+        if receiver_details is not None and by_receiver is not None:
+            receiver_details[source.record_id] = by_receiver
         receipts[source.record_id] = timing
         status = timing.deadline_timing.receipt
         checks.extend((record.valid, source.captured, None if status == "unknown" else status == "on_time"))
@@ -111,6 +117,7 @@ def screen_history_credit(
     ticks_per_second: int = 1,
     previous_cutoff: int | None = None,
     credit_ids: tuple[str, ...] | None = None,
+    receiver_details: dict[str, ReceiverTimings] | None = None,
 ) -> WindowTiming:
     """Check a proposed cutoff, in exact UTC ticks, without reading values.
 
@@ -119,6 +126,7 @@ def screen_history_credit(
     identity including its continuity generation. Retries belong to copies.
     Omit previous_cutoff only for the first decision. Credit defaults to all
     eight originals. A proposed subset never changes the observer inputs.
+    An optional empty receiver_details map collects path timings by original ID.
     """
     scale = positive_integer(ticks_per_second)
     if type(history) is not tuple or len(history) != HISTORY_SIZE:
@@ -129,7 +137,7 @@ def screen_history_credit(
         raise ValueError("Expected an integer previous cutoff")
 
     expiry = cutoff + OUTCOME_EXPIRY * scale
-    availability, receipts = _receipt_evidence((*history, outcome), cutoff, expiry)
+    availability, receipts = _receipt_evidence((*history, outcome), cutoff, expiry, receiver_details)
     exact_outcome = None
     if outcome is not None:
         tag = outcome.receipt.observation

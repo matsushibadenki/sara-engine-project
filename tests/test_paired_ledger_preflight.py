@@ -251,9 +251,9 @@ def test_first_receipt_status_preserves_invalid_missing_and_unresolved_slots(evi
     assert missing.first_receipt_status == invalid.first_receipt_status == off_grid.first_receipt_status == "incompatible"
 
 
-def _run_cli(document):
+def _run_cli(document, *args):
     return subprocess.run(
-        [sys.executable, "-B", "-m", "scripts.eval.paired_ledger_screen"],
+        [sys.executable, "-B", "-m", "scripts.eval.paired_ledger_screen", *args],
         input=document, text=True, capture_output=True, check=False,
     )
 
@@ -319,6 +319,54 @@ def test_cli_refuses_duplicate_metadata_keys_and_non_metadata_fields(witness):
         run = _run_cli(document)
         assert run.returncode == 2
         assert run.stdout == ""
+
+
+def test_cli_explains_each_receiver_without_changing_window_verdicts(witness):
+    covered = {"series_id": SERIES, "ledger_coverage_spans": [[0, EXPIRY + 2]], "copies": []}
+    witness["receivers"].extend((
+        covered | {"receiver_id": "missing"},
+        covered | {"receiver_id": "uncovered", "ledger_clock_offset": [None, None]},
+        covered | {"receiver_id": "relay", "receipt_clock_offset": [1, 1], "copies": [
+            copy(HISTORY[-1], "forwarded", CUTOFF)._asdict(),
+            copy(OUTCOME, "forwarded", EXPIRY)._asdict(),
+        ]},
+    ))
+    document = json.dumps(witness)
+    ordinary = _run_cli(document)
+    explained = _run_cli(document, "--explain-receivers")
+    assert ordinary.returncode == explained.returncode == 0, (ordinary.stderr, explained.stderr)
+    report = json.loads(explained.stdout)
+    details = report.pop("receiver_evidence")
+    assert report == json.loads(ordinary.stdout)
+    assert report["timing_status"] == "compatible"
+    assert report["first_receipt_status"] == "unknown"
+    assert details["roster_complete"] is True
+    assert tuple(details["by_original"]) == (*HISTORY, OUTCOME)
+
+    for original, deadline, observation in ((HISTORY[-1], CUTOFF, CUTOFF), (OUTCOME, EXPIRY, CUTOFF + 300_000)):
+        assert details["by_original"][original] == {
+            "local": {"deadline_status": "on_time", "first_bounds": [deadline, deadline], "first_copy_id": "first"},
+            "missing": {"deadline_status": "missing", "first_bounds": [EXPIRY + 2, None], "first_copy_id": None},
+            "uncovered": {"deadline_status": "unknown", "first_bounds": [observation, None], "first_copy_id": None},
+            "relay": {"deadline_status": "late", "first_bounds": [deadline + 1, deadline + 1],
+                      "first_copy_id": "forwarded"},
+        }
+
+
+@pytest.mark.parametrize("resolved", [False, True])
+def test_cli_explains_only_joined_originals_with_incomplete_roster(witness, resolved):
+    witness["receiver_roster_complete"] = False
+    witness["source"] = witness["source"][-1:] if resolved else []
+    run = _run_cli(json.dumps(witness), "--explain-receivers")
+    assert run.returncode == 0, run.stderr
+    report = json.loads(run.stdout)
+    expected = {OUTCOME: {"local": {
+        "deadline_status": "on_time", "first_bounds": [EXPIRY, EXPIRY], "first_copy_id": "first",
+    }}} if resolved else {}
+    assert report["first_receipt_status"] == "unknown"
+    assert report["receiver_evidence"] == {"roster_complete": False, "by_original": expected}
+    if resolved:
+        assert report["receipts"][OUTCOME]["first_copy"] is None
 
 
 def test_grid_derives_ids_from_tags_and_preserves_receipt_timing(evidence):

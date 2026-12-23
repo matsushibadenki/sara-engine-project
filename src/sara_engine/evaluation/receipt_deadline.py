@@ -43,6 +43,9 @@ class FirstCompleteReceiptTiming(NamedTuple):
     first_copy_id: str | None
 
 
+ReceiverTimings = dict[str, FirstCompleteReceiptTiming]
+
+
 class ReceiverReceiptEvidence(NamedTuple):
     """Same-record copies and covered receipt ticks on one eligible path."""
 
@@ -370,6 +373,7 @@ def first_complete_receipt_across_receivers(
     captured: bool | None,
     receivers: Iterable[ReceiverReceiptEvidence],
     receiver_roster_complete: bool,
+    by_receiver: ReceiverTimings | None = None,
 ) -> MultiReceiverReceiptTiming:
     """Check alternative paths for the first complete copy of a native record.
 
@@ -380,6 +384,7 @@ def first_complete_receipt_across_receivers(
     first_complete_receipt_timing. IDs resolve to (receiver ID, copy ID).
     A known complete copy can prove timeliness without an exhaustive roster,
     but establishing the first copy also requires precedence on every path.
+    If supplied, by_receiver receives the timing used for each listed path.
     """
     if type(receiver_roster_complete) is not bool:
         raise ValueError("Expected boolean receiver roster evidence")
@@ -398,6 +403,8 @@ def first_complete_receipt_across_receivers(
         )
     if not timings:
         raise ValueError("Expected at least one eligible receiver")
+    if by_receiver is not None:
+        by_receiver.update(timings)
 
     statuses = {timing.deadline_timing.receipt for timing in timings.values()}
     if not receiver_roster_complete:

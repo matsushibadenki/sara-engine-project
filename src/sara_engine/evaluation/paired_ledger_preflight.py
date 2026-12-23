@@ -19,6 +19,7 @@ from .receipt_deadline import (
     ReceiptBounds,
     ReceiptCopyEvidence,
     ReceiverReceiptEvidence,
+    ReceiverTimings,
     _utc_ledger_coverage,
     _validate_time_bounds,
     _validated_clock_offset,
@@ -233,6 +234,7 @@ def _screen_originals(
     split_stop: int,
     ticks_per_second: int,
     previous_cutoff: int | None,
+    receiver_details: dict[str, ReceiverTimings] | None = None,
 ) -> PairedLedgerTiming:
     joined = []
     missing, receipt_only, unresolved_utc, invalid = [], [], [], []
@@ -260,6 +262,7 @@ def _screen_originals(
     window = screen_history_credit(
         tuple(joined[:-1]), joined[-1], cutoff=cutoff, split_start=split_start, split_stop=split_stop,
         ticks_per_second=ticks_per_second, previous_cutoff=previous_cutoff,
+        receiver_details=receiver_details,
     )
     return PairedLedgerTiming(window, tuple(missing), tuple(receipt_only), tuple(unresolved_utc), tuple(invalid))
 
@@ -317,6 +320,7 @@ def screen_regular_ledger_window(
     source_journal_coverage: Iterable[tuple[int, int]] = (),
     ticks_per_second: int = 1,
     previous_cutoff: int | None = None,
+    receiver_details: dict[str, ReceiverTimings] | None = None,
 ) -> RegularLedgerTiming:
     """Derive the consecutive history and exact outcome from one native grid.
 
@@ -329,6 +333,8 @@ def screen_regular_ledger_window(
     identified originals. Unknown slots retain their position and deadline role.
     For a compatible grid, validate receiver rows and check contradictions
     by original ID even when no original can be assigned to a required tag.
+    An optional empty receiver_details map collects path timings for the
+    source originals evaluated by the paired check.
     """
     if not _valid_id(series_id):
         raise ValueError("Expected a nonempty series and generation ID")
@@ -375,5 +381,6 @@ def screen_regular_ledger_window(
         series_id, ids, sources, receipt_rows,
         receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
         split_stop=split_stop, ticks_per_second=scale, previous_cutoff=previous_cutoff,
+        receiver_details=receiver_details,
     )
     return RegularLedgerTiming(True, slots, paired)

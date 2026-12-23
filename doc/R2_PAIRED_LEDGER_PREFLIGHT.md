@@ -143,3 +143,15 @@ The regression used a synthetic original with a certified capture gap and an unc
 日本語　UTC時刻を確定できない場合でも、同じ原記録IDで観測側が取得なしと記録し、受信側にコピーがある場合は入力を拒否する。照合できた原記録がゼロでも、受信ID・コピーID・時計の境界・網羅区間を検証する。証拠が不足するだけの場合は未確定のまま扱う。
 
 简体中文　即使UTC时刻未确定，当观测台账确认未采集而接收台账存在同一原始记录ID的副本时，也拒绝输入。即使没有匹配到任何原始记录，也检查接收端标识、副本标识、时钟界限和覆盖区间。证据不足时保留未知判定。
+
+### Explain each listed receiver
+
+🟢 [Done] Add `--explain-receivers` to include `receiver_evidence` in the JSON report. Its `roster_complete` field records the witness declaration. `by_original` maps each evaluated original ID to the listed receiver IDs and their `deadline_status`, UTC `first_bounds` and receiver-local `first_copy_id`. The report reuses the path checks from the aggregate verdict. History paths use the cutoff, and outcome paths use the expiry. A null upper bound leaves receipt existence unconfirmed. A null local copy ID leaves the path's first copy unresolved. An original without a resolved source slot has no path entry.
+
+In a synthetic 30-second witness, the local copy completes on time, a covered ledger has no copy, another path has unresolved coverage, and a relay's copy completes one tick late after clock alignment. The detailed report exposes all four statuses for the current original and the outcome. The aggregate timing passes and first-copy attribution remains unknown. A second witness shows that a known local first copy with an incomplete roster does not establish the first path across receivers. With no resolved slots the path map is empty. The default JSON, timing rules, development support requirements, historical negative results and test seals are preserved.
+
+The eight recorded CEBR and PTBB metadata windows produce the same unknown verdicts and nine unresolved slots in both report modes. Their receiver detail maps are empty because no original was joined. [Recorded window definitions](R2_CEBR_AND_PTBB_RECEIPT_FOLLOWUP.md)
+
+日本語　`--explain-receivers` で、照合済みの原記録IDごとに各経路の締切判定、初回完全受信のUTC境界、経路内の初回コピーを確認できる。期限内・期限超過・欠落・未確定を合成台帳で検証した。入力が申告する経路一覧の完全性も示し、全経路での初回特定は従来の基準で判定する。
+
+简体中文　`--explain-receivers` 按已关联的原始记录ID显示各接收路径的截止判定、首次完整接收的UTC界限和该路径的首个副本。使用合成台账验证了按期、逾期、缺失和未知四种状态。报告同时显示输入声明的路径清单完整性，跨路径的首次接收仍按原有标准判定。
