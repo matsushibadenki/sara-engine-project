@@ -6,28 +6,34 @@
   <img src="doc/images/logo_SARA.png" width="180" alt="SARA Engine logo">
 </p>
 
-SARA Engine studies how a system running on ordinary CPUs can learn from sparse events when feedback arrives later. The same current sensor state can have different future outcomes depending on what happened just before it. SARA gives researchers a way to test whether timing and local memory help distinguish those outcomes, and to compare them with models that process the same events without spikes.
+SARA Engine is a CPU-first research engine for learning from sparse events and delayed feedback. It tests whether local memory can distinguish different futures when the current sensor state and context are identical.
 
-SARA stands for **Spiking Architecture for Reasoning and Adaptation**. This research prototype uses sparse event processing, bounded local state, and local updates. Its runtime learning works without global gradient backpropagation or a GPU. The research tools record evaluation conditions and support deterministic replay.
+SARA stands for **Spiking Architecture for Reasoning and Adaptation**. Runtime learning uses local updates and requires neither a GPU nor global gradient backpropagation.
 
-## Project assessment
+- **Available today.** Bounded local updates, deterministic fixture replay and crash recovery for atomic nine-route updates. An independent scalar implementation matched 700 receipts and 6,291 changed writes on a synthetic comparison. [Replay evidence](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [Durability](doc/SPARSE_ROUTE_DURABLE_COMMIT.md)
+- **Open claims.** Spike-specific prediction gains and physical energy savings remain unverified. On HH103, the history model achieved 59.98% balanced accuracy and the current-state control achieved 62.54% at equal changed-write counts. [HH103 comparison](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Research evidence and limitations](doc/README_RESEARCH_HISTORY.md)
+- **Next research step.** Qualify an independent source first, then test branch-local delayed credit against strong current-state and sufficient-history scalar controls, with eligibility ablations and matched actual writes. [Roadmap](doc/ROADMAP.md#priorities)
 
-SARA is a reproducible CPU-first research platform for local learning with delayed feedback. The main open question is whether branch-local memory improves prediction on a fresh independent task where the same current state and context can lead to different outcomes.
+## Verify a saved result
 
-- **Implementation.** In a bounded synthetic comparison, an independent implementation of the same equations matched 700 receipts and 6,291 actual local updates. SQLite commits the nine route updates together with receipt consumption, with duplicate delivery and restart recovery verified in isolation. Autobot's four screens recover when new metrics arrive after restart. The independent HTTPS publisher pilot is pending. [Comparison and replay](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [Durable processing](doc/SPARSE_ROUTE_DURABLE_COMMIT.md) · [Autobot](bot/ROADMAP.md) · [Pilot](doc/ROADMAP_NEXT_READINESS.md#independent-https-publisher-pilot)
-- **Research evidence.** Adding temporal state raised synthetic accuracy from 70.8% to 90.0%. Adding a refractory mechanism kept it at 90.0%. On the independent HH103 household stream, the joint history readout reached 59.98% balanced accuracy and the current-state control reached 62.54%, with 56,028 changed writes per arm. Cardington met the day and arrival requirements but lacked enough opposing histories and outcomes at the same current state. Spike-specific prediction gains and physical energy savings remain unverified. [Synthetic ablation](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 comparison](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington audit](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
-- **Priority.** Qualify a fresh independent task first. Require original cutoff-time values and validity, first complete receipt, separate records of observation and transmission gaps, and adequate support in development. Then compare branch-local delayed credit against strong current-state, sufficient-history and event-driven scalar controls with matched actual updates and a sealed test split. Additional resource measurement is pending independent usefulness and causal evidence. [Roadmap](doc/ROADMAP.md) · [Research decision](doc/R2_MECHANISM_DECISION_GATE.md)
+After cloning, run this read-only check from the repository root. It requires Python's standard library.
 
-**Independent task progress.** The public WFIP2 site-10 original catalogue lists 16,427 development files. Accounting for catalogue gaps gives an ideal ceiling of 259 fit dates and 492,725 cutoffs. The conditional ceiling using only listed archive copies and their catalogue receipt times is 102. The independent Hohes Holz 49 m site lists 24 monthly archives and has a conditional zero current cap from the CSAT3 output delay. Local first receipt and cutoff validity still need verification before testing both classes and contrasting histories. [WFIP2 and Hohes Holz audit](doc/R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md) · [Next decisions](doc/ROADMAP.md#priorities) · [Field design](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [Ledger preflight](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+```sh
+PYTHONPATH=src:. python3 -B -m scripts.eval.check_roadmap_gates
+```
+
+The check verifies four saved gate decisions. Use Python 3.12 or 3.14 for the offline compatibility checks. Checkpoint prediction replay uses its registered Python 3.10 environment. [Replay scope and Python versions](doc/TOOLS.md#verify-the-saved-research-gates)
 
 ## Getting started
 
-The integrated build requires Python 3.10 or newer and a Rust toolchain. The commands below install the engine and show the chat CLI options.
+The integrated build also needs a Rust toolchain. Create a virtual environment to install the engine and view the chat CLI options.
 
 ```sh
 git clone https://github.com/matsushibadenki/sara-engine-project.git
 cd sara-engine-project
-python3 -m pip install -e .
+python3 -m venv workspace/.venv
+. workspace/.venv/bin/activate
+python -m pip install -e .
 sara-chat --help
 ```
 
@@ -37,6 +43,7 @@ For a local chat session, pass a saved SARA memory model with `sara-chat --model
 
 - [Documentation hub](doc/SARA-Engine_Documentation_Hub.md) for architecture, research, and development guides.
 - [Tools and evaluation commands](doc/TOOLS.md) for running and reproducing experiments.
+- [Autobot operations roadmap](bot/ROADMAP.md) for dashboard verification and pilot status.
 - [Roadmap history](doc/ROADMAP_HISTORY.md) and [research overview archive](doc/README_RESEARCH_HISTORY.md) for earlier experiments and design decisions.
 
 The [repository instructions](AGENTS.md) define the managed paths for data, working files, and model artifacts.

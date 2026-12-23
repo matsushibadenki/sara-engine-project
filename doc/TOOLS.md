@@ -4,6 +4,22 @@ This document lists the active command surface. Older broad tool descriptions ha
 
 Run commands from the repository root unless a script says otherwise.
 
+## Verify the saved research gates
+
+Check the documented gate states against four retained evidence records from a fresh checkout. The command uses Python's standard library and reads only the bounded gate manifest, its evidence and the linked roadmap files. It can run before building the Rust extension or installing the package.
+
+```sh
+PYTHONPATH=src:. python3 -B -m scripts.eval.check_roadmap_gates
+```
+
+Expected output is `Four selected roadmap gates consistent; runtime authorization remains false`. The [offline research CI](../.github/workflows/research-checks.yml) runs source, arithmetic and decision fixtures on a Python 3.10.22 baseline and on maintained Python 3.12 and 3.14. For v1 checkpoint prediction reproduction, use the checkpoint's registered Python 3.10 boundary and the original version pins where specified. Earlier testing with Python 3.14.7 changed both prediction digests. [Pinned environment history](README_RESEARCH_HISTORY.md#installation) · [Checkpoint evidence](EVENT_STREAM_ENGINE.md) · [CPython support status](https://devguide.python.org/versions/)
+
+During matrix verification, all 997 offline tests and the gate check passed locally on Python 3.10.22, 3.12.16 and 3.14.10.
+
+日本語　上のコマンドは保存済みの判定を読み取り専用で照合する。CIではPython 3.10.22・3.12・3.14で同じ既存フィクスチャを検査する。保存済みv1の予測再現には登録済みの3.10環境を使う。
+
+简体中文　上述命令以只读方式核对已保存的判定。CI在Python 3.10.22、3.12和3.14上运行同一批现有测试样例。复现已保存的v1预测仍使用已登记的3.10环境。
+
 ## Independent source screening
 
 Use the offline manifest CLI to test the calendar capacity of a single series. This synthetic example grants 180 fit days, 90 confirmation days and immediate receipt on an exact five-minute grid. Times are integer UTC seconds in half-open ranges. The sealed interval starts exactly at the end of confirmation.

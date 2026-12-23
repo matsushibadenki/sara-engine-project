@@ -6,28 +6,34 @@
   <img src="doc/images/logo_SARA.png" width="180" alt="SARA Engineのロゴ">
 </p>
 
-SARA Engineは、一般的なCPUで動くシステムが、まばらに届くイベントと遅れて返る結果からどう学べるかを研究するエンジンです。たとえば、センサーの現在値が同じでも、直前の経過によってその後の結果は変わり得ます。SARAでは、イベントの時刻と局所記憶がその違いの識別に役立つかを、同じ入力を扱う非スパイクモデルと比較できます。
+SARA Engineは、まばらなイベントと遅延結果からCPUで学ぶ研究エンジンです。センサーの現在状態と文脈が同じときに、局所記憶がその後の異なる結果を識別できるかを検証します。
 
-SARAは英語の **Spiking Architecture for Reasoning and Adaptation** の略です。疎なイベント処理、上限のある局所状態、局所更新を使う研究用プロトタイプです。実行時の学習は全体への勾配逆伝播やGPUを必要とせず、評価条件を記録して決定論的に再現できます。
+SARAは **Spiking Architecture for Reasoning and Adaptation** の略です。実行時の学習は局所更新で行い、GPUや全体への誤差逆伝播を必要としません。
 
-## プロジェクトの総評
+- **確認済み。** 上限のある局所更新、固定データの決定論的リプレイ、9経路の一括更新と中断後の復旧を検証済みです。合成比較では、独立スカラー実装と受信700件・実更新6,291回が一致しました。 [リプレイの証跡](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [永続化](doc/SPARSE_ROUTE_DURABLE_COMMIT.md)
+- **未証明。** スパイク固有の予測効果と物理的な省エネルギー性は未確認です。HH103では実更新回数を揃えた比較で、履歴モデルのバランス精度は59.98%、現在状態対照は62.54%でした。 [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [研究結果と限界](doc/README_RESEARCH_HISTORY.md)
+- **次の研究課題。** 独立データ源の成立確認を最優先にします。その後、枝局所の遅延結果の割り当てを、強い現在状態対照・十分な履歴を持つスカラー対照・適格性トレースを操作した対照と、実更新回数を揃えて比較します。 [ロードマップ](doc/ROADMAP.md#priorities)
 
-SARAは、遅延結果からの局所学習をCPUで再現可能に検証する研究基盤です。研究の中心は、同じ現在状態・文脈でも未来が異なる新しい独立課題で、枝ごとの局所記憶が予測を改善するかです。
+## 保存済みの結果を確認する
 
-- **実装の到達点。** 合成比較では、同じ式の独立実装と受信700件、実際の局所更新6,291回が一致しました。SQLiteは9経路の更新と受信IDの消費を一括確定し、重複配送と再起動後の復旧を隔離環境で検証済みです。Autobotの4画面は再起動後に新しいメトリクスへ自動で切り替わります。独立公開者との実HTTPSパイロットは保留中です。 [比較とリプレイ](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [永続化](doc/SPARSE_ROUTE_DURABLE_COMMIT.md) · [Autobot](bot/ROADMAP.md) · [パイロット](doc/ROADMAP_NEXT_READINESS.md#independent-https-publisher-pilot)
-- **研究結果。** 合成課題では時間状態を加えると精度が70.8%から90.0%に上がり、不応期を加えた条件も90.0%でした。独立した世帯HH103では、各群56,028回の実更新を揃えた比較で、履歴を使う読み出しのバランス精度は59.98%、現在状態の対照は62.54%でした。Cardingtonは日数と件数を満たしましたが、同じ現在状態で履歴と結果が異なる事例の支持が不足しました。スパイク固有の予測効果と実測での省エネルギー性は未確認です。 [合成実験](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103比較](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington監査](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
-- **今後の優先順位。** 独立課題の成立確認を最優先とします。元の締切時点の値と有効性、初回の完全受信、観測欠測と転送中断を区別できる記録、開発期間の支持を確認します。成立後は、強い現在状態対照、十分な履歴を持つ対照、イベント駆動スカラー対照を使い、実更新回数を揃えて枝への遅延結果の割り当てを検証します。テスト期間を封印し、独立課題での有用性と因果効果を確認するまで追加資源計測を保留します。 [ロードマップ](doc/ROADMAP.md) · [研究上の判定](doc/R2_MECHANISM_DECISION_GATE.md)
+クローン後、リポジトリのルートで次の読み取り専用コマンドを実行できます。Pythonの標準ライブラリだけを使います。
 
-**独立課題の進捗。** WFIP2サイト10では開発期間の30分原版16,427件を目録で確認しました。欠落を反映した即時受信の上限は訓練259日・開発492,725件です。目録の受信時刻を最早利用時刻とする公開経路の条件付き上限は102件です。別候補のHohes Holz 49 mは24か月の目録を確認しましたが、CSAT3の出力遅延が元の観測締切に適用される場合は0件です。現地受信、有効性、両クラスと対照履歴は引き続き検証が必要です。 [WFIP2・Hohes Holz監査](doc/R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md) · [次の判断](doc/ROADMAP.md#priorities) · [現場収集の設計](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台帳照合の事前判定](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+```sh
+PYTHONPATH=src:. python3 -B -m scripts.eval.check_roadmap_gates
+```
+
+保存済みの判定4件を照合します。オフライン互換性検査にはPython 3.12または3.14を使えます。保存済みチェックポイントの予測再現には登録済みのPython 3.10環境を使います。 [検証範囲とPythonのバージョン](doc/TOOLS.md#verify-the-saved-research-gates)
 
 ## はじめに
 
-統合ビルドにはPython 3.10以上とRustのツールチェーンが必要です。以下のコマンドでエンジンをインストールし、チャットCLIの使い方を確認できます。
+統合ビルドにはRustのツールチェーンも必要です。仮想環境を作成してエンジンをインストールすると、チャットCLIの使い方を確認できます。
 
 ```sh
 git clone https://github.com/matsushibadenki/sara-engine-project.git
 cd sara-engine-project
-python3 -m pip install -e .
+python3 -m venv workspace/.venv
+. workspace/.venv/bin/activate
+python -m pip install -e .
 sara-chat --help
 ```
 
@@ -37,6 +43,7 @@ sara-chat --help
 
 - [ドキュメント一覧](doc/SARA-Engine_Documentation_Hub.md)でアーキテクチャ、研究、開発の資料を確認できます。
 - [ツールと評価コマンド](doc/TOOLS.md)に実験の実行・再現方法があります。
+- [Autobotの運用ロードマップ](bot/ROADMAP.md)に画面の検証とパイロットの進捗を記載しています。
 - [ロードマップの履歴](doc/ROADMAP_HISTORY.md)と[研究概要のアーカイブ](doc/README_RESEARCH_HISTORY.md)に過去の実験や設計判断を残しています。
 
 データ、作業ファイル、モデルの保存先は[リポジトリの作業ルール](AGENTS.md)で定めています。

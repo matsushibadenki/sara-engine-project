@@ -6,28 +6,34 @@
   <img src="doc/images/logo_SARA.png" width="180" alt="SARA Engine 标志">
 </p>
 
-SARA Engine 研究运行在普通 CPU 上的系统，如何从稀疏到达的事件和延迟反馈中学习。即使传感器的当前状态相同，近期历史不同也可能导致不同的后续结果。研究人员可以借助 SARA 检验事件时间和局部记忆是否有助于区分这些结果，并与处理相同输入的非脉冲模型进行比较。
+SARA Engine 是一个在 CPU 上从稀疏事件和延迟反馈中学习的研究引擎。它用于检验在传感器当前状态与上下文相同时，局部记忆能否区分不同的未来结果。
 
-SARA 是 **Spiking Architecture for Reasoning and Adaptation** 的缩写。这个研究原型采用稀疏事件处理、有界局部状态与局部更新。运行时学习无需全局梯度反向传播或 GPU，评估条件可记录，实验可确定性重放。
+SARA 是 **Spiking Architecture for Reasoning and Adaptation** 的缩写。运行时学习采用局部更新，无需 GPU 或全局梯度反向传播。
 
-## 项目总体评估
+- **已验证。** 支持有界局部更新、固定样例的确定性重放，以及九条路径原子更新后的中断恢复。在合成对比中，独立标量实现与 SARA 的700条接收记录和6,291次实际更新完全一致。 [重放证据](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [持久化处理](doc/SPARSE_ROUTE_DURABLE_COMMIT.md)
+- **待验证。** 脉冲机制特有的预测收益和实际节能效果仍待验证。在HH103上，各组实际写入次数相同，历史模型的平衡准确率为59.98%，当前状态对照为62.54%。 [HH103对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [研究结果与局限](doc/README_RESEARCH_HISTORY.md)
+- **下一项研究。** 优先确认独立数据源满足条件，再将分支局部延迟信用分配与强当前状态对照、充分历史标量对照和资格迹消融进行比较，并匹配实际更新次数。 [路线图](doc/ROADMAP.md#priorities)
 
-SARA 是一个以 CPU 为主、可复现的研究平台，用于检验延迟反馈下的局部学习。主要问题是，在当前状态和上下文相同、未来结果可能不同的新独立任务中，分支局部记忆能否提高预测表现。
+## 核对已保存的结果
 
-- **实现进展。** 在范围有限的合成对比中，使用相同方程的独立实现与 SARA 的 700 条接收记录和 6,291 次实际局部更新完全一致。SQLite 将九条路径的状态更新与接收 ID 的消费一并提交，重复投递和重启恢复已在隔离环境中验证。Autobot 的四个页面可在重启后自动切换到新指标。与独立发布方的真实 HTTPS 试点仍待进行。 [对比与重放](doc/SPARSE_ROUTE_MULTICYCLE_COMPARISON.md) · [持久化处理](doc/SPARSE_ROUTE_DURABLE_COMMIT.md) · [Autobot](bot/ROADMAP.md) · [试点](doc/ROADMAP_NEXT_READINESS.md#independent-https-publisher-pilot)
-- **研究结果。** 在合成任务中，引入时间状态使准确率从 70.8% 提升到 90.0%，加入不应期后仍为 90.0%。在独立家庭 HH103 的事件流中，各组均执行 56,028 次实际状态写入，使用联合历史的读出平衡准确率为 59.98%，当前状态对照为 62.54%。Cardington 达到了天数和条数要求，但在相同当前状态下可比较不同历史和结果的样本不足。脉冲机制特有的预测收益和实际节能效果仍待验证。 [合成消融](doc/EVENT_UNIT_CAUSAL_ISOLATION.md#factorial-v2-result--2026-09-16) · [HH103 对比](doc/R2_CASAS_180_DAY_COMPARISON.md) · [Cardington 审计](doc/R2_CARDINGTON_SUPPORT_AUDIT.md)
-- **研究优先级。** 首先确认新的独立任务满足条件。核实原截止时刻的值与有效性、首次完整接收、可区分观测缺测和传输中断的记录，以及开发期样本支持。随后在匹配实际更新次数、封存测试时段的条件下，将分支局部延迟信用分配与强当前状态对照、具备充分历史的对照和事件驱动标量对照进行比较。追加资源测量需等待独立任务上的有效性和因果证据。 [路线图](doc/ROADMAP.md) · [研究判定](doc/R2_MECHANISM_DECISION_GATE.md)
+克隆仓库后，在根目录执行以下只读命令。命令只依赖 Python 标准库。
 
-**独立任务进展。** WFIP2站点10的开发期目录匹配了16,427个30分钟原版文件。计入目录空缺后，即时接收的上限为259个拟合日和492,725条开发记录。若仅使用已列档案且以目录接收时间为最早可用时间，上限为102条。另一独立候选Hohes Holz 49 m匹配24个月目录。若CSAT3输出延迟适用于原观测截止点，上限为零。现场首次接收、截止时有效性、两类样本及对照历史仍待核实。 [WFIP2和Hohes Holz核查](doc/R2_WFIP2_Z10_AND_HOHES_HOLZ_RECEIPT_FOLLOWUP.md) · [下一步决策](doc/ROADMAP.md#priorities) · [现场采集设计](doc/R2_INDEPENDENT_FIELD_COLLECTION_DESIGN.md) · [台账预检](doc/R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
+```sh
+PYTHONPATH=src:. python3 -B -m scripts.eval.check_roadmap_gates
+```
+
+此命令核对四项已保存的判定。离线兼容性检查可使用 Python 3.12 或 3.14。复现已保存检查点的预测仍使用登记的 Python 3.10 环境。 [验证范围与Python版本](doc/TOOLS.md#verify-the-saved-research-gates)
 
 ## 快速开始
 
-集成构建需要 Python 3.10 或以上版本以及 Rust 工具链。以下命令可安装引擎并查看聊天命令行工具的用法。
+集成构建还需要 Rust 工具链。创建虚拟环境并安装引擎后，即可查看聊天命令行工具的用法。
 
 ```sh
 git clone https://github.com/matsushibadenki/sara-engine-project.git
 cd sara-engine-project
-python3 -m pip install -e .
+python3 -m venv workspace/.venv
+. workspace/.venv/bin/activate
+python -m pip install -e .
 sara-chat --help
 ```
 
@@ -37,6 +43,7 @@ sara-chat --help
 
 - [文档中心](doc/SARA-Engine_Documentation_Hub.md)汇集架构、研究和开发指南。
 - [工具与评估命令](doc/TOOLS.md)说明如何运行和复现实验。
+- [Autobot 运维路线图](bot/ROADMAP.md)记录仪表板验证和试点进展。
 - [路线图历史](doc/ROADMAP_HISTORY.md)和[研究概述归档](doc/README_RESEARCH_HISTORY.md)保留以往实验和设计决策。
 
 数据、工作文件和模型的存放位置见[仓库工作规则](AGENTS.md)。
