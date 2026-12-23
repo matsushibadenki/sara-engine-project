@@ -127,7 +127,10 @@ def _source_by_id(
 def _receiver_rows(
     ledgers: Iterable[ReceiverLedger],
     series_id: str,
+    sources: dict[str, SourceEpoch],
     selected: set[str],
+    *,
+    allow_empty: bool = False,
 ) -> dict[str, list[ReceiverReceiptEvidence]]:
     result = {key: [] for key in selected}
     paths = set()
@@ -156,6 +159,12 @@ def _receiver_rows(
             copy_keys.add(key)
             _check_bounds(copy.value_bounds, "value availability")
             _check_bounds(copy.validity_bounds, "validity availability")
+            source = sources.get(copy.record_id)
+            if source is not None and source.captured is False:
+                raise ValueError(
+                    f"Receipt evidence on {receiver.receiver_id!r} conflicts with a certified observation gap "
+                    f"for original {copy.record_id!r}"
+                )
             if copy.record_id in selected:
                 by_original[copy.record_id].append(copy)
 
@@ -163,7 +172,7 @@ def _receiver_rows(
             result[key].append(receiver._replace(
                 copies=tuple(by_original.get(key, ())), ledger_coverage_spans=coverage,
             ))
-    if not paths:
+    if not paths and not allow_empty:
         raise ValueError("Expected at least one eligible receiver ledger")
     return result
 
@@ -202,8 +211,11 @@ def screen_paired_ledgers(
     if type(receiver_roster_complete) is not bool:
         raise ValueError("Expected boolean receiver roster evidence")
 
+    selected = set(originals)
+    sources = _source_by_id(source, series_id, selected)
+    receipt_rows = _receiver_rows(receivers, series_id, sources, selected)
     return _screen_originals(
-        series_id, originals, _source_by_id(source, series_id, set(originals)), receivers,
+        series_id, originals, sources, receipt_rows,
         receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
         split_stop=split_stop, ticks_per_second=ticks_per_second, previous_cutoff=previous_cutoff,
     )
@@ -213,7 +225,7 @@ def _screen_originals(
     series_id: str,
     originals: tuple[str | None, ...],
     sources: dict[str, SourceEpoch],
-    receivers: Iterable[ReceiverLedger],
+    receipts: dict[str, list[ReceiverReceiptEvidence]],
     *,
     receiver_roster_complete: bool,
     cutoff: int,
@@ -222,7 +234,6 @@ def _screen_originals(
     ticks_per_second: int,
     previous_cutoff: int | None,
 ) -> PairedLedgerTiming:
-    receipts = _receiver_rows(receivers, series_id, {key for key in originals if key is not None})
     joined = []
     missing, receipt_only, unresolved_utc, invalid = [], [], [], []
     for key in originals:
@@ -230,15 +241,12 @@ def _screen_originals(
             joined.append(None)
             continue
         row = sources.get(key)
-        has_copy = any(path.copies for path in receipts[key])
         if row is None:
             missing.append(key)
-            if has_copy:
+            if any(path.copies for path in receipts[key]):
                 receipt_only.append(key)
             joined.append(None)
             continue
-        if row.captured is False and has_copy:
-            raise ValueError("Receipt evidence conflicts with a certified observation gap")
         if row.captured is False or row.valid is False:
             invalid.append(key)
         start, stop = row.utc_bounds
@@ -319,6 +327,8 @@ def screen_regular_ledger_window(
     tags must lie inside both the grid and the development split. A receipt
     copy cannot supply a missing original tag. Inspect `paired` for the
     identified originals. Unknown slots retain their position and deadline role.
+    For a compatible grid, validate receiver rows and check contradictions
+    by original ID even when no original can be assigned to a required tag.
     """
     if not _valid_id(series_id):
         raise ValueError("Expected a nonempty series and generation ID")
@@ -356,15 +366,13 @@ def screen_regular_ledger_window(
     required = (*range(first, cutoff + 1, grid.period), outcome)
     slots = _regular_slots(sources, required, grid, coverage, split_start, split_stop)
     ids = tuple(slot.record_id for slot in slots)
-    if all(key is None for key in ids):
+    selected = {key for key in ids if key is not None}
+    receipt_rows = _receiver_rows(receivers, series_id, sources, selected, allow_empty=None in ids)
+    if not any(receipt_rows.values()):
         return RegularLedgerTiming(True, slots, None)
-    if None in ids:
-        receivers = tuple(receivers)
-        if not receivers:
-            return RegularLedgerTiming(True, slots, None)
 
     paired = _screen_originals(
-        series_id, ids, sources, receivers,
+        series_id, ids, sources, receipt_rows,
         receiver_roster_complete=receiver_roster_complete, cutoff=cutoff, split_start=split_start,
         split_stop=split_stop, ticks_per_second=scale, previous_cutoff=previous_cutoff,
     )

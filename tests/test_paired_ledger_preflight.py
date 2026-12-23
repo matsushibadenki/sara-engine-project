@@ -390,6 +390,35 @@ def test_grid_cannot_replace_an_invalid_history_epoch_with_an_older_one(evidence
     assert "older" not in result.paired.window.credit_ids_by_age
 
 
+@pytest.mark.parametrize("bounds", [(None, None), (390_000, 390_001), (390_001, 390_002)])
+@pytest.mark.parametrize("partial", [True, False])
+def test_grid_rejects_copy_of_certified_capture_gap_before_resolving_slots(evidence, bounds, partial):
+    source, copies = evidence
+    gap = source[0]._replace(utc_bounds=bounds, captured=False, valid=None)
+    rows = (gap, *source[1:]) if partial else (gap,)
+    with pytest.raises(ValueError, match="certified observation gap"):
+        check_grid(rows, (ledger("live", copies),))
+
+    # The same metadata with unresolved capture supplies no negative evidence.
+    result = check_grid((gap._replace(captured=None), *rows[1:]), (ledger("live", copies),))
+    assert result.status == result.first_receipt_status == "unknown"
+    assert result.slots[0] == (390_000, "unknown", None)
+
+
+def test_cli_validates_receivers_when_no_original_ids_are_resolved(witness):
+    receiver = witness["receivers"][0]
+    for receivers, expected_error in (
+        ([receiver, receiver], "Expected unique nonempty receiver IDs"),
+        ([receiver | {"ledger_coverage_spans": [[10, 10]]}], "ledger coverage span"),
+        ([receiver | {"receipt_clock_offset": [1, 0]}], "clock offset"),
+        ([receiver | {"copies": [receiver["copies"][0], receiver["copies"][0]]}], "Duplicate receipt copy"),
+    ):
+        run = _run_cli(json.dumps(witness | {"source": [], "receivers": receivers}))
+        assert run.returncode == 2
+        assert run.stdout == ""
+        assert expected_error in run.stderr
+
+
 def test_clock_bounds_can_neither_supply_a_tag_nor_hide_ambiguity(evidence):
     source, copies = evidence
     current = source[-2]

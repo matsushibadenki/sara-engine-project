@@ -133,3 +133,13 @@ The regression witness omits the oldest source entry and records validity for th
 日本語　締切内に受信できたかと、各原記録の初回完全受信を特定できたかを別々に報告する。一部の原記録が不明でも、照合済みの記録で期限超過や転送欠落が確定した場合は窓を不適合とする。未照合の記録は元の位置で未確定のまま表示する。開発期間の支持条件とテスト封印は維持する。
 
 简体中文　分别报告是否按期收到完整记录，以及是否能识别每条原始记录的首次完整接收。部分原始记录未知时，已关联记录若证实逾期或传输缺失，窗口仍判为不符合。未关联记录在原位置保留未知状态。维持开发期支持条件与测试封存。
+
+### Consistency before assigning UTC slots
+
+🟢 [Done] A paired ledger can establish an identity contradiction before it can establish an original observation's UTC tag. On a compatible grid, validate the supplied receiver IDs, copy IDs, clock bounds and coverage spans even when every required source slot is unresolved. If a source row certifies `captured=false` and the receiver lists a copy of that same original ID within the series and generation, reject the input. The CLI exits 2, names the original and receiver in the error, and emits no verdict.
+
+The regression used a synthetic original with a certified capture gap and an uncertain UTC tag. The old CLI returned `unknown` for that contradictory input and also accepted duplicate receiver IDs when the source list was empty. The corrected check rejects both. An original with unknown capture and a copy remains unresolved until its UTC tag is established. A valid empty witness still reports nine unknown slots. The geometry check still stops incompatible windows before evaluating the ledgers. Original timing, development support gates, earlier negative results and test seals are preserved.
+
+日本語　UTC時刻を確定できない場合でも、同じ原記録IDで観測側が取得なしと記録し、受信側にコピーがある場合は入力を拒否する。照合できた原記録がゼロでも、受信ID・コピーID・時計の境界・網羅区間を検証する。証拠が不足するだけの場合は未確定のまま扱う。
+
+简体中文　即使UTC时刻未确定，当观测台账确认未采集而接收台账存在同一原始记录ID的副本时，也拒绝输入。即使没有匹配到任何原始记录，也检查接收端标识、副本标识、时钟界限和覆盖区间。证据不足时保留未知判定。
