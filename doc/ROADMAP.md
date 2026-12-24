@@ -160,6 +160,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 7. 🔴 [Later] Test fixed sparse recurrent dynamics with a local readout, then evaluate relative phase as a separate branch-local learning signal if the recurrent comparison warrants it. [Evaluation design](#fixed-recurrent-dynamics-with-a-local-readout)
 8. 🔴 [Later] Test whether local factors learned on known event rules generalize to withheld combinations of those rules. [Evaluation design](#generalization-to-new-combinations-of-event-rules)
 9. 🔴 [Later] Test whether a fixed local rule set can compose answers from changing external facts within a bounded evidence budget. [Evaluation design](#compose-answers-from-verified-external-facts)
+10. 🔴 [Later] Test cutoff-aware retrieval from summarized histories and whether learned regularities survive removing selected episodes from active memory. [History retrieval](#recover-original-evidence-from-history-summaries) · [Episode retention](#test-learned-regularities-after-episode-eviction)
 
 ### Timing and delayed branch credit
 
@@ -392,6 +393,16 @@ Vary external registry size at a fixed core and bounded working set. Apply the e
 
 简体中文　把会变化的事实保存在外部版本化知识库中，研究固定的局部规则能否组合两条已验证的事实来回答。用相同问题检验单条证据修订是否改变答案，以及证据缺失、冲突、过期或撤回时是否暂不作答。与直接查找和事件驱动标量对照比较，分别统计检索遗漏和推理错误。固定核心并改变外部知识库规模，通过现有资源门槛后再比较包含检索及验证的总成本。优先确认独立任务并完成既定因果对照，保留负面结果和测试封存。
 
+#### Recover original evidence from history summaries
+
+🔴 [Later] Use MemAgent's separation of a bounded working memory from the full input and LongMemEval's tests of revisions, time and abstention as design references. After the independent task and causal comparison, preregister a read-only CPU replay of synthetic multi-session decision histories using the existing evidence and revision records. Use a bounded summary and dependency index to choose original records for verification. Each answer must bind to the original evidence ID and applicable version. Resolve both what was known at a past cutoff and what is currently accepted. Keep each record's effective time distinct from its acceptance time. Derive each summary view from records available at its cutoff. [MemAgent, §3.1](https://arxiv.org/html/2507.02259v1#S3.SS1) · [LongMemEval, §3](https://arxiv.org/html/2410.10813v2#S3) · [Existing revision and provenance design](ROADMAP_NEXT_LEVEL_HISTORY.md#phase-43-canonical-one-step-state-learning-and-rollout-drift-recovery)
+
+Replay the same queries against a flat original-record index and the summary-guided path with equal workspace, index-byte and original-record read budgets. Use exact chronological resolution as an offline reference and apply the same rules to an event-driven scalar counterpart. Freeze learning. Include a proposed change that was never accepted, a delayed correction whose effective date precedes its acceptance, a withdrawn decision and a rare exception missing from the summary. Record missed evidence, wrong-version answers, unverifiable answers and abstentions separately. If the original evidence cannot be verified within budget, abstain. Evaluate full-path costs only under the existing resource gate.
+
+日本語　複数セッションの判断履歴を対象に、要約で参照先を絞り、回答は元記録のIDと版で検証する。効力発生と受理を分け、過去の締切で知り得た判断と現時点の判断をそれぞれ照合する。同じ予算の元記録の直接検索と比較し、取りこぼし・版の誤り・保留を集計する。
+
+简体中文　用摘要为多会话决策历史定位证据，以原始记录ID和版本验证回答。区分生效和受理时间，分别核对历史截止时已知的决定与当前决定。与同预算的原始记录直接索引比较，统计证据遗漏、版本错误及暂不作答。
+
 ### Local constraint repair
 
 CRAM motivates updating one variable at a time, scoring a change from its incident constraints, and checking whether further search is needed. Explore this on a small CPU-only constraint task with fixed observations. Maintain an index from variables to constraints and update only affected scores. Learn any weights from local training evidence without differentiating through the search. Compare learned weights with hand-set weights and a direct constraint solver. [Hoover, Blayney and Whittington, arXiv v1](https://arxiv.org/html/2611.17309v1)
@@ -441,6 +452,16 @@ Compare targeted and seeded random replay with equal storage, replay budgets and
 日本語　短期状態を消した複製で同じ項目を再生前後に照合し、保持・喪失・新規想起・両時点で失敗・未観測を分けて集計できるようにした。手書き例では推定保持率が上がっても1件の喪失を検出した。実モデルの保持効果は未確認。独立課題の成立と因果比較を優先し、その後に確定済みの訓練結果だけで再生と干渉後の保持を検証する。イベント駆動スカラー対照にも同じ条件を適用し、既存の失敗・負の結果・テスト封印を維持する。
 
 简体中文　对清除短期状态的副本，可按同一记忆和探测项汇总回放前后的保持、遗忘、新增回忆、两次均失败及未观测。手工样例中，即使估计保持率上升，也能识别一项遗忘。实际模型的保持效果仍待确认。优先确认独立任务并完成因果对照，随后仅使用结果已确定的训练记录检验回放及干扰后的保持。事件驱动标量对照采用相同条件，保留既有失败、负面结果和测试封存。
+
+#### Test learned regularities after episode eviction
+
+🔴 [Later] The infant studies probe statistical sequence learning and individual memory formation. They leave open whether forgetting improves generalization. Cale's grading offers a separate design reference for distinguishing unsupported factual output from appropriate abstention. For SARA, preregister a bounded local comparison after the independent-task and causal gates. Use settled training episodes to build a shared local readout. On isolated copies of one checkpoint, remove selected example-specific entries from active memory after consolidation. Protect original evidence in the archive, rare exceptions, unresolved contradictions and pending deliveries. [Ellis et al., sequence learning](https://pubmed.ncbi.nlm.nih.gov/34022155/) · [Yates et al., individual memory encoding](https://pubmed.ncbi.nlm.nih.gov/40112047/) · [Cale grading code](https://github.com/ParkingSoman/Cale_Experimentation/blob/d1573b24dc0de5130dd8ef52d84902088f975621/labs/unified_smooth_lab/qwen4_protocol_and_graders.py#L640)
+
+Compare targeted eviction against seeded random eviction from the same eligible pool, with the same number of entries removed and retained bytes. Keep the intact checkpoint as a quality reference. Evaluate generalization on fresh instances of the same rules with external episode reads disabled. In a separate pass, allow the same bounded archival lookup in every arm and test exact episodic recall and provenance. Score generalization, episode recall, rare exceptions and required abstentions separately. For queries that require evidence, distinguish an exact answer without support from an incorrect assertion and from abstention. Match actual learning writes and delayed deliveries up to the checkpoint, then freeze learning. Record eviction work separately and give the event-driven scalar counterpart the same controls. If this comparison is informative, preregister a distinct follow-up comparing archival storage from the start with eviction after consolidation, matched for exposure, actual updates and final active-state budget. Preserve prior negative results and test seals.
+
+日本語　決着した訓練エピソードから局所読み出しを作った後、個別の記録の一部を作業領域から外す。元記録と稀な例外は保持する。同じ容量の無作為除外と元の状態を対照に、外部参照なしでの新しい事例への汎化と、外部参照ありでの個別記録の想起を別々に検証する。実更新回数を揃えたスカラー対照を使い、結果に根拠があれば、最初から外部に置く方式との比較を別途事前登録する。独立課題を最優先とし、負の結果とテスト封印を維持する。
+
+简体中文　以结果已确定的训练事件形成局部读出后，将部分具体事件移出活跃记忆，保留原始记录和罕见例外。与同容量的随机移除及原始状态对照，分别检验不查外部档案时对新实例的泛化，以及允许查档时对具体事件的记忆。标量对照匹配实际更新次数。有研究依据后，再单独预注册与从一开始就外部存储的比较。优先确认独立任务，保留负面结果和测试封存。
 
 ### Read-only comparison of local route state
 
