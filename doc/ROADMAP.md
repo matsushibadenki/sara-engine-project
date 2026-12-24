@@ -159,6 +159,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 6. 🔴 [Later] Test whether recall survives clearing transient state and subsequent interference. [Paired recall diagnostic](#recall-after-clearing-short-term-state)
 7. 🔴 [Later] Test fixed sparse recurrent dynamics with a local readout, then evaluate relative phase as a separate branch-local learning signal if the recurrent comparison warrants it. [Evaluation design](#fixed-recurrent-dynamics-with-a-local-readout)
 8. 🔴 [Later] Test whether local factors learned on known event rules generalize to withheld combinations of those rules. [Evaluation design](#generalization-to-new-combinations-of-event-rules)
+9. 🔴 [Later] Test whether a fixed local rule set can compose answers from changing external facts within a bounded evidence budget. [Evaluation design](#compose-answers-from-verified-external-facts)
 
 ### Timing and delayed branch credit
 
@@ -376,6 +377,20 @@ Report aggregate quality, performance on receipts that stayed on the current-onl
 日本語　回答時の根拠と判断を保持し、依存する証拠に有効な改訂・撤回が届いたときだけ、予算内で再検証する候補を追加した。元の受信時予測は固定し、新しい判断には別の受信IDと締切を使う。全件再検証とイベント駆動スカラー対照で、古い回答、重複・復旧、総処理量を比較する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
 
 简体中文　保留回答时的依据与决策，在依赖证据收到有效修订或撤回时才进行预算内的复核。原接收时的预测保持固定，新决策使用独立的接收 ID 和截止时间。与全量复核及事件驱动标量对照比较过时回答、重复投递、恢复与总处理量。优先确认独立任务成立，保留既有负面结果和测试封存。
+
+### Compose answers from verified external facts
+
+Cohen et al.'s KLLM preprint anonymizes named entities during pretraining. At matched model sizes it reports lower closed-book recall and gains on several evidence-conditioned tasks, including less unsupported answering in its fixed search setup. Treat compactness as a separate empirical question. SARA can test the narrower hypothesis that fixed local rules can compose answers from changing facts supplied by a verified registry. Its existing structured question path already checks per-topic evidence and abstains on missing or conflicting support. [KLLM preprint, §§4.2–4.5 and Appendix A](https://arxiv.org/html/2607.12831v1#S4.SS2) · [Existing verified-answer evidence](ROADMAP_HISTORY.md#existing-research-queue)
+
+🔴 [Later] After independent-task qualification and the registered causal comparison, preregister a CPU-only, read-only benchmark with synthetic registries of typed facts and fresh entity IDs. Start with one fixed two-record rule. For example, one fact assigns a device to a site and another gives that site's operating state. Use the same query and core for paired snapshots that replace just one dependency through an accepted revision and reverse the expected answer. Include entity renaming with relations preserved, irrelevant revisions, missing, conflicting, expired and withdrawn records, and an intentionally incomplete retrieval. Freeze expected answers, abstentions and supporting evidence IDs and versions before the comparison. Require both valid dependencies to support each composed answer within the same accepted snapshot.
+
+First supply the same evidence fixtures to the shared verifier to isolate composition. Then reuse the existing bounded retrieval and verification path under the same scope, budgets and expiry rules for each arm. Compare direct verified lookup with bounded composition, and check the composition against an independently implemented event-driven scalar using the same input, rule and workspace limits. Hold all learning writes at zero. Report correct answers, unsupported or stale answers, required abstentions and false abstentions per condition in English, Japanese and Simplified Chinese. Count retrieval misses separately from composition errors. Preregister a fixed search and rule-step budget, with abstention if required support remains unavailable.
+
+Vary external registry size at a fixed core and bounded working set. Apply the existing resource gate before measuring full-path CPU time and total memory at matched answer quality and coverage. Count the registry, index, fetching, verification and temporary work as well as the core. Keep the independent publisher pilot on its own acceptance path, and preserve the existing negative results and test seals.
+
+日本語　変更される事実は版付きの外部知識に保持し、固定した局所ルールで二つの検証済み事実を組み合わせて回答できるかを研究する。同じ質問で根拠を一つだけ改訂して答えが変わるケースと、根拠の不足・矛盾・失効・撤回で保留するケースを用意する。直接検索とイベント駆動スカラー対照を使い、検索の取りこぼしと推論の誤りを分けて集計する。コアを固定して外部知識量を変え、既存の資源判定を通過した後に検索・検証も含む総費用を比較する。独立課題の成立と既定の因果比較を優先し、負の結果とテスト封印を維持する。
+
+简体中文　把会变化的事实保存在外部版本化知识库中，研究固定的局部规则能否组合两条已验证的事实来回答。用相同问题检验单条证据修订是否改变答案，以及证据缺失、冲突、过期或撤回时是否暂不作答。与直接查找和事件驱动标量对照比较，分别统计检索遗漏和推理错误。固定核心并改变外部知识库规模，通过现有资源门槛后再比较包含检索及验证的总成本。优先确认独立任务并完成既定因果对照，保留负面结果和测试封存。
 
 ### Local constraint repair
 
