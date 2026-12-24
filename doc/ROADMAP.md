@@ -158,6 +158,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 5. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
 6. 🔴 [Later] Test whether recall survives clearing transient state and subsequent interference. [Paired recall diagnostic](#recall-after-clearing-short-term-state)
 7. 🔴 [Later] Test fixed sparse recurrent dynamics with a local readout, then evaluate relative phase as a separate branch-local learning signal if the recurrent comparison warrants it. [Evaluation design](#fixed-recurrent-dynamics-with-a-local-readout)
+8. 🔴 [Later] Test whether local factors learned on known event rules generalize to withheld combinations of those rules. [Evaluation design](#generalization-to-new-combinations-of-event-rules)
 
 ### Timing and delayed branch credit
 
@@ -242,6 +243,18 @@ Peng et al. compare cumulative multiplication in order-sensitive and commutative
 日本語　RWKV-7の順序で結果が変わる状態追跡を検証設計に採用した。件数・隣接ペア・末尾が一致する2履歴で、既存の時間表現と読み出しが一致し、整数で順に状態を更新する参照計算では結果が分かれることを確認した。独立課題を最優先とし、将来は同じ入力・実更新回数・遅延条件のスカラー対照と比較する。既存の負の結果とテスト封印を維持する。
 
 简体中文　将 RWKV-7 的顺序敏感状态跟踪用作评估设计参考。两条历史的事件计数、相邻事件对计数和后缀均相同，现有时间表示及读出也一致，但按顺序更新整数状态的参考计算得到不同结果。独立任务资格仍优先，后续比较使用相同输入、实际更新次数及延迟条件的标量对照。保留既有负面结果与测试封存。
+
+#### Generalization to new combinations of event rules
+
+TensorAxiom varies its governing equations separately from geometry and dynamics during pretraining, then fine-tunes the shared model separately for each task with a selected equation token. For SARA, use the separation of these axes to design a test of whether a local factor can be reused when familiar event rules occur together in a new way. [TensorWorld, sections 3.2–3.3](https://research.tensorworld.com/blog/tensoraxiom)
+
+🔴 [Later] After independent-task qualification and the registered causal comparison, preregister a small CPU-only development benchmark. Use a fixed set of local event-transition rules and freeze the generator, independent reference calculation, and split by whole ordered rule combinations. Give training support to each constituent rule in the positions it will occupy. Withhold every instance of the selected combinations, including repetitions under other seeds or start states. Compare seen combinations under new observation conditions with withheld combinations under matched conditions. Check both classes and pair histories with different futures at the same exact current state and cutoff-known context. Keep rule identities and combination IDs with the evaluator. Deliver outcomes only through the delayed feedback channel. Record the number of distinct combinations and contrasting histories separately from the number of draws. [Existing factorization results and design](SPARSE_PREDICTIVE_FACTORIZATION.md#remaining-anonymous-factor-study-before-integration)
+
+Compare the factorized readout with a capacity-matched single-factor predictor, a sufficient-history non-spiking control and a same-rule event-driven scalar counterpart. Preregister a factor reset or permutation control to check whether learned local state contributed to any gain. Match observable inputs, state budgets, delayed delivery and actual changed local writes in training. Freeze all readouts during evaluation. Report delayed prediction error per combination, including failures and abstention. Use any result to assess this synthetic transfer hypothesis. Independent usefulness and spike-specific effects retain their existing gates, and previous negative results and test seals stay in force.
+
+日本語　TensorAxiomを参考に、観測条件の変化とイベント規則の組み合わせの変化を分けて検証する。独立課題の成立と既定の因果比較の後、各規則を訓練で提示し、選んだ組み合わせは順序ごと訓練から除外する。同じ現在状態・文脈で異なる未来を持つ履歴を揃え、単一因子・十分な履歴・同じ規則のイベント駆動スカラーと比較する。状態量・遅延配送・実更新回数を揃え、評価時は学習を止める。組み合わせ別の誤差・失敗・保留を報告し、既存の負の結果とテスト封印を維持する。
+
+简体中文　参考 TensorAxiom，将观测条件的变化与事件规则组合的变化分开检验。独立任务成立并完成既定因果对照后，训练中覆盖每条规则，完整留出选定的有序组合。在相同当前状态和上下文下配对未来不同的历史，并与单因子、充分历史及同规则的事件驱动标量对照比较。统一状态预算、延迟投递和实际更新次数，评估时冻结学习。按组合报告误差、失败和拒答，保留既有阴性结果和测试封存。
 
 #### Where a history distinction disappears
 

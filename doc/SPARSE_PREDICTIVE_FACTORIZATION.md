@@ -378,6 +378,14 @@ Record prediction accuracy and Brier or calibrated residual where applicable, bu
 
 Promotion requires a preregistered improvement over the single-factor control on at least one held-out causal metric without a material regression in the resource envelope, and a targeted overlap ablation must remove the claimed specialization effect. Accuracy gain alone is insufficient. A positive result would support sparse predictive factorization, not a general JEPA or backpropagation replacement.
 
+### Generalization across rule combinations
+
+🔴 [Later] Treat reusable local factors as a separate hypothesis after independent-task qualification and the registered causal comparison. The stationary pruning study's excluded `111` condition covered four distinct input packets. A new benchmark would instead hold out whole ordered combinations of event-transition rules while exposing every constituent rule in training. Compare this with seen combinations under new observation conditions and report unique combinations and matched opposing histories separately from draw counts. The generator's rule identities are evaluator metadata. Keep the existing negative input-overlap result and promotion gates. [Preregistration requirements and scalar controls](ROADMAP.md#generalization-to-new-combinations-of-event-rules)
+
+日本語　既存の `111` 除外条件は異なる入力パケット4種だった。将来は、各規則を訓練で提示したうえで、規則の順序付き組み合わせ全体を除外する。独立課題と既定の因果比較を優先し、入力重複の負の結果と昇格条件を維持する。
+
+简体中文　既有的 `111` 留出条件覆盖四种不同输入包。后续拟在训练中覆盖各条规则，完整留出有序规则组合。独立任务与既定因果对照优先，保留输入重叠方面的阴性结果及升级门槛。
+
 ## Explicit non-adoptions
 
 - Do not port the paper's projector, EMA target encoder, orthogonality matrix loss, or gradient optimizer into SARA's normal runtime.
