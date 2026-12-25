@@ -43,6 +43,7 @@ jobs:
           tests/test_history_credit_timing.py
           tests/test_paired_ledger_preflight.py
           tests/test_route_arithmetic_reconstruction.py
+          tests/test_versioned_goal_revalidation.py
           tests/test_roadmap_gate_check.py
           tests/test_roadmap_completion_audit.py
           tests/test_v1_release_gate.py::test_runtime_version_matches_release_metadata

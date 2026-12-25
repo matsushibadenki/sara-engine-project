@@ -35,3 +35,28 @@ The complete rule rejects an invalid local plan or a stale goal revision, abstai
 - Fix two per-event work ceilings of **6** (primary) and **4** (budget exhaustion). Each arm pays one dispatch unit per event, one unit per inspected proposal slot including an empty slot, and one per shared pool check. The proposal unit covers the fixed-size local check and any goal and evidence comparisons. Reserve the selected scope before performing validation. The separate equally available workspace bounds are three proposal slots, four evidence slots, two limits and at most three cached verdicts per arm. Indexing uses the fixed slot mapping. Units model verification work for this fixture. They are not CPU time, byte counts or energy.
 - At budget 6, full and differential must reproduce all 48 literal statuses and agree with the independent scalar on reasons. Both must have zero false accepts. Local-only must demonstrate a false accept under a shared breach and under an old goal revision. Full must inspect 48 slots and spend 96 units. Differential must inspect 28 slots and spend 61 units, including the complete fallback at step 12 and no proposal checks at steps 2–3.
 - At budget 4, full scope cannot fit on any event. At step 12 the differential arm must invalidate both cached pools and abstain for all three proposals, then restore only the affected pool on steps 13 and 15. Every non-abstaining verified result must agree with the reference. Count required and excess abstentions against the reference separately, along with false accepts by reason, rechecked slots, pool checks, full fallback attempts and charged work. Retain the literal history, version and budgets on failure. This scope supplies no evidence for promotion, autonomous goal revision or a cost advantage on real workloads.
+
+## Execution result
+
+🟢 [Done] The replay followed the protocol fixed in `fc33bcaaa9342bb05bea76bd2fc301ff3dfa3a10`. Full and differential verification matched all 48 registered slot outcomes and the scalar reference's reasons. At the primary budget the differential policy skipped proposal checks for the unrelated evidence revision and unaccepted goal revision. It performed the full fallback for unknown coverage and retained the required abstention for C. At the tight budget the fallback invalidated all three cached acceptances, and subsequent events recovered only the rechecked pools.
+
+| Per-event limit | Arm | False accepts | Required / excess abstentions | Proposal / pool checks | Full fallback attempts | Charged work |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 6 | Local | 13 | 0 / 0 | 48 / 0 | 0 | 64 |
+| 6 | Full | 0 | 2 / 0 | 48 / 32 | 0 | 96 |
+| 6 | Differential | 0 | 2 / 0 | 28 / 17 | 1 | 61 |
+| 4 | Local | 13 | 0 / 0 | 48 / 0 | 0 | 64 |
+| 4 | Full | 0 | 2 / 41 | 0 / 0 | 0 | 16 |
+| 4 | Differential | 0 | 2 / 15 | 19 / 11 | 1 | 46 |
+
+The false accepts are slot decisions. The local arm accepted six affected proposals across three shared-limit breach events and three stale-goal decisions. The other four were two missing-evidence and two stale-evidence decisions. The verified arms have no non-abstaining reference mismatches at either budget. The two required abstentions per verified arm are counted by status. At limit 4, the full arm reaches those statuses by budget exhaustion. For the differential arm, one required abstention comes from missing evidence and the other from the exhausted fallback. The scalar implementation computes the complete offline reference for each snapshot. The three replay arms neither read its answers nor charge its audit work.
+
+The CLI prints both traces and totals to standard output. The registered work units count inspections of fixed-size logical records. They do not measure runtime overhead, memory consumption or SNN effects. The report buffers are audit outputs. Only the previous three differential decisions are reused as verification state. [Replay and accounting](../src/sara_engine/evaluation/versioned_goal_revalidation.py) · [Literal cases and fresh-process verification](../tests/test_versioned_goal_revalidation.py)
+
+```sh
+PYTHONPATH=src:. python -B -m sara_engine.evaluation.versioned_goal_revalidation
+```
+
+日本語　16イベント48枠で、全件検証と差分検証が固定した判定とスカラー参照に一致した。局所検証の誤確定13件には共有上限超過6件と旧目的版3件を含む。予算6で全件96単位・差分61単位、誤確定は両方ゼロ。予算4で依存範囲が不明になった際は差分検証も古い判定を使わず保留した。件数は合成履歴の論理的な処理量。独立課題の優先度、既存の負の結果とテスト封印を維持する。
+
+简体中文　在16个事件的48个位置上，全量与差分核验均符合预设结果和标量参考。仅局部核验误接受13次，其中6次涉及共享上限、3次涉及旧目标版本。预算6时全量与差分分别使用96和61个工作单位，误接受均为零。预算4时依赖范围不明，差分核验会使旧判定失效并暂缓。工作量是合成历史的逻辑计数。维持独立任务优先级、既有阴性结果与测试封存。
