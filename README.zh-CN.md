@@ -44,6 +44,7 @@ sara-chat --help
 - [文档中心](doc/SARA-Engine_Documentation_Hub.md)汇集架构、研究和开发指南。
 - [工具与评估命令](doc/TOOLS.md)说明如何运行和复现实验。
 - [Autobot 运维路线图](bot/ROADMAP.md)记录仪表板验证和试点进展。
+- [Engramer 对比](doc/ENGRAMER_COMPARISON.md#简体中文)记录了英日双语检索结果，以及防止记忆误用的后续研究。
 - [路线图历史](doc/ROADMAP_HISTORY.md)和[研究概述归档](doc/README_RESEARCH_HISTORY.md)保留以往实验和设计决策。
 
 数据、工作文件和模型的存放位置见[仓库工作规则](AGENTS.md)。

@@ -1,0 +1,57 @@
+# Engramer v0.03 comparison
+
+[English](#engramer-v003-comparison) · [日本語](#日本語) · [简体中文](#简体中文)
+
+## Scope and implementation
+
+Engramer adds sparse, registered next-token memories to a frozen Transformer. Its English and Japanese router first selects a candidate using identity and semantic evidence, then decides whether to apply the memory. The released router uses multilingual MiniLM embeddings, a dense ridge projection, a confidence model and optional domain vocabulary and rules. The continuation processor biases only stored tokens for the selected record and stops on prefix divergence, missing positive support or answer exhaustion. Its CPU runs avoid updating the backbone. The encoder, projection and Transformer still perform dense computation. [Engramer source and experiment protocol](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/benchmarks/VER003.md)
+
+SARA studies local learning from sparse CPU events with delayed outcomes. Its verified text path already uses bounded grammar and aliases in English, Japanese and Simplified Chinese, then checks the bound source, revision, freshness and conflicting evidence before returning the stored answer. Engramer's wider language coverage on the office fixture addresses topic selection. SARA's answer verification and delayed-credit mechanisms address different requirements. Both projects use SQLite for different operations. Engramer's v0.02 storage study matched 2,000 RAM and disk-backed suffix lookups. SARA verifies atomic route updates with receipt consumption, duplicate handling and restart recovery. The available runs support no shared comparison of overall quality, full-path latency, memory use or energy. [SARA routing](../src/sara_engine/memory/verified_chat_router.py) · [Evidence resolution](../src/sara_engine/memory/structured_query.py) · [Durable receipts](SPARSE_ROUTE_DURABLE_COMMIT.md) · [Engramer storage measurements](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/README.md#ver002-measured-results)
+
+## Same-input routing comparison
+
+The office confirmation fixture covers 256 in-scope questions and 384 same-ID out-of-scope questions. Its 640 rows come from 40 independently authored wording families, each instantiated at 16 registered three-digit room IDs. There are eight in-scope and twelve out-of-scope families per language. The local comparators were applied to the same raw strings. Engramer counts were recomputed from its saved per-query predictions. This is an exploratory comparison on an already published synthetic fixture. All rows identify a registered room, so the main difficulty is deciding whether its badge color answers the question. [Per-query data at the inspected revision](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/benchmarks/results/v003/confirmation_queries.csv)
+
+| Router | Correct registered record ↑ | False accept on out-of-scope questions ↓ |
+| --- | ---: | ---: |
+| Accept every registered ID | 256/256 (100.00%) | 384/384 (100.00%) |
+| SARA verified grammar, office aliases | 0/256 (0.00%) | 0/384 (0.00%) |
+| Sparse bigram control, balanced threshold | 96/256 (37.50%) | 112/384 (29.17%) |
+| Sparse bigram control, calibration FPR ≤5% | 0/256 (0.00%) | 0/384 (0.00%) |
+| Engramer v0.02, published gate | 208/256 (81.25%) | 320/384 (83.33%) |
+| Engramer v0.02, bilingual supervision and tuned threshold | 176/256 (68.75%) | 272/384 (70.83%) |
+| Engramer v0.03, default cutoff 0.5 | 192/256 (75.00%) | 144/384 (37.50%) |
+| Engramer v0.03, balanced calibration | 144/256 (56.25%) | 112/384 (29.17%) |
+| Engramer v0.03, calibration FPR ≤5% | 64/256 (25.00%) | 32/384 (8.33%) |
+
+- **Comparable false acceptance.** At 112/384 false accepts, Engramer v0.03 retrieved 48 more correct records than the exploratory sparse control, a gain of 18.75 percentage points. The English counts were 48/128 and 64/128 respectively. The Japanese counts were 96/128 and 32/128. The gain on this fixture came from Japanese wording. SARA's closed grammar routed all 128 deliberately grammar-conforming checks.
+- **Selectivity and answer quality.** The default v0.03 gate cut false acceptance by 45.83 points from the published v0.02 gate and lost 6.25 points of recall. Although default v0.03 retrieved 96/128 records per language, its first-token answer was correct on 95 English questions and 2 Japanese questions. Both targets were English one-token color labels. The stricter calibrated v0.03 gate missed its 5% false-accept target on confirmation and retrieved zero English positives. Removing the ridge projection or negative prototype mining with recalibration reproduced the default gate's aggregate counts. The experiment leaves the individual value of those two components unresolved.
+- **Without numeric IDs.** In a separate capital-city fit, correct retrieval rose from 40/120 to 60/120 across both languages. English fell from 14/60 to 10/60, Japanese rose from 26/60 to 50/60, and unknown-country false accepts rose from 0/16 to 3/16. This experiment used different supervision and measured retrieval alone. [Capital queries](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/benchmarks/results/v003/capitals_queries.csv)
+
+## Registered sequence replay
+
+With a fixed router and greedy decoding at default strength, Engramer's prefix-guarded continuation improved three-token exact match from 0/64 to 35/64 in one synthetic run. The continuation arm had access to the complete registered answer tokens. It matched 32/32 English and 3/32 Japanese questions. Both arms changed 30/64 out-of-scope outputs relative to the frozen model. Post-hoc strengths of 1.5 and 2.0 reached 64/64 exact matches and changed 32/64 out-of-scope outputs. An output change is a locality measure. Its correctness was not scored for those negatives. Returning the full verified stored answer is SARA's relevant baseline for this task. [Continuation data and conditions](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/benchmarks/results/v003/multitoken.json)
+
+## Research design
+
+1. Compare the verified grammar, positive-only sparse matching and sparse matching with near-negative examples and scope checks. Treat candidate selection and evidence verification as two measured decisions. Allow a bounded candidate only when entity, requested attribute and scope agree. Measure correct owner, wrong owner, abstention, false acceptance and verified full-answer correctness. Include same-entity conflicting attributes, negation and contrast, unknown entities, expired or revised records, and explicit controls without numeric keys. Hold out whole wording families and registry entities in English, Japanese and Simplified Chinese. Set thresholds and per-language minimum recall and maximum false-accept rates before final evaluation.
+2. Test a registered prefix guard after a routing candidate qualifies. Compare direct verified return, first-token-only support and bounded continuation with the same registered answer available to the applicable policy. Use one immutable record revision per request. Stop when the generated prefix diverges, the supporting evidence expires or changes, or the answer or budget ends. Measure exact match, false continuation, unrelated-output changes and end-to-end CPU time and retained state at matched quality. This uses bounded sparse state and CPU-local checks. SARA's independent delayed-outcome task retains priority. [Roadmap](ROADMAP.md#guarded-recall-of-registered-knowledge)
+
+## Reproduction and verification
+
+- Reviewed SARA at `5d5a89c9e3a6d1a4e4c651d90a35bc06857413cd` and Engramer at `dbb9cd1af74257a93d5482c61569f0541585cce2`. The upstream `confirmation_queries.csv` SHA-256 is `2bd31dd4fcb6dceb7eb76e26ca51d83dc1e8e5eda855b03f73d99668eabd3d5f`. A row is a correct route when its method's `_owner` equals `office` on a positive. Any nonempty `_owner` on a negative is a false accept. The counts were also checked with Engramer's offline `benchmarks/verify003.py`. No backbone or encoder inference was rerun.
+- For ID bucketing in both local controls, apply NFKC and extract a single ASCII digit group. Admit only three-digit IDs in 000–063, which all fixture rows satisfy. Feed the raw question to SARA's `route_verified_chat` with the declared row language and the one eligible room's aliases. Use the English aliases formed by joining `badge color`, `ID card colour`, `access pass color` or `security credential color` with ` for office NNN`. Use `オフィスNNNのIDカードの色` in Japanese. A verified parse counts only if its sole requested topic matches that room and it excludes no topic. The smoke checks use the English `What is badge color for office NNN?` and Japanese `オフィスNNNのIDカードの色を教えてください。` frames for all 64 IDs.
+- The exploratory sparse control normalizes with NFKC, removes digit groups and calls SARA's character-bigram `encode`. For each language, the positive bank uses `FIT_POS` and the registered `POS_ALIAS` in English or `ALIGN` in Japanese. The negative bank uses `FIT_NEG` and `NEG_POOL`. The scalar score is maximum Jaccard overlap with the positive bank minus maximum Jaccard overlap with the negative bank. On the 16 positive and 16 negative `CAL_POS` and `CAL_NEG` families pooled across languages, sweep zero and the observed scores and accept strictly above the threshold. Pick the largest recall minus false-accept rate for the balanced rule, or largest recall subject to false acceptance ≤5% for the strict rule. Break ties by fewer false accepts, then the higher threshold. This gives thresholds of 11/459 and 5/27. No confirmation rows enter the threshold sweep. [Engramer fit and calibration families](https://github.com/Summer110622/Engramer/blob/dbb9cd1af74257a93d5482c61569f0541585cce2/benchmarks/scope_data.py) · [Sparse encoder](../src/sara_engine/evaluation/verified_retrieval_compatibility.py)
+- Engramer passed 106 local tests with the installed Transformers optional audio import disabled in the test process to avoid a librosa dependency failure. PEFT emitted five tied-embedding warnings. SARA passed 134 targeted tests covering verified routing and answers, retrieval compatibility, sparse memory, durable commits, the semantic protocol, route arithmetic and the roadmap gates.
+
+## 日本語
+
+英日640問の合成データで、誤受理が同じ112/384件のとき、Engramer v0.03の均衡設定は144/256件、SARAの疎な文字照合を使った比較方式は96/256件を正しく検索した。差は18.75ポイントで、日本語の改善による。SARAの既存ルーターは登録した文型に沿う128問をすべて処理し、未知の文型を含む確認セットでは正しい検索も誤受理も0件だった。Engramerの既定設定は旧版から誤受理を45.83ポイント減らし、正しい検索を6.25ポイント失った。厳格設定の誤受理率は8.33%で、目標の5%を超えた。640行は40文型の展開で、実モデルの再推論は行っていない。
+
+同じ検索器で、接頭辞を確認する継続補正は3トークン完全一致を0/64件から35/64件に改善した。対象外での出力変更は両方式とも30/64件だった。英語・日本語・簡体字中国語の新しい文型と登録先で、類似する対象外の質問を使う疎な適用範囲判定を検証する。その後、登録回答を直接返す方式と、接頭辞の一致中に限る継続補正を比較する。全体の性能差や省エネ効果は未測定。 [研究計画](ROADMAP.md#guarded-recall-of-registered-knowledge)
+
+## 简体中文
+
+在英日双语的 640 条合成问题上，两种方法均有 112/384 次误接收时，Engramer v0.03 的均衡设置正确检索 144/256 条记录，采用 SARA 稀疏字符匹配的对照正确检索 96/256 条，相差 18.75 个百分点，增益来自日语。SARA 的现有路由器正确处理了符合已登记句式的 128 条问题。在含有陌生表达的确认集上，它的正确检索和误接收均为零。相比旧版，Engramer 的默认设置将误接收率降低 45.83 个百分点，召回率降低 6.25 个百分点。严格设置的误接收率为 8.33%，超过 5% 的目标。640 行来自 40 个句式，本次未重新运行模型推理。
+
+使用同一个检索器时，检查前缀的续写补正将三个词元的完全匹配数从 0/64 提高至 35/64。两种方法都改变了 30/64 个范围外问题的输出。后续研究将用英语、日语和简体中文的新句式和新登记实体验证基于相似负例的稀疏范围判定，再比较直接返回已验证答案与仅在前缀匹配时续写。整体性能差异和节能效果仍未测量。 [研究计划](ROADMAP.md#guarded-recall-of-registered-knowledge)

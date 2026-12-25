@@ -44,6 +44,7 @@ sara-chat --help
 - [ドキュメント一覧](doc/SARA-Engine_Documentation_Hub.md)でアーキテクチャ、研究、開発の資料を確認できます。
 - [ツールと評価コマンド](doc/TOOLS.md)に実験の実行・再現方法があります。
 - [Autobotの運用ロードマップ](bot/ROADMAP.md)に画面の検証とパイロットの進捗を記載しています。
+- [Engramerとの比較](doc/ENGRAMER_COMPARISON.md#日本語)に英日検索の結果と、記憶の誤適用を防ぐための研究計画があります。
 - [ロードマップの履歴](doc/ROADMAP_HISTORY.md)と[研究概要のアーカイブ](doc/README_RESEARCH_HISTORY.md)に過去の実験や設計判断を残しています。
 
 データ、作業ファイル、モデルの保存先は[リポジトリの作業ルール](AGENTS.md)で定めています。

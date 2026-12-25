@@ -473,6 +473,16 @@ Compare pairs with the same current state, context and counts. Report summaries 
 
 简体中文　优先确认独立任务成立。将来可对已保存的开发期快照进行只读比较，检查当前状态、上下文和局部计数相同时，分配状态、历史或资格迹的差异是否伴随接收时概率、延迟误差增量或实际写入次数的变化。对事件驱动标量对照采用相同条件，保留既有负面结果及测试封存。
 
+### Initialize local readouts from a separate development source
+
+🔴 [Later] After independent-task qualification and the original causal comparison, preregister a CPU-only transfer experiment. Test whether a bounded set of local counts from a separate development source can improve a fresh recipient's initial predictions or reduce the number of actual local updates needed to reach a fixed quality target. Transfer only typed counts with settled outcomes and an explicit, frozen mapping of route roles, keys and outcome semantics. Keep an unallocated key distinct from an allocated key with zero counts. Leave pending receipts, eligibility traces, transient history and the source's delivery ledger outside the transferred state. Verify source and recipient lineage and record the source checkpoint and cutoff. Count recipient support from eligible recipient records alone.
+
+Compare neutral initialization, aligned source counts and a seeded permutation of the same source counts among compatible recipient keys. Match count mass and occupied slots between the aligned and permuted arms. Freeze the recipient observer, routing, available inputs, delayed deliveries and state budget. Apply all three conditions to the event-driven scalar control. Measure predictions before the first recipient update, then compare quality and retained dependencies at matched actual local-write budgets. Record failures to reach the frozen quality target, recovery after a documented change and effects on untouched routes. Charge source training, state mapping and initialization separately from recipient updates. Use isolated development copies and retain existing negative results and test seals. [Local credit contract](R2_LOCAL_CREDIT_CONTRACT.md) · [Local arithmetic specification](LOCAL_ARITHMETIC_RECONSTRUCTION.md#local-arithmetic-specification-v2)
+
+日本語　独立課題の成立と元の因果比較の後、別の開発データで得た局所カウントを、経路・キー・結果の意味が対応する読み出しの初期値として移せるか検証する。中立初期値、対応づけたカウント、同じカウントを対応可能なキー間で入れ替えた対照を比較する。イベント駆動スカラー対照にも同じ条件を適用し、更新前と実更新回数を揃えた時点で精度・保持・回復・無関係な経路への影響を測る。移植元の学習費用は別途計上し、移したカウントは移植先の成立条件の支持件数に含めない。既存の負の結果とテスト封印を維持する。
+
+简体中文　独立任务和原有因果对比完成后，验证能否将另一开发数据源的局部计数作为接收方读出的初始状态，预先固定路径、键和结果含义的映射。比较中性初始化、对齐计数和在兼容键之间置换同一批计数的对照。事件驱动标量对照采用同样条件，在首次更新前及实际写入次数相同时分别评估预测质量、保持、恢复及对无关路径的影响。单独核算来源侧训练成本，迁移计数不计入接收方的支持样本数。保留既有阴性结果和测试封存。
+
 ### Reconstruct local arithmetic from a written specification
 
 Adopt the iWSP reconstruction audit as a research and implementation target for SARA's local readout. The paper tests whether a fresh session can rebuild a model from a short description. SARA can apply a stricter, numerical check to its deterministic local arithmetic. [Mehta et al., arXiv v1](https://arxiv.org/html/2611.18114v1)
@@ -502,6 +512,18 @@ The specification defines allocation, prior mass, probability and the receipt-ti
 日本語　短い仕様だけから局所計算を再実装し、固定記録で数値と欠損の意味を照合する。
 
 简体中文　仅依据简短规格重建局部计算，并用固定记录核对数值与缺失状态。
+
+## Guarded recall of registered knowledge
+
+🟢 [Done] Compared SARA's closed-grammar router, a sparse lexical control and Engramer v0.03 on 640 synthetic English and Japanese queries. At the same 112/384 false accepts, the calibrated Engramer route found 144/256 correct records and the sparse control found 96/256. The continuation experiment also found 35/64 complete three-token labels with prefix checks versus 0/64 when correction was limited to the first token. [Comparison and limitations](ENGRAMER_COMPARISON.md)
+
+🔴 [Later] Evaluate a bounded CPU-only scope gate that proposes one registered topic or abstains. Compare the current closed grammar, positive-only sparse matching and sparse matching with near-negative examples and entity, attribute and version checks. Keep the existing verified evidence check after topic selection. Preregister per-language recall and false-accept targets on fresh English, Japanese and Simplified Chinese wording families and registries, including cases without numeric keys. Hold the information and state budgets fixed across comparable arms.
+
+🔴 [Later] After the scope comparison, test prefix-guarded continuation using the same registered answer, router and readout budget in each applicable arm. Compare direct verified answer return, first-token-only support and bounded continuation. Check exact answer match, wrong-prefix stops and output changes on unrelated questions. Include a read-only replay around record revision or expiry. Measure end-to-end CPU time and retained state at matched quality. [Evaluation design](ENGRAMER_COMPARISON.md#research-design)
+
+日本語　英日640問で検索の再現率と誤受理の差を確認した。後続研究では、類似する対象外の質問を使った疎な範囲判定と、登録回答の接頭辞が一致する間だけ継続する補正を検証する。英語・日本語・簡体字中国語を対象とし、独立遅延課題の成立確認を引き続き最優先とする。
+
+简体中文　在英日双语的 640 条问题上比较了检索召回率和误接收率。后续研究将验证使用相似负例的稀疏范围判定，并测试仅在匹配已登记答案前缀时进行续写补正。覆盖英语、日语和简体中文，仍优先确认独立延迟反馈任务。
 
 ## Reproducibility for independent review
 

@@ -44,6 +44,7 @@ For a local chat session, pass a saved SARA memory model with `sara-chat --model
 - [Documentation hub](doc/SARA-Engine_Documentation_Hub.md) for architecture, research, and development guides.
 - [Tools and evaluation commands](doc/TOOLS.md) for running and reproducing experiments.
 - [Autobot operations roadmap](bot/ROADMAP.md) for dashboard verification and pilot status.
+- [Engramer comparison](doc/ENGRAMER_COMPARISON.md) for bilingual retrieval results and future research on guarded recall.
 - [Roadmap history](doc/ROADMAP_HISTORY.md) and [research overview archive](doc/README_RESEARCH_HISTORY.md) for earlier experiments and design decisions.
 
 The [repository instructions](AGENTS.md) define the managed paths for data, working files, and model artifacts.
