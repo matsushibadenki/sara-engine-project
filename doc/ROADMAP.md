@@ -153,7 +153,7 @@ Autobot dashboard verification and the publisher pilot have their own operationa
 
 1. 🔴 [Later] Compare bounded local representations at equal total byte budgets, including indexes, decoding, residuals and rare-route retention. [Lossless local count storage](#lossless-local-count-storage) · [Early route selection](#early-route-selection) · [LittleBit design reference](SPARSE_PREDICTIVE_FACTORIZATION.md#littlebit-design-reference)
 2. 🔴 [Later] Evaluate exact reuse of local readouts when their dependencies are unchanged, after the independent-task and causal gates pass. [Evaluation contract](#local-readout-reuse)
-3. 🔴 [Later] Evaluate bounded inference escalation and event-triggered revalidation after the independent-task and causal gates pass. [Escalation contract](#bounded-inference-escalation) · [Revalidation comparison](#event-triggered-revalidation)
+3. 🔴 [Later] Evaluate bounded inference escalation and event-triggered revalidation after the independent-task and causal gates pass. [Escalation contract](#bounded-inference-escalation) · [Revalidation comparison](#event-triggered-revalidation) · [Shared constraints and goal revisions](#verify-local-proposals-against-versioned-goals)
 4. 🔴 [Later] Evaluate local repair with explicit constraints and a bounded stopping rule. [Evaluation design](#local-constraint-repair)
 5. 🔴 [Later] Compare targeted local-state edits on isolated copies. [Evaluation design](#local-state-edit-evaluation)
 6. 🔴 [Later] Test whether recall survives clearing transient state and subsequent interference. [Paired recall diagnostic](#recall-after-clearing-short-term-state)
@@ -378,6 +378,18 @@ Report aggregate quality, performance on receipts that stayed on the current-onl
 日本語　回答時の根拠と判断を保持し、依存する証拠に有効な改訂・撤回が届いたときだけ、予算内で再検証する候補を追加した。元の受信時予測は固定し、新しい判断には別の受信IDと締切を使う。全件再検証とイベント駆動スカラー対照で、古い回答、重複・復旧、総処理量を比較する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
 
 简体中文　保留回答时的依据与决策，在依赖证据收到有效修订或撤回时才进行预算内的复核。原接收时的预测保持固定，新决策使用独立的接收 ID 和截止时间。与全量复核及事件驱动标量对照比较过时回答、重复投递、恢复与总处理量。优先确认独立任务成立，保留既有负面结果和测试封存。
+
+#### Verify local proposals against versioned goals
+
+🔴 [Later] Extend event-triggered revalidation to plans whose locally valid steps can conflict with a shared constraint. After independent-task qualification and the registered causal comparison, preregister a CPU-only, read-only replay with a bounded, versioned record of the goal, required conditions, shared limits and dependencies. Local processors receive the applicable conditions and return a proposal, its goal revision, evidence IDs and versions, and any unresolved condition. Local proposals can change on each event. Only an authorized revision changes the goal or its constraints. Reuse the existing plan evaluation and trace verifier for step preconditions and final goal checks. [Bounded plan evaluation](../src/sara_engine/agent/bounded_agent_loop.py) · [Plan trace verifier](../src/sara_engine/reasoning/sparse_plan_trace.py)
+
+Freeze the proposal stream and start with two actions that each request four slots from a shared limit of six. Verify that both can be valid in isolation while their simultaneous acceptance would exceed the limit. Include an authorized goal revision with a queued old proposal, an unaccepted revision, an unrelated evidence revision and an unresolved dependency. Use the affected dependencies to select rechecks. Before accepting a proposal in the replay, confirm the current goal revision, its evidence and the resulting shared constraints. If dependency coverage is uncertain, use a full check within budget or abstain.
+
+Compare local checks alone, full verification on every event and revalidation limited to affected proposals and constraints. Give all arms the same proposals, cutoff-known evidence and registered workspace and work limits. Apply the same rules to an event-driven scalar control and freeze learning. Compare each result with an independently specified full verification reference. Require the affected-only arm to agree on acceptance, rejection or abstention whenever complete verification fits the comparison budget. Report missed shared violations, acceptance of stale proposals, required and unnecessary abstentions, and the number of rechecks, including fallback work. Preserve existing negative results and test seals. Keep full-path resource measurement subject to the existing resource gate.
+
+日本語　目的・必須条件・共有上限・依存関係を版付きで保持する。局所処理はイベントごとに提案を更新し、目的や制約は承認済みの改訂で更新する。各提案を目的の版と根拠IDに結び付け、共有上限の超過や旧版の誤確定を防げるかを、局所検証のみ・毎回全件検証・影響範囲のみの再検証で比較する。依存関係を確認できない場合は予算内で全件確認し、足りなければ保留する。独立課題の成立を最優先とし、既存の因果判定条件・負の結果・テスト封印を維持する。
+
+简体中文　对目标、必要条件、共享上限和依赖关系进行版本管理。局部处理可随事件更新提案，目标和约束仅随获批修订更新。将每个提案关联到目标版本和证据ID，比较仅局部核验、每次全量核验及仅复核受影响范围，检验共享上限冲突和旧版提案误接受。依赖覆盖不明时在预算内全量核验，预算不足则暂缓。优先确认独立任务成立，保留现有因果判定门槛、负面结果和测试封存。
 
 ### Compose answers from verified external facts
 
