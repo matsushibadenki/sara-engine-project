@@ -413,6 +413,22 @@ Vary external registry size at a fixed core and bounded working set. Apply the e
 
 简体中文　把会变化的事实保存在外部版本化知识库中，研究固定的局部规则能否组合两条已验证的事实来回答。用相同问题检验单条证据修订是否改变答案，以及证据缺失、冲突、过期或撤回时是否暂不作答。与直接查找和事件驱动标量对照比较，分别统计检索遗漏和推理错误。固定核心并改变外部知识库规模，通过现有资源门槛后再比较包含检索及验证的总成本。优先确认独立任务并完成既定因果对照，保留负面结果和测试封存。
 
+#### Cross-language evidence retrieval for Japanese questions
+
+🔴 [Later] After independent-task qualification and the registered causal comparison, preregister a read-only study of whether cross-language retrieval improves Japanese answers when some evidence is available only in English. Compare three strategies on the same Japanese questions, versioned corpus, access scope and snapshot.
+
+1. Search Japanese sources with the original question.
+2. Translate the question into English and search English sources.
+3. Preserve the original question and its conditions. Use reviewed concept IDs to search Japanese sources first. Search English or Simplified Chinese only when the Japanese search leaves required evidence missing and budget remains.
+
+Use the same total work and retrieval limits, including query translation, concept mapping, fallback calls and evidence reads. Apply the same verification and Japanese answer rules to all three arms. Preserve negation, units, versions and time constraints. Check each citation against the original source, applicable revision and passage. Count translations of one original as one source of support. Abstain on unresolved meaning, insufficient or conflicting evidence, or exhausted budget when required support is still missing. [Existing response guard](ROADMAP_NEXT_READINESS.md#knowledge-server-response-guard)
+
+Preregister paraphrases and matched questions with Japanese evidence, English-only evidence, and absent, conflicting or withdrawn evidence. Freeze expected answers, citations and abstentions before comparison. Report answer correctness, citation correctness, required and unnecessary abstentions, and distinguish errors in interpreting the question from retrieval misses. Independent-task qualification remains the first research priority. Preserve existing negative results and test seals.
+
+日本語　独立課題の成立確認と既定の因果比較の後、日本語だけの検索、質問を英訳して英語で検索、概念IDで日本語を先に探し根拠不足時だけ英語・簡体字中国語へ広げる方式を比較する。同じ日本語の質問、資料と版、閲覧範囲、回答規則、総予算を使い、翻訳・概念の照合・追加検索も予算に含める。英語にしか根拠がない事例や根拠の不足・矛盾・撤回事例で、正答・原典の引用・必要な保留と誤保留を検証し、質問の解釈違いと検索漏れを分けて集計する。独立課題の成立確認を最優先とし、既存の負の結果とテスト封印を維持する。
+
+简体中文　在独立任务成立并完成既定因果对照后，比较只检索日语、将问题译成英语后检索，以及使用概念ID先检索日语并仅在证据不足时扩展到英语或简体中文这三种方法。统一日语问题、资料及版本、访问范围、作答规则和总预算，并将翻译、概念匹配和追加检索计入预算。使用仅有英语证据及证据缺失、冲突或撤回的案例，核验答案、原始出处引用、必要暂缓和不必要暂缓，分别统计问题理解偏差与检索遗漏。优先确认独立任务，保留既有负面结果和测试封存。
+
 #### Recover original evidence from history summaries
 
 🔴 [Later] Use MemAgent's separation of a bounded working memory from the full input and LongMemEval's tests of revisions, time and abstention as design references. After the independent task and causal comparison, preregister a read-only CPU replay of synthetic multi-session decision histories using the existing evidence and revision records. Use a bounded summary and dependency index to choose original records for verification. Each answer must bind to the original evidence ID and applicable version. Resolve both what was known at a past cutoff and what is currently accepted. Keep each record's effective time distinct from its acceptance time. Derive each summary view from records available at its cutoff. [MemAgent, §3.1](https://arxiv.org/html/2507.02259v1#S3.SS1) · [LongMemEval, §3](https://arxiv.org/html/2410.10813v2#S3) · [Existing revision and provenance design](ROADMAP_NEXT_LEVEL_HISTORY.md#phase-43-canonical-one-step-state-learning-and-rollout-drift-recovery)
