@@ -144,6 +144,16 @@ The regression used a synthetic original with a certified capture gap and an unc
 
 简体中文　即使UTC时刻未确定，当观测台账确认未采集而接收台账存在同一原始记录ID的副本时，也拒绝输入。即使没有匹配到任何原始记录，也检查接收端标识、副本标识、时钟界限和覆盖区间。证据不足时保留未知判定。
 
+#### Compare receipt bounds without a resolved slot
+
+🟢 [Done] Reject a same-ID copy if the latest possible UTC availability of either its value or its validity is strictly earlier than the source's earliest possible observation. Convert the component upper bound with the receiver's maximum **receipt** clock offset. The ledger offset applies only to coverage. Apply this check to all copies with a supplied source row, including unresolved tags and originals outside the selected window. The CLI identifies the component, receiver, original and copy, exits 2 and emits no verdict.
+
+The six synthetic library cases previously returned unknown and now reject. They cover both components on a bounded tag, an unselected exact tag and an unselected one-sided tag. Equality at the clock boundary and unknown endpoints keep an unresolved tag unknown. A CLI regression uses different receipt and ledger offsets and checks both rejection and boundary behavior. The check supplies no observation tag, path coverage or first-copy attribution. The timing and support gates, historical negative results and sealed periods stay in force.
+
+日本語　同じ原記録IDで、値または有効性の最遅UTC受信が最早観測時刻より前と証明できる場合、必要枠を確定できていなくても拒否する。受信時計の境界を使い、境界の一致や不足している時刻は未確定として扱う。
+
+简体中文　同一原始记录ID的值或有效性最晚UTC接收时间若早于最早观测时间，即使所需位置未知也拒绝输入。使用接收时钟的界限，边界相等或时刻证据不足时保留未知。
+
 ### Explain each listed receiver
 
 🟢 [Done] Add `--explain-receivers` to include `receiver_evidence` in the JSON report. Its `roster_complete` field records the witness declaration. `by_original` maps each evaluated original ID to the listed receiver IDs and their `deadline_status`, UTC `first_bounds` and receiver-local `first_copy_id`. The report reuses the path checks from the aggregate verdict. History paths use the cutoff, and outcome paths use the expiry. A null upper bound leaves receipt existence unconfirmed. A null local copy ID leaves the path's first copy unresolved. An original without a resolved source slot has no path entry.

@@ -20,6 +20,7 @@ from .receipt_deadline import (
     ReceiptCopyEvidence,
     ReceiverReceiptEvidence,
     ReceiverTimings,
+    _receipt_bounds_on_deadline_clock,
     _utc_ledger_coverage,
     _validate_time_bounds,
     _validated_clock_offset,
@@ -147,7 +148,7 @@ def _receiver_rows(
         # Materialize once because each selected record shares these spans.
         coverage = tuple(receiver.ledger_coverage_spans)
         _utc_ledger_coverage(coverage, _validated_clock_offset(receiver.ledger_clock_offset))
-        _validated_clock_offset(receiver.receipt_clock_offset)
+        receipt_offset = _validated_clock_offset(receiver.receipt_clock_offset)
         by_original = defaultdict(list)
         copy_keys = set()
         for copy in receiver.copies:
@@ -166,6 +167,17 @@ def _receiver_rows(
                     f"Receipt evidence on {receiver.receiver_id!r} conflicts with a certified observation gap "
                     f"for original {copy.record_id!r}"
                 )
+            earliest = None if source is None else source.utc_bounds[0]
+            if earliest is not None:
+                for component, bounds in (
+                    ("value_bounds", copy.value_bounds), ("validity_bounds", copy.validity_bounds),
+                ):
+                    _, latest = _receipt_bounds_on_deadline_clock(*bounds, receipt_offset)
+                    if latest is not None and latest < earliest:
+                        raise ValueError(
+                            f"{component} on receiver {receiver.receiver_id!r} for original {copy.record_id!r}, "
+                            f"copy {copy.copy_id!r}, precedes the earliest observation"
+                        )
             if copy.record_id in selected:
                 by_original[copy.record_id].append(copy)
 

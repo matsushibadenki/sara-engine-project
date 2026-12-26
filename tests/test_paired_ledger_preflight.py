@@ -447,10 +447,63 @@ def test_grid_rejects_copy_of_certified_capture_gap_before_resolving_slots(evide
     with pytest.raises(ValueError, match="certified observation gap"):
         check_grid(rows, (ledger("live", copies),))
 
-    # The same metadata with unresolved capture supplies no negative evidence.
-    result = check_grid((gap._replace(captured=None), *rows[1:]), (ledger("live", copies),))
+    # An unknown capture verdict leaves the slot unresolved when receipt timing is possible.
+    result = check_grid(
+        (gap._replace(captured=None), *rows[1:]), (ledger("live", copies, offset=(0, 1)),),
+    )
     assert result.status == result.first_receipt_status == "unknown"
     assert result.slots[0] == (390_000, "unknown", None)
+
+
+@pytest.mark.parametrize("component", ["value_bounds", "validity_bounds"])
+@pytest.mark.parametrize("original_id,bounds", [
+    (HISTORY[0], (390_000, 390_001)),
+    ("earlier-unselected-original", (360_000, 360_000)),
+    ("later-unselected-original", (930_000, None)),
+])
+def test_rejects_proven_early_copy_even_when_original_has_no_required_slot(component, original_id, bounds):
+    earliest, _ = bounds
+    source = SourceEpoch(SERIES, original_id, bounds, True, True)
+    attempt = copy(original_id, "first", earliest)._replace(**{component: point(earliest - 3)})
+
+    with pytest.raises(ValueError, match=rf"{component}.*live.*{original_id}.*earliest observation"):
+        check_grid((source,), (ledger("live", (attempt,), offset=(0, 2)),))
+
+
+@pytest.mark.parametrize("observation_bounds,offset", [
+    ((390_000, 390_001), (0, 3)),
+    ((390_000, 390_001), (0, None)),
+    ((None, 390_001), (0, 0)),
+])
+def test_unproven_early_copy_keeps_required_tag_unknown(observation_bounds, offset):
+    source = SourceEpoch(SERIES, HISTORY[0], observation_bounds, True, True)
+    attempt = copy(HISTORY[0], "first", 389_997)
+    result = check_grid((source,), (ledger("live", (attempt,), offset=offset),))
+    assert result.first_receipt_status == "unknown"
+    assert result.slots[0] == (390_000, "unknown", None)
+
+
+def test_cli_checks_early_receipt_using_copy_clock_and_reports_the_join(witness):
+    source = witness["source"][0]
+    source["utc_bounds"] = [390_000, 390_001]
+    witness["source"] = [source]
+    receiver = witness["receivers"][0]
+    first = receiver["copies"][0]
+    first["validity_bounds"] = [389_997, 389_997]
+    receiver["copies"] = [first]
+    receiver["ledger_clock_offset"] = [0, 3]
+    receiver["receipt_clock_offset"] = [0, 2]
+
+    rejected = _run_cli(json.dumps(witness), "--explain-receivers")
+    assert (rejected.returncode, rejected.stdout) == (2, "")
+    assert "validity_bounds on receiver 'local' for original 'epoch-0', copy 'first'" in rejected.stderr
+
+    receiver["receipt_clock_offset"] = [0, 3]
+    admitted = _run_cli(json.dumps(witness), "--explain-receivers")
+    assert admitted.returncode == 0, admitted.stderr
+    report = json.loads(admitted.stdout)
+    assert report["first_receipt_status"] == "unknown"
+    assert report["receiver_evidence"]["by_original"] == {}
 
 
 def test_cli_validates_receivers_when_no_original_ids_are_resolved(witness):
