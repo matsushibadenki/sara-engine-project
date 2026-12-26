@@ -100,7 +100,7 @@ The source review requires attribution of the first complete receipt for each of
 
 The offline CLI takes a single metadata-only fixed-grid witness from standard input. The caller supplies the independently reviewed grid, split, original IDs, clocks and coverage. The CLI shows the required slots, timing verdict, source-review verdict, and IDs for which a receipt was evaluated but the first copy could not be attributed. An impossible window stays incompatible. Unresolved source slots remain visible by UTC tag. Covered receipt intervals, incomplete path rosters, a tied arrival and a late result are tested on hand-defined metadata. The CLI only screens the declared witness. The 180 fit dates, 70,212 arrivals, class and opposing-history requirements and all test seals still apply.
 
-Generate a JSON witness from the synthetic variables above and pipe it to `PYTHONPATH=src:. python3.10 -B -m scripts.eval.paired_ledger_screen`. The optional `source_journal_coverage` is separate from the receiver's coverage. Omitted clock offsets mean the corresponding timestamps are already on the UTC clock. Use `[null, null]` for an evidenced clock domain with an unresolved UTC offset. Bounds for individual times are inclusive and coverage spans are half-open.
+Generate a JSON witness from the synthetic variables above and pipe it to `PYTHONPATH=src:. python3.10 -B -m scripts.eval.paired_ledger_screen`. The optional `source_journal_coverage` is separate from the receiver's coverage. Omit a clock offset only if those timestamps are already in UTC. An explicit `[0, 0]` is equivalent. Use `[null, null]` for an evidenced clock domain with an unresolved UTC offset. A clock offset provided as bare `null` is invalid. Bounds for individual times are inclusive and coverage spans are half-open.
 
 ```python
 import json
@@ -123,6 +123,16 @@ print(json.dumps({
 ```
 
 Both verdicts are `compatible` for this example. With an uncovered alternative receiver, `timing_status` stays `compatible` and `first_receipt_status` becomes `unknown`. Process exit 0 means the CLI returned a report. Check the verdicts before advancing the witness. Invalid JSON or a rejected schema exits 2.
+
+### Validate clock declarations at the CLI boundary
+
+🟢 [Done] A bare `null` in either `ledger_clock_offset` or `receipt_clock_offset` previously took the default zero offset and gave both verdicts as `compatible` on a synthetic witness. The CLI now rejects both inputs, names the field, and exits 2 without a verdict. Tests confirm that omission and `[0, 0]` give identical reports. With `[null, null]` for the ledger clock, the timely copy is still visible and first-receipt attribution is unknown. With `[null, null]` for the receipt clock, both verdicts are unknown. The JSON reader rejects `NaN`, `Infinity` and `-Infinity`, including for cutoffs that skip ledger timing checks.
+
+All 1,017 offline research checks passed. The 12 saved Jülich and Rzecin catalogue windows still report unknown timing and first-receipt verdicts with all nine slots unresolved in each window. [Catalogue window definitions](R2_JUELICH_AND_RZECIN_RECEIPT_FOLLOWUP.md#fixed-cli-checks)
+
+日本語　時計の項目を省略できるのは時刻が既にUTCの場合で、`[0, 0]` と同じ扱い。UTCとのずれが不明なら `[null, null]` を使う。`null` 単独や非標準のJSON数値は判定を返さず拒否する。台帳時計のずれが不明な場合は初回完全受信の特定が保留となり、受信時計のずれが不明な場合は締切判定も保留となる。
+
+简体中文　时间戳已经采用UTC时可省略时钟偏移字段，效果等同于 `[0, 0]`。UTC偏移未知时使用 `[null, null]`。单独的 `null` 和非标准JSON数值会被拒绝，且不会输出判定。台账时钟偏移未知时保留首次完整接收归属，接收时钟偏移未知时同时保留截止判定。
 
 ### Partial ledger evidence
 

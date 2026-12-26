@@ -321,6 +321,44 @@ def test_cli_refuses_duplicate_metadata_keys_and_non_metadata_fields(witness):
         assert run.stdout == ""
 
 
+@pytest.mark.parametrize("field,unknown_timing", [
+    ("ledger_clock_offset", "compatible"),
+    ("receipt_clock_offset", "unknown"),
+])
+def test_cli_distinguishes_omitted_unknown_and_malformed_clock_offsets(witness, field, unknown_timing):
+    receiver = witness["receivers"][0]
+    omitted = _run_cli(json.dumps(witness))
+    assert omitted.returncode == 0, omitted.stderr
+    baseline = json.loads(omitted.stdout)
+    assert baseline["timing_status"] == baseline["first_receipt_status"] == "compatible"
+
+    receiver[field] = [0, 0]
+    utc = _run_cli(json.dumps(witness))
+    assert utc.returncode == 0, utc.stderr
+    assert json.loads(utc.stdout) == baseline
+
+    receiver[field] = [None, None]
+    unknown = _run_cli(json.dumps(witness))
+    assert unknown.returncode == 0, unknown.stderr
+    unknown_report = json.loads(unknown.stdout)
+    assert unknown_report["timing_status"] == unknown_timing
+    assert unknown_report["first_receipt_status"] == "unknown"
+
+    receiver[field] = None
+    malformed = _run_cli(json.dumps(witness))
+    assert (malformed.returncode, malformed.stdout) == (2, "")
+    assert f"{field} must be an array of two bounds" in malformed.stderr
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+def test_cli_rejects_non_json_clock_constants_before_geometry_screen(witness, constant):
+    witness["cutoff"] += 1  # This window would skip timing checks for the supplied copy.
+    witness["receivers"][0]["copies"][0]["value_bounds"] = ["invalid-constant", None]
+    run = _run_cli(json.dumps(witness).replace('"invalid-constant"', constant))
+    assert (run.returncode, run.stdout) == (2, "")
+    assert f"Invalid JSON constant: {constant}" in run.stderr
+
+
 def test_cli_explains_each_receiver_without_changing_window_verdicts(witness):
     covered = {"series_id": SERIES, "ledger_coverage_spans": [[0, EXPIRY + 2]], "copies": []}
     witness["receivers"].extend((

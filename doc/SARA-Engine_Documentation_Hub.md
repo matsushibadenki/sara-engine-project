@@ -38,13 +38,19 @@ Use the archive for:
 - Legacy tool descriptions that no longer match the active script surface.
 - External papers, PDFs, diagrams, and notes that have not been promoted to active acceptance criteria.
 
-## Current Snapshot
+## Implementation and current priority
 
-- v1.1 release gate: `15/15` checks passing.
-- Research product completion gate: `12/12` checks passing.
-- ANN-efficiency roadmap gate: `6/6` stages passing.
-- Full test suite: `904` tests passing in the Python 3.10 project environment.
-- Current next focus: paired physical energy measurement, stronger external baselines, research-grade benchmark packaging, hardware portability profiles, and operator usability.
+| Area | Entry point | What it covers |
+| --- | --- | --- |
+| Runtime | [Python package](../src/sara_engine/) · [Rust extension](../src/sara_engine/lib.rs) | Sparse event processing, local learning, memory and inference |
+| Research and evaluation | [Evaluation code](../src/sara_engine/evaluation/) · [Offline CLIs](TOOLS.md#independent-source-screening) · [Research roadmap](ROADMAP.md) | Independent-source qualification, frozen comparisons and saved evidence |
+| Operations | [Autobot roadmap](../bot/ROADMAP.md) · [Publisher pilot](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure) | Operator dashboards, publisher acceptance and operational checks |
+
+🟠 [Next] Verify one independent delayed-outcome task. Start with the original-ID join for cutoff validity and first complete receipt. After qualification, compare local temporal memory with the matched event-driven scalar and the strong non-spiking controls. The physical energy protocol depends on the independent result, causal evidence and a resource question that could change the decision. See the [current priorities](ROADMAP.md#priorities), [resource decision](R2_MECHANISM_DECISION_GATE.md) and [release verification](RELEASE_CHECKLIST.md).
+
+日本語　PythonとRustの実行系、独立課題・対照実験を扱う評価系、Autobotと配信者パイロットの運用系がある。研究では、締切時の有効性と初回完全受信を原記録IDで照合し、独立課題の成立を最優先する。物理エネルギーの計測は、独立課題での有用性と機構の因果的な寄与を確認し、計測結果が次の判断を変え得る場合に検討する。
+
+简体中文　项目包含Python与Rust运行时、负责独立任务和对照实验的评估工具，以及Autobot和发布方试点等运维模块。研究优先通过原始记录ID关联截止时的有效性与首次完整接收，确认独立任务。独立任务的效用与机制的因果贡献得到验证，且测量可能改变后续决策时，再考虑测量实际能耗。
 
 ## Recommended Review Flow
 

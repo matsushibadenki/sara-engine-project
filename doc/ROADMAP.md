@@ -86,6 +86,12 @@ The 19 commits after `43075fb` through `17abe61` updated only the roadmap and it
 
 ### History and credit timing
 
+🟢 [Done] Validate clock declarations in the paired-ledger CLI. Synthetic witnesses showed that a bare `null` could certify the first receipt by silently assuming zero offset. Omitted UTC offsets and explicit `[0, 0]` now have verified parity. Unknown offsets use `[null, null]`. Malformed declarations fail before producing a verdict. Rzecin still needs its on-site evidence and development support verification. The test splits stay sealed. [Clock input verification](R2_PAIRED_LEDGER_PREFLIGHT.md#validate-clock-declarations-at-the-cli-boundary)
+
+日本語　受信台帳CLIで、時計のずれが不明な入力をUTCと誤認して初回完全受信を確定する問題を修正した。Rzecinの現地証拠と開発期間の支持は引き続き未確認で、テスト封印を維持する。
+
+简体中文　修复接收台账CLI将未知时钟偏移视为UTC并误判首次完整接收的问题。Rzecin现场证据和开发期支持仍待核实，维持测试封存。
+
 🟢 [Done] Derive the eight consecutive history tags and the exact outcome tag from a documented native grid. A regression showed that hand-picked IDs could skip an invalid epoch. The fixed-grid preflight kept that epoch in its position and rejected the window. A missing required tag is excluded when the source journal certifies coverage and stays unknown when coverage is unresolved. [Fixed-grid check](R2_PAIRED_LEDGER_PREFLIGHT.md#selecting-consecutive-originals-on-a-fixed-grid)
 
 🟢 [Done] Join separate source and receiver metadata for a selected eight-event window and its outcome by original record ID within one series generation. The adapter reports receipt-only IDs and unresolved source clocks. It reuses pre-merge receipt coverage, expiry and history checks. Synthetic ledger tests pass. Potsdam still requires the dated field mapping and covered UTC export. [Paired ledger preflight](R2_PAIRED_LEDGER_PREFLIGHT.md)

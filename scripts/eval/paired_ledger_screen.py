@@ -22,6 +22,10 @@ def _unique_keys(pairs):
     return result
 
 
+def _invalid_constant(value):
+    raise ValueError(f"Invalid JSON constant: {value}")
+
+
 def _fields(record, name, required, optional=()):
     if type(record) is not dict or not set(required) <= record.keys() <= set(required) | set(optional):
         raise ValueError(f"Unexpected fields in {name}")
@@ -33,9 +37,9 @@ def _array(value):
     return value
 
 
-def _pair(value):
-    if len(_array(value)) != 2:
-        raise ValueError("Expected a JSON array of two bounds")
+def _pair(value, *, name="Time bounds"):
+    if type(value) is not list or len(value) != 2:
+        raise ValueError(f"{name} must be an array of two bounds")
     return tuple(value)
 
 
@@ -55,7 +59,7 @@ def _copy(row):
 def _receiver(row):
     clocks = ("ledger_clock_offset", "receipt_clock_offset")
     _fields(row, "receiver ledger", ("series_id", "receiver_id", "copies", "ledger_coverage_spans"), clocks)
-    offsets = {key: _pair(row[key]) for key in clocks if row.get(key) is not None}
+    offsets = {key: _pair(row[key], name=key) for key in clocks if key in row}
     return ReceiverLedger(row["series_id"], ReceiverReceiptEvidence(
         row["receiver_id"], tuple(map(_copy, _array(row["copies"]))),
         tuple(map(_pair, _array(row["ledger_coverage_spans"]))), **offsets,
@@ -119,7 +123,8 @@ def main():
     parser.add_argument("--explain-receivers", action="store_true", help="Include timing evidence for each receiver")
     args = parser.parse_args()
     try:
-        report = _screen(json.load(sys.stdin, object_pairs_hook=_unique_keys), explain_receivers=args.explain_receivers)
+        document = json.load(sys.stdin, object_pairs_hook=_unique_keys, parse_constant=_invalid_constant)
+        report = _screen(document, explain_receivers=args.explain_receivers)
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(report, indent=2))
