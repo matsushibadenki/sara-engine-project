@@ -91,6 +91,25 @@ def test_cli_full_history_requires_grid_evidence_in_both_splits(manifest):
     assert not run.stdout
 
 
+def test_cli_history_receipt_bounds_require_full_history_and_report_the_bounded_result(manifest):
+    manifest["cutoff_grid"] = [0, 30]
+    manifest["development"][0]["utc_span"] = [0, 1622]
+    manifest["fit_span"] = [0, 811]
+    manifest["confirmation_span"] = [811, 1622]
+    manifest["catalogue_scope"] = [[0, 1622]]
+    manifest["history_receipt_bounds"] = [{"utc_span": [180, 181], "minimum_delay": 31}]
+    document = json.dumps(manifest)
+
+    run = _run(document)
+    assert run.returncode == 2
+    assert "History receipt bounds require full-history capacity" in run.stderr
+    assert not run.stdout
+
+    run = _run(document, "--require-full-history")
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout)["full_history_receipt_bounded_capacity"]["fit"] == {"cutoffs": 0, "utc_days": 0}
+
+
 @pytest.mark.parametrize(("period", "fit_cutoffs"), [(600, 1), (601, 0), (86_400, 0)])
 def test_cli_matches_shared_batches_to_the_inclusive_expiry(manifest, period, fit_cutoffs):
     manifest["shared_receipt_batch_schedules"] = [

@@ -90,6 +90,7 @@ def screen_manifest_capacity(
     cutoff_grid: tuple[int, int] | None = None,
     observation_grids: Iterable[ObservationGrid] = (),
     current_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
+    history_receipt_bounds: Iterable[ReceiptDelayEnvelope] | None = None,
     outcome_receipt_bounds: Iterable[ReceiptDelayEnvelope] = (),
     outcome_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
     current_batch_schedules: Iterable[ReceiptBatchSchedule] = (),
@@ -113,8 +114,9 @@ def screen_manifest_capacity(
     With require_full_history, the grid evidence must cover both splits.
     Keep the eight history tags and exact outcome in a single fixed-phase
     epoch and require possible source coverage for every history tag.
-    The seven earlier tags are optimistically assumed received by cutoff.
-    The existing receipt bounds still apply to the current and outcome tags.
+    The seven earlier tags have a receipt deadline equal to the cutoff.
+    History receipt bounds are optional and apply only to those seven tags.
+    The current and exact outcome keep their separate receipt bounds.
     A receipt bound applies to every possible copy of a tag for its role.
     Timing outside its span remains unconstrained. Within each role, spans
     are disjoint and contained in development, like catalogue spans.
@@ -162,6 +164,8 @@ def screen_manifest_capacity(
         raise ValueError("Expected chronological disjoint fit and confirmation splits")
     if type(require_full_history) is not bool:
         raise ValueError("Expected a boolean full-history capacity flag")
+    if history_receipt_bounds is not None and not require_full_history:
+        raise ValueError("History receipt bounds require full-history capacity")
     ticks_per_second = positive_integer(ticks_per_second)
     if placement_change_bounds is not None and (
         type(placement_change_bounds) is not tuple or len(placement_change_bounds) != 2
@@ -204,6 +208,9 @@ def screen_manifest_capacity(
         grids = _full_history_epochs(grids, cutoff_grid, development_ranges)
 
     current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
+    history_bounds = _validate_receipt_bounds(
+        () if history_receipt_bounds is None else history_receipt_bounds, development_ranges,
+    )
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
     shared_batches = _validate_batches(shared_receipt_batch_schedules, development_ranges, "shared")
     current_batches = _validate_batches((*current_batch_schedules, *shared_batches), development_ranges, "current")
@@ -247,9 +254,11 @@ def screen_manifest_capacity(
         current = _receipt_envelopes(scheduled_current, current_bounds)
         outcome = _receipt_envelopes(scheduled_outcomes, outcome_bounds)
         if grids:
-            cutoff_lattices = (
-                _full_history_cutoff_grids(possible, split, grids, ticks_per_second) if require_full_history else None
-            )
+            cutoff_lattices = None
+            if require_full_history:
+                cutoff_lattices = _full_history_cutoff_grids(
+                    tuple(_receipt_envelopes(possible, history_bounds)), split, grids, ticks_per_second,
+                )
             calendar = _exact_grid_arrival_capacity(
                 current, outcome, *split, grids, ticks_per_second, cutoff_lattices=cutoff_lattices,
             )
@@ -399,7 +408,7 @@ def _full_history_epochs(
 
 
 def _full_history_cutoff_grids(
-    possible: Sequence[tuple[int, int]],
+    history: Sequence[ReceiptDelayEnvelope],
     split: tuple[int, int],
     grids: Sequence[ObservationGrid],
     ticks_per_second: int,
@@ -412,18 +421,30 @@ def _full_history_cutoff_grids(
         if not timing.direct_all_eight or first >= end:
             continue
 
-        # Shift possible observation intervals by each history age. Testing
-        # their intersection on the lattice keeps gaps between native tags harmless.
-        left = bisect_right(possible, start, key=lambda span: span[1])
-        right = bisect_right(possible, stop - 1, key=lambda span: span[0])
-        source_spans = tuple(_intersections(possible[left:right], (start, stop)))
+        left = bisect_right(history, start, key=lambda envelope: envelope.stop)
+        right = bisect_right(history, stop - 1, key=lambda envelope: envelope.start)
+        source_envelopes = history[left:right]
         eligible = [(first, end)]
-        for age in range(0, timing.history_span_ticks + 1, grid.period):
-            eligible = list(_intersect_spans(eligible, ((lo + age, hi + age) for lo, hi in source_spans)))
+        # The current tag is checked by the separate current receipt envelopes.
+        for age in range(grid.period, timing.history_span_ticks + 1, grid.period):
+            eligible = list(_intersect_spans(eligible, _history_cutoff_spans(source_envelopes, age)))
             if not eligible:
                 break
         for lo, hi in eligible:
             yield ObservationGrid(lo, hi, grid.anchor, grid.period)
+
+
+def _history_cutoff_spans(
+    envelopes: Iterable[ReceiptDelayEnvelope], age: int,
+) -> Iterator[tuple[int, int]]:
+    """Shift possible tags to cutoffs where the history record could be ready."""
+    for start, stop, not_before, delay in envelopes:
+        if delay <= age:
+            first, end = start + age, stop + age
+            if not_before is not None:
+                first = max(first, not_before)
+            if first < end:
+                yield first, end
 
 
 def _validate_receipt_bounds(

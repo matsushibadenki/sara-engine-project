@@ -20,7 +20,8 @@ REQUIRED_FIELDS = {
     "development", "sealed", "historical", "fit_span", "confirmation_span", "catalogue_scope",
 }
 RECEIPT_BOUND_FIELDS = {
-    "current_receipt_bounds", "outcome_receipt_bounds", "current_batch_schedules", "outcome_batch_schedules",
+    "current_receipt_bounds", "history_receipt_bounds", "outcome_receipt_bounds",
+    "current_batch_schedules", "outcome_batch_schedules",
     "shared_receipt_batch_schedules",
     "outcome_snapshot_budget",
     "outcome_snapshots",
@@ -144,6 +145,9 @@ def _evaluate(document, *, history_credit_timing=False, require_full_history=Fal
         cutoff_grid=None if grid is None else _interval(grid),
         observation_grids=_observation_grids(document.get("observation_grids", [])),
         current_receipt_bounds=_receipt_bounds(document.get("current_receipt_bounds", [])),
+        history_receipt_bounds=(
+            _receipt_bounds(document["history_receipt_bounds"]) if "history_receipt_bounds" in document else None
+        ),
         outcome_receipt_bounds=_receipt_bounds(document.get("outcome_receipt_bounds", [])),
         current_batch_schedules=_batches(document.get("current_batch_schedules", [])),
         outcome_batch_schedules=_batches(document.get("outcome_batch_schedules", [])),

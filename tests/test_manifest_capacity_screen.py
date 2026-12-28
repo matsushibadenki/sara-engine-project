@@ -105,6 +105,42 @@ def test_full_history_keeps_inclusive_outcome_deadline_and_allows_gaps_during_th
     assert report.fit == ArrivalCapacity(301 - delay, 301 - delay)
 
 
+@pytest.mark.parametrize(("tag", "delay", "ready", "expected"), [
+    (180, 30_000, 210_000, 1),
+    (180, 30_001, 210_000, 0),
+    (180, 30_000, 210_001, 0),
+    (0, 210_000, None, 1),
+    (0, 210_001, None, 0),
+    (181, 500_000, 900_000, 1),
+    (210, 500_000, 900_000, 1),
+    (510, 500_000, 900_000, 1),
+])
+def test_full_history_receipt_bounds_use_the_age_of_each_earlier_native_tag(tag, delay, ready, expected):
+    report = _screen(
+        (_extent("history", 0, 210_001), _extent("outcome", 510_000, 510_001)),
+        fit_span=(0, 810_001), confirmation_span=(810_001, 1_620_002),
+        catalogue_scope=((0, 1_620_002),),
+        ticks_per_second=1000, cutoff_grid=(0, 30_000), require_full_history=True,
+        history_receipt_bounds=(ReceiptDelayEnvelope(tag * 1000, tag * 1000 + 1, ready, delay),),
+    )
+    assert report.fit == ArrivalCapacity(expected, expected)
+
+
+def test_full_history_excludes_late_backfill_and_keeps_unbounded_history_possible():
+    entries = (_extent("development", 0, 2402),)
+    options = dict(
+        fit_span=(0, 1201), confirmation_span=(1201, 2402), catalogue_scope=((0, 2402),),
+        observation_grids=(ObservationGrid(0, 2402, 0, 30),), require_full_history=True,
+    )
+    baseline = _screen(entries, **options)
+    delayed = _screen(
+        entries, **options, history_receipt_bounds=(ReceiptDelayEnvelope(0, 210, available_not_before=390),),
+    )
+    assert baseline.fit == ArrivalCapacity(7, 1)
+    assert delayed.fit == ArrivalCapacity(4, 1)
+    assert delayed.confirmation == baseline.confirmation
+
+
 @pytest.mark.parametrize("scale", [1, 1000])
 def test_requires_exact_native_outcome_at_each_split_boundary(scale):
     fit_stop = 600 * scale + 1
