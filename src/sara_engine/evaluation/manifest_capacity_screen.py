@@ -1,6 +1,7 @@
 """Screen exact delayed-outcome capacity after validating source ancestry."""
 
-from collections.abc import Iterable
+from bisect import bisect_right
+from collections.abc import Iterable, Iterator, Sequence
 from typing import Literal, NamedTuple
 
 from .calendar_slot_ceiling import (
@@ -18,6 +19,7 @@ from .calendar_slot_ceiling import (
     catalogued_arrival_capacity,
 )
 from .development_capacity_screen import DevelopmentCapacityScreen, SplitCapacity, screen_development_capacity
+from .history_credit_timing import regular_grid_timing
 from .source_lineage import NativeSourceExtent, SourceLineageScreen, screen_source_lineage
 from .source_metadata_feasibility import positive_integer
 
@@ -95,6 +97,7 @@ def screen_manifest_capacity(
     placement_change_bounds: tuple[int, int] | None = None,
     outcome_snapshot_budget: OutcomeSnapshotBudget | None = None,
     outcome_snapshots: Iterable[OutcomeSnapshot] | None = None,
+    require_full_history: bool = False,
 ) -> ManifestCapacityScreen | PlacementCapacityScreen:
     """Bound one native series using catalogue evidence and receipt lower bounds.
 
@@ -107,6 +110,11 @@ def screen_manifest_capacity(
     Alternatively, observation_grids gives disjoint dated tag grids.
     Untagged spans stay unconstrained. Both tags must obey the grid in
     force at their own times, including across a cadence change.
+    With require_full_history, the grid evidence must cover both splits.
+    Keep the eight history tags and exact outcome in a single fixed-phase
+    epoch and require possible source coverage for every history tag.
+    The seven earlier tags are optimistically assumed received by cutoff.
+    The existing receipt bounds still apply to the current and outcome tags.
     A receipt bound applies to every possible copy of a tag for its role.
     Timing outside its span remains unconstrained. Within each role, spans
     are disjoint and contained in development, like catalogue spans.
@@ -152,6 +160,8 @@ def screen_manifest_capacity(
     _validate_span(confirmation_span)
     if fit_span[1] > confirmation_span[0]:
         raise ValueError("Expected chronological disjoint fit and confirmation splits")
+    if type(require_full_history) is not bool:
+        raise ValueError("Expected a boolean full-history capacity flag")
     ticks_per_second = positive_integer(ticks_per_second)
     if placement_change_bounds is not None and (
         type(placement_change_bounds) is not tuple or len(placement_change_bounds) != 2
@@ -190,6 +200,8 @@ def screen_manifest_capacity(
     grids = _validate_observation_grids(observation_grids, development_ranges)
     if grids and cutoff_grid is not None:
         raise ValueError("Specify either cutoff_grid or dated observation_grids")
+    if require_full_history:
+        grids = _full_history_epochs(grids, cutoff_grid, development_ranges)
 
     current_bounds = _validate_receipt_bounds(current_receipt_bounds, development_ranges)
     outcome_bounds = _validate_receipt_bounds(outcome_receipt_bounds, development_ranges)
@@ -235,7 +247,12 @@ def screen_manifest_capacity(
         current = _receipt_envelopes(scheduled_current, current_bounds)
         outcome = _receipt_envelopes(scheduled_outcomes, outcome_bounds)
         if grids:
-            calendar = _exact_grid_arrival_capacity(current, outcome, *split, grids, ticks_per_second)
+            cutoff_lattices = (
+                _full_history_cutoff_grids(possible, split, grids, ticks_per_second) if require_full_history else None
+            )
+            calendar = _exact_grid_arrival_capacity(
+                current, outcome, *split, grids, ticks_per_second, cutoff_lattices=cutoff_lattices,
+            )
         else:
             calendar = catalogued_arrival_capacity(
                 current,
@@ -352,6 +369,61 @@ def _validate_observation_grids(
     if any(left.stop > right.start for left, right in zip(validated, validated[1:])):
         raise ValueError("Expected disjoint observation grids")
     return validated
+
+
+def _full_history_epochs(
+    grids: list[ObservationGrid],
+    cutoff_grid: tuple[int, int] | None,
+    development_ranges: Sequence[tuple[int, int]],
+) -> list[ObservationGrid]:
+    if cutoff_grid is not None:
+        if (type(cutoff_grid) is not tuple or len(cutoff_grid) != 2
+                or any(type(tick) is not int for tick in cutoff_grid) or cutoff_grid[1] <= 0):
+            raise ValueError("Expected an integer grid anchor and positive integer period")
+        return [ObservationGrid(*span, *cutoff_grid) for span in development_ranges]
+
+    grid_spans = [(grid.start, grid.stop) for grid in grids]
+    if any(next(_uncovered_spans(grid_spans, *span), None) is not None for span in development_ranges):
+        raise ValueError("Full-history capacity requires observation grids covering both development splits")
+
+    epochs: list[ObservationGrid] = []
+    for grid in grids:
+        if epochs:
+            last = epochs[-1]
+            if (last.stop == grid.start and last.period == grid.period
+                    and (grid.anchor - last.anchor) % grid.period == 0):
+                epochs[-1] = last._replace(stop=grid.stop)
+                continue
+        epochs.append(grid)
+    return epochs
+
+
+def _full_history_cutoff_grids(
+    possible: Sequence[tuple[int, int]],
+    split: tuple[int, int],
+    grids: Sequence[ObservationGrid],
+    ticks_per_second: int,
+) -> Iterator[ObservationGrid]:
+    outcome_shift = MIN_OUTCOME_DELAY * ticks_per_second
+    for grid in grids:
+        start, stop = max(grid.start, split[0]), min(grid.stop, split[1])
+        timing = regular_grid_timing(grid.period, ticks_per_second=ticks_per_second)
+        first, end = start + timing.history_span_ticks, stop - outcome_shift
+        if not timing.direct_all_eight or first >= end:
+            continue
+
+        # Shift possible observation intervals by each history age. Testing
+        # their intersection on the lattice keeps gaps between native tags harmless.
+        left = bisect_right(possible, start, key=lambda span: span[1])
+        right = bisect_right(possible, stop - 1, key=lambda span: span[0])
+        source_spans = tuple(_intersections(possible[left:right], (start, stop)))
+        eligible = [(first, end)]
+        for age in range(0, timing.history_span_ticks + 1, grid.period):
+            eligible = list(_intersect_spans(eligible, ((lo + age, hi + age) for lo, hi in source_spans)))
+            if not eligible:
+                break
+        for lo, hi in eligible:
+            yield ObservationGrid(lo, hi, grid.anchor, grid.period)
 
 
 def _validate_receipt_bounds(

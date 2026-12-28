@@ -123,7 +123,7 @@ def _capacity_json(report):
     }
 
 
-def _evaluate(document, *, history_credit_timing=False):
+def _evaluate(document, *, history_credit_timing=False, require_full_history=False):
     if type(document) is not dict or not REQUIRED_FIELDS <= document.keys() <= REQUIRED_FIELDS | OPTIONAL_FIELDS:
         raise ValueError("Expected the three inventories, both split spans and explicit catalogue scope")
     grid = document.get("cutoff_grid")
@@ -151,6 +151,7 @@ def _evaluate(document, *, history_credit_timing=False):
         placement_change_bounds=placement_change,
         outcome_snapshot_budget=snapshot_budget,
         outcome_snapshots=_snapshots(document["outcome_snapshots"]) if "outcome_snapshots" in document else None,
+        require_full_history=require_full_history,
     )
     lineage = report.lineage
     capacity_key = (
@@ -167,6 +168,8 @@ def _evaluate(document, *, history_credit_timing=False):
         }
     else:
         capacity = _capacity_json(report)
+    if require_full_history:
+        capacity_key = "full_history_" + capacity_key
     result = {
         "lineage": {
             "status": lineage.status,
@@ -200,10 +203,16 @@ def main() -> int:
         "--history-credit-timing", action="store_true",
         help="Report conditional eight-event timing for each distinct native period.",
     )
+    parser.add_argument(
+        "--require-full-history", action="store_true",
+        help="Bound cutoffs with eight possible consecutive observations on one documented native grid.",
+    )
     args = parser.parse_args()
     try:
         document = json.load(sys.stdin, object_pairs_hook=_unique_keys)
-        result = _evaluate(document, history_credit_timing=args.history_credit_timing)
+        result = _evaluate(
+            document, history_credit_timing=args.history_credit_timing, require_full_history=args.require_full_history,
+        )
     except ValueError as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

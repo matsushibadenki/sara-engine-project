@@ -70,6 +70,27 @@ def test_cli_reports_limited_capacity_and_fixed_gates(manifest):
     assert {"condition": "development_arrivals", "ceiling": 2, "minimum": 70_212} in capacity["checks"]
 
 
+def test_cli_full_history_keeps_default_pair_screen_and_rejects_credit_age_violation(manifest):
+    manifest["cutoff_grid"] = [0, 60]
+    document = json.dumps(manifest)
+    pairs = json.loads(_run(document).stdout)
+    assert pairs["immediate_receipt_capacity"]["fit"] == {"cutoffs": 1, "utc_days": 1}
+    run = _run(document, "--require-full-history", "--history-credit-timing")
+    assert run.returncode == 0, run.stderr
+    report = json.loads(run.stdout)
+    assert report["history_credit_timing"]["grids"][0]["direct_all_eight"] is False
+    assert report["full_history_immediate_receipt_capacity"]["fit"] == {"cutoffs": 0, "utc_days": 0}
+    assert "immediate_receipt_capacity" not in report
+
+
+def test_cli_full_history_requires_grid_evidence_in_both_splits(manifest):
+    manifest["observation_grids"] = [{"utc_span": [0, 601], "anchor": 0, "period": 30}]
+    run = _run(json.dumps(manifest), "--require-full-history")
+    assert run.returncode == 2
+    assert "requires observation grids covering both development splits" in run.stderr
+    assert not run.stdout
+
+
 @pytest.mark.parametrize(("period", "fit_cutoffs"), [(600, 1), (601, 0), (86_400, 0)])
 def test_cli_matches_shared_batches_to_the_inclusive_expiry(manifest, period, fit_cutoffs):
     manifest["shared_receipt_batch_schedules"] = [

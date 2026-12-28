@@ -347,7 +347,9 @@ def _exact_outcome_grids(grids, split_start, split_stop, shift):
             outcome = next(outcomes, None)
 
 
-def _exact_grid_arrival_capacity(current, outcome, split_start, split_stop, grids, ticks_per_second):
+def _exact_grid_arrival_capacity(
+    current, outcome, split_start, split_stop, grids, ticks_per_second, *, cutoff_lattices=None,
+):
     """Bound exact pairs on piecewise documented observation grids."""
     shift = MIN_OUTCOME_DELAY * ticks_per_second
     expiry = OUTCOME_EXPIRY * ticks_per_second
@@ -356,10 +358,12 @@ def _exact_grid_arrival_capacity(current, outcome, split_start, split_stop, grid
         outcome_envelopes=outcome, exact_outcome=True,
     ))
     span = next(possible, None)
+    if cutoff_lattices is None:
+        cutoff_lattices = _exact_outcome_grids(grids, split_start, split_stop, shift)
 
     def eligible_grids():
         nonlocal span
-        for grid in _exact_outcome_grids(grids, split_start, split_stop, shift):
+        for grid in cutoff_lattices:
             while span is not None and span[0] < grid.stop:
                 first = max(grid.start, span[0])
                 stop = min(grid.stop, span[1], split_stop - expiry)

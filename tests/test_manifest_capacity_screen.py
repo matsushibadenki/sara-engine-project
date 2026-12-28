@@ -71,6 +71,40 @@ def test_dated_grid_pair_requires_compatible_timestamp_phases(outcome_phase, cou
     assert report.fit == ArrivalCapacity(count, count)
 
 
+@pytest.mark.parametrize(("gap", "exhaustive", "expected"), [(30, True, 0), (31, True, 1), (30, False, 1)])
+def test_full_history_distinguishes_native_gaps_from_off_grid_or_unlisted_ticks(gap, exhaustive, expected):
+    options = dict(
+        fit_span=(0, 811), confirmation_span=(811, 1622),
+        catalogue_scope=((0, 1622),) if exhaustive else ((0, gap), (gap + 1, 1622)),
+        cutoff_grid=(0, 30), require_full_history=True,
+    )
+    entries = (_extent("before-gap", 0, gap), _extent("after-gap", gap + 1, 811))
+    assert _screen(entries, **options).fit == ArrivalCapacity(expected, expected)
+    assert _screen(entries, **(options | {"require_full_history": False})).fit == ArrivalCapacity(4, 1)
+
+
+@pytest.mark.parametrize(("second_anchor", "expected"), [(30, 1), (15, 0)])
+def test_full_history_combines_only_adjacent_grids_with_the_same_phase(second_anchor, expected):
+    report = _screen(
+        (_extent("development", 0, 1622),),
+        fit_span=(0, 811), confirmation_span=(811, 1622), catalogue_scope=((0, 1622),),
+        observation_grids=(ObservationGrid(0, 420, 0, 30), ObservationGrid(420, 1622, second_anchor, 30)),
+        require_full_history=True,
+    )
+    assert report.fit == ArrivalCapacity(expected, expected)
+
+
+@pytest.mark.parametrize("delay", [300, 301])
+def test_full_history_keeps_inclusive_outcome_deadline_and_allows_gaps_during_the_wait(delay):
+    report = _screen(
+        (_extent("history", 0, 211), _extent("outcome", 510, 511)),
+        fit_span=(0, 811), confirmation_span=(811, 1622), catalogue_scope=((0, 1622),),
+        cutoff_grid=(0, 30), require_full_history=True,
+        outcome_receipt_bounds=(ReceiptDelayEnvelope(510, 511, minimum_delay=delay),),
+    )
+    assert report.fit == ArrivalCapacity(301 - delay, 301 - delay)
+
+
 @pytest.mark.parametrize("scale", [1, 1000])
 def test_requires_exact_native_outcome_at_each_split_boundary(scale):
     fit_stop = 600 * scale + 1
