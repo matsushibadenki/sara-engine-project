@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen the Astroni and Conrad one-second gravity series.** Astroni has 717 development date labels and its named public release misses the fixed deadlines. Conrad’s ideal calendar allows 833,740 cutoffs. The complete-month scenario allows at most 17 when applied only to the earlier seven records. Both still need same-ID local validity and receipt evidence. [Public metadata and CLI audit](R2_ASTRONI_AND_CONRAD_ORIGINAL_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen Iowa A2 and E39 Julbø.** The nominal 1 Hz and 10 Hz series fit eight consecutive observations and the exact five-minute outcome. The public four-hour and daily outcome paths cap arrivals at 26,304 and 4,368, respectively. Prioritize Julbø's earlier KVT ingress for cutoff-valid evidence and a covered journal joined by original ID. [Public metadata and CLI audit](R2_IAO_AND_JULBO_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。Astroniの1秒原記録は開発期間の717日分を目録で確認した。公開版を使う経路は締切内に届かない。Conradの過去7件を月末まで配布できないと仮定した場合、上限は17件。次は元のUTC締切までの値・有効性と初回完全受信を同じ原記録IDで照合できる系列を優先する。開発限定取得、180有効日・70,212件・両クラス・対照履歴の条件、負の結果とテスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。Iowa A2とJulbøの公称観測間隔は履歴8件と正確に5分後の結果を両立する。公開ファイルから結果だけを受け取る場合も上限はそれぞれ26,304件と4,368件。JulbøのKVT先行経路で、UTC締切時の有効性と経路別の初回完全受信を同じ原記録IDで照合できるかを優先する。開発限定取得、180有効日・70,212件・両クラス・対照履歴の条件、負の結果とテスト封印を維持する。
 
-简体中文　优先确认独立任务。Astroni的秒值目录包含717个开发期日期，公开版路径无法满足原有截止时间。假设Conrad只能在月末提供前七条历史，上限为17条。继续优先寻找可用同一原始ID核对UTC截止时的值及有效性和首次完整接收的序列。保留仅开发期获取、180个有效日、70,212条、两类和对照历史条件，以及阴性结果与测试封存。
+简体中文　优先确认独立任务。Iowa A2与Julbø的标称间隔均支持八条历史及恰好五分钟后的结果。即使公开文件只用于获取结果，上限仍分别为26,304与4,368条。优先查明Julbø较早的KVT路径能否按同一原始ID核对截止时有效性及各路径首次完整接收。保留仅开发期获取、180个有效日、70,212条、两类和对照历史条件，以及阴性结果与测试封存。
 
 ## Current progress
 
