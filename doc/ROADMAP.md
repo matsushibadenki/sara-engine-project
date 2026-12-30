@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen RIPE Atlas 1001 and Karlstad Starlink.** Atlas separates probe and repository timestamps, and its 240-second grid excludes the full-history task. Karlstad joins relative send and receive times by run and sequence. The generous full-April ceiling is 43,180 cutoffs across 30 dates, and the nominal burst geometry gives zero. [Source audit](R2_ATLAS_1001_AND_KARLSTAD_PACKET_RECEIPT_SCREEN.md) · [Earlier EPFL and KTLX audit](R2_EPFL_EL_E_AND_KTLX_ORIGINAL_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen long-running OWAMP at ESnet and RNP.** ESnet's Albuquerque-to-Denver mesh uses a mean interval of 0.1 seconds and lacks verified native receipt coverage for the candidate split. MonIPÊ's October 2014 release gives at most 44,620 cutoffs and 16 fit dates under the optimistic split. [Source audit](R2_ESNET_AND_MONIPE_OWAMP_RECEIPT_SCREEN.md) · [Earlier RIPE Atlas and Karlstad audit](R2_ATLAS_1001_AND_KARLSTAD_PACKET_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。RIPE Atlas 1001は測定と保存の時刻を区別できるが、240秒周期では履歴8件と正確に5分後の観測を両立できない。KarlstadのStarlinkは試行と連番で相対時刻を照合できるが、4月全体を理想化しても43,180件・適合15日が上限で、公称の試行間隔では0件。取得を見送り、既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。ESnetのOWAMPは平均0.1秒で、原記録IDによる締切時の有効性と初回完全受信の照合、台帳の網羅範囲、開発限定取得が未確認。MonIPÊ公開版は2014年10月のみで、理想上限も44,620件・適合16日。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。RIPE Atlas 1001 区分测量与入库时间，240秒周期无法满足八条历史及恰好五分钟后的观测。Karlstad 的 Starlink 可按运行和序号对照相对收发时间，整个四月的理想上限仍只有43,180条及15个拟合日，标称试验间隔的上限为零。暂不获取，保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。ESnet 的 OWAMP 平均间隔为0.1秒，按原始ID关联截止时的有效性与首次完整接收、接收台账覆盖范围及仅获取开发数据的方式仍未确认。MonIPÊ 公开版本仅覆盖2014年10月，理想上限为44,620条及16个拟合日。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
