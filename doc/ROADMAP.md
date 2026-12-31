@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen CDIP Point Reyes and Oahu DHHL_8.** Their 1.28 Hz and one-second grids allow nominal five-minute pairs. Point Reyes's outcome-only 30-minute batch at 180 seconds of completion delay caps at 70,176 cutoffs with unknown phase. Oahu lists 17 development ZIPs. Cutoff validity and covered first receipt remain open. [Source audit](R2_CDIP_POINT_REYES_AND_OAHU_RECEIPT_SCREEN.md) · [RIPE and Bluesky](R2_RIPE_RIS_AND_BLUESKY_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen Kenninghall, Duck and Dresden.** Kenninghall's 30 daily files cap development at 43,180 cutoffs. Duck's single 2 Hz pressure series spans at most 214 UTC dates after calendar padding. Dresden's 100 ms station-query example supports a conditional calendar screen. Require a dated device, cutoff validity and a covered original-ID first-receipt ledger before acquisition. [Source audit](R2_KENNINGHALL_DUCK_DRESDEN_RECEIPT_SCREEN.md) · [Point Reyes and Oahu](R2_CDIP_POINT_REYES_AND_OAHU_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。Point Reyesの公称1.28 HzとOahuの1秒周期を確認した。Point Reyesの30分一括受信に180秒を要すると仮定した上限は70,176件。Oahuは開発用17か月分を照合したが、受信台帳は未確認。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。Kenninghallの開発上限は43,180件、Duckの暦の上限は214 UTC日。Dresdenは100 msの局別照会が可能と文書で確認した。対象期間の実機、締切時の有効性、原記録IDによる初回完全受信と台帳の網羅範囲を確認するまで取得を保留する。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。已核实 Point Reyes 的标称 1.28 Hz 和 Oahu 的一秒记录。若 Point Reyes 半小时批次关闭后至少 180 秒才完成接收，结果上限为 70,176 条。Oahu 已核对开发期 17 个月的文件，接收台账仍待核实。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。Kenninghall 的开发期上限为 43,180 条，Duck 的日历上限为 214 个 UTC 日期。已核对 Dresden 的 100 毫秒单站查询规范。待核实目标期间的设备、截止时有效性、按原始记录 ID 对应的首次完整接收及台账覆盖后再获取。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
