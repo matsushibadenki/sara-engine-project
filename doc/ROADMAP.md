@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen Binance/Tardis and Nasdaq TotalView.** The Binance raw-trade catalogue lists 731 development dates and a candidate cross-day exchange trade ID. Both candidates leave cutoff validity and complete receipt coverage unresolved. The listed Binance daily-outcome route gives zero eligible cutoffs. [Source audit](R2_BINANCE_TARDIS_AND_NASDAQ_RECEIPT_SCREEN.md) · [Puffer and Glasgow IPTV](R2_PUFFER_AND_GLASGOW_IPTV_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen Wikimedia revision events and IEX TOPS.** English Wikipedia lists all 24 development months by file. A 31-day public replay envelope allows at most 44,635 cutoffs, and IEX's T+1 outcome route allows zero. Cutoff validity and covered first receipt remain unverified. [Source audit](R2_WIKIMEDIA_AND_IEX_RECEIPT_SCREEN.md) · [Binance and Nasdaq](R2_BINANCE_TARDIS_AND_NASDAQ_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。Binanceの原取引IDを日またぎ照合の候補とし、2023〜2024年の731日分の目録を確認した。Binance/TardisとNasdaqはいずれも締切時の有効性と初回完全受信の網羅範囲が未確認。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。英語版Wikipediaでは開発対象24か月の目録を確認した。公開ストリームを31日とする上限は44,635件で、IEXの翌取引日公開を結果の受信経路とする上限は0件。両候補とも締切時の有効性と初回完全受信は未確認。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。Binance 原始成交 ID 可用于跨日关联的候选方案，目录覆盖 2023–2024 年 731 天。Binance/Tardis 和 Nasdaq 均未核实截止时的有效性与首次完整接收的台账覆盖。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。英语维基百科公开目录覆盖开发期24个月。按31天公开回放计算，上限为44,635条。IEX次交易日发布路径的时限内结果上限为0条。两个候选源的截止时有效性和首次完整接收均未核实。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
