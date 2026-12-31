@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen LENS Victoria and ETOMIC.** Victoria IRTT's archive envelope allows 220 fit dates and 370,340 cutoffs under immediate availability. The public send-tagged delay path yields zero timely current records. The later ICMP series spans only 209 dates. ETOMIC's historical selector has no verified current paired export. [Source audit](R2_LENS_VICTORIA_AND_ETOMIC_RECEIPT_SCREEN.md) · [Sikt and DFN follow-up](R2_SIKT_LEGACY_AND_DFN_HADES_RECEIPT_FOLLOWUP.md)
+2. 🟢 [Done] **Screen Puffer and Glasgow IPTV.** The 720 Puffer daily exports lack a verified cross-day original stream ID. The listed outcome route caps at 165 cutoffs under immediate current availability. Glasgow's scheduled four-minute runs give zero exact five-minute outcomes. [Source audit](R2_PUFFER_AND_GLASGOW_IPTV_RECEIPT_SCREEN.md) · [LENS and ETOMIC](R2_LENS_VICTORIA_AND_ETOMIC_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。LENS VictoriaのIRTT目録は即時利用を仮定すると適合220日・合計370,340件。公開CSVの送信時刻では現在値の上限が0件。後続のICMPは開発範囲が209日。ETOMICは原記録IDで締切時の有効性と初回完全受信を照合できる現行の開発期間限定取得が未確認。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。Pufferの公開目録で720日次枠を確認。日をまたぐ原記録IDは未確認で、掲載コピーを結果の受信経路とする上限は165件。Glasgowの4分収録では正確に5分後の観測がない。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。假定即时可用时，LENS Victoria的IRTT目录上限为220个拟合日、合计370,340条。公开CSV使用发送时刻，及时当前记录上限为零。后续ICMP开发范围只有209日。ETOMIC按原始ID核对截止时有效性和首次完整接收的现行开发期限定导出仍未证实。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。Puffer公开目录确认720个日包，跨日原始ID仍待核实。以列出的公开对象接收延迟结果时上限为165条。Glasgow四分钟记录没有恰好五分钟后的观测。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
