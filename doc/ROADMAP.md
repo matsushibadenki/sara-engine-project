@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Follow up legacy Sikt and screen DFN HADES.** Sikt's legacy probe family records flow, sequence and local wall-clock timestamps. Dated deployment, validity and first-receipt coverage remain unverified. The padded Münster–Oldenburg study period allows 13 fit days and 38,860 combined cutoffs under ideal receipt. [Source audit](R2_SIKT_LEGACY_AND_DFN_HADES_RECEIPT_FOLLOWUP.md) · [Earlier OWAMP screen](R2_REDIRIS_SIKT_AND_KREONET_OWAMP_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen LENS Victoria and ETOMIC.** Victoria IRTT's archive envelope allows 220 fit dates and 370,340 cutoffs under immediate availability. The public send-tagged delay path yields zero timely current records. The later ICMP series spans only 209 dates. ETOMIC's historical selector has no verified current paired export. [Source audit](R2_LENS_VICTORIA_AND_ETOMIC_RECEIPT_SCREEN.md) · [Sikt and DFN follow-up](R2_SIKT_LEGACY_AND_DFN_HADES_RECEIPT_FOLLOWUP.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。Sikt旧版の関連コードはフロー番号・連番・送受信時刻を記録する。実機のUTC補正、締切時の有効性と初回完全受信を原記録IDで照合できる台帳、開発期間限定取得は未確認。DFN HADESの公開研究期間の理想上限は適合13日・合計38,860件。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。LENS VictoriaのIRTT目録は即時利用を仮定すると適合220日・合計370,340件。公開CSVの送信時刻では現在値の上限が0件。後続のICMPは開発範囲が209日。ETOMICは原記録IDで締切時の有効性と初回完全受信を照合できる現行の開発期間限定取得が未確認。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。Sikt旧版相关代码记录流编号、序号和收发时刻。尚未证实实机UTC校准、按原始ID关联截止时有效性和首次完整接收的台账、以及仅开发期导出。DFN HADES公开研究时段的理想上限为13个拟合日、合计38,860条。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。假定即时可用时，LENS Victoria的IRTT目录上限为220个拟合日、合计370,340条。公开CSV使用发送时刻，及时当前记录上限为零。后续ICMP开发范围只有209日。ETOMIC按原始ID核对截止时有效性和首次完整接收的现行开发期限定导出仍未证实。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
