@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Follow up Dresden and screen NERLDC.** Dresden's PMU and date metadata endpoints require authentication. NERLDC's one-second v1 lists four files with stable IDs across versions. The listed copies give zero timely outcomes. Prioritize the NERLDC source crosswalk and exact UTC export; both candidates still need cutoff validity and covered first receipt. [Follow-up](R2_DRESDEN_AND_NERLDC_RECEIPT_FOLLOWUP.md) · [Earlier screen](R2_KENNINGHALL_DUCK_DRESDEN_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Follow up NERLDC and screen Elia ODS057.** NERLDC operating minutes distinguish a working link from incorrect values, with no CSV-to-PMU mapping verified. Elia's UTC query establishes 363 catalogue dates and an ideal upper bound of 522,643 cutoffs. Prioritize the Elia source-window and same-ID first-receipt evidence before acquisition. [Follow-up](R2_NERLDC_AND_ELIA_RECEIPT_FOLLOWUP.md) · [Earlier screen](R2_DRESDEN_AND_NERLDC_RECEIPT_FOLLOWUP.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。Dresdenは局と収録範囲の目録が認証を要し、2022〜2023年の実機・UTC測定窓・受信台帳は未確認。代替のNERLDCは1秒値の旧版4ファイルを照合した。実機と公開列の対応、開発期間だけのUTC取得、原記録IDでの有効性と初回完全受信の照合を優先する。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。NERLDCでは通信が正常でもPMU値が正しく報告されなかった事例を確認したが、公開CSVの実機・UTC測定窓・受信台帳は未確認。代替のEliaは363 UTC日が目録にあり、理想上限は522,643件。実機との対応、締切時の有効性、原記録IDでの初回完全受信を取得前に確認する。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。Dresden 的站点和收录范围目录需要身份验证，2022—2023 年的设备、UTC 测量窗口和接收台账仍待核实。已核对替代候选 NERLDC 的四个旧版一秒值文件。优先核实设备与发布字段的对应、UTC 开发期隔离及原始记录 ID 对应的截止时有效性和首次完整接收。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。NERLDC 纪要记载链路正常时仍出现 PMU 数值报告错误，公开 CSV 的设备对应、UTC 测量窗口与接收台账仍待核实。替代候选 Elia 的目录覆盖 363 个 UTC 日期，理想上限为 522,643 条。获取前需核实设备、截止时有效性及按原始记录 ID 对应的首次完整接收。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
