@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen RedIRIS, Sikt Microdep and KREONET.** The generously padded RedIRIS dates cap at 32 fit days. Sikt documents 24/7 monitoring and a short-retention integration; KREONET documents OWAMP operation. Their long native receiver journals, clock and development-only paired exports remain unverified. [Source audit](R2_REDIRIS_SIKT_AND_KREONET_OWAMP_RECEIPT_SCREEN.md) · [SKA and AmLight audit](R2_SKA_RAL_CSCS_AND_AMLIGHT_OWAMP_RECEIPT_FOLLOWUP.md)
+2. 🟢 [Done] **Follow up legacy Sikt and screen DFN HADES.** Sikt's legacy probe family records flow, sequence and local wall-clock timestamps. Dated deployment, validity and first-receipt coverage remain unverified. The padded Münster–Oldenburg study period allows 13 fit days and 38,860 combined cutoffs under ideal receipt. [Source audit](R2_SIKT_LEGACY_AND_DFN_HADES_RECEIPT_FOLLOWUP.md) · [Earlier OWAMP screen](R2_REDIRIS_SIKT_AND_KREONET_OWAMP_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。RedIRISの公開収録期間は前後に各1日を加えても理想上限が適合32日。Siktでは24時間運用、KREONETではOWAMP運用を確認した。原記録ID、UTC締切時の有効性、初回完全受信、網羅範囲と開発限定取得は両候補で未確認。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。Sikt旧版の関連コードはフロー番号・連番・送受信時刻を記録する。実機のUTC補正、締切時の有効性と初回完全受信を原記録IDで照合できる台帳、開発期間限定取得は未確認。DFN HADESの公開研究期間の理想上限は適合13日・合計38,860件。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。RedIRIS已公布时段前后各加一天，拟合期理想上限仍为32天。Sikt确认有全天监测，KREONET确认运行OWAMP。两者的原始ID、UTC截止时有效性、首次完整接收、台账覆盖范围及仅开发期导出仍待核实。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。Sikt旧版相关代码记录流编号、序号和收发时刻。尚未证实实机UTC校准、按原始ID关联截止时有效性和首次完整接收的台账、以及仅开发期导出。DFN HADES公开研究时段的理想上限为13个拟合日、合计38,860条。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
