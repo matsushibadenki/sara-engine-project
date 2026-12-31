@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Screen RIPE RIS and Bluesky Firehose.** RRC00 lists 96,480 receiver files across 335 UTC dates. The RRC03 beacon's native 10-minute transitions give zero eligible cutoffs. Bluesky's research logger timestamps receipt, but its original logs are not public. [Source audit](R2_RIPE_RIS_AND_BLUESKY_RECEIPT_SCREEN.md) · [Xatu and Common Crawl](R2_XATU_AND_COMMON_CRAWL_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen CDIP Point Reyes and Oahu DHHL_8.** Their 1.28 Hz and one-second grids allow nominal five-minute pairs. Point Reyes's outcome-only 30-minute batch at 180 seconds of completion delay caps at 70,176 cutoffs with unknown phase. Oahu lists 17 development ZIPs. Cutoff validity and covered first receipt remain open. [Source audit](R2_CDIP_POINT_REYES_AND_OAHU_RECEIPT_SCREEN.md) · [RIPE and Bluesky](R2_RIPE_RIS_AND_BLUESKY_RECEIPT_SCREEN.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。RIPE RISの受信ファイル目録で335日・96,480件を照合した。選んだビーコンは10分間隔で、履歴8件と正確に5分後の条件を満たさない。Blueskyの原記録付き受信台帳は非公開。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。Point Reyesの公称1.28 HzとOahuの1秒周期を確認した。Point Reyesの30分一括受信に180秒を要すると仮定した上限は70,176件。Oahuは開発用17か月分を照合したが、受信台帳は未確認。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。RIPE RIS 接收目录核对了335天、96,480个文件。所选信标每十分钟变化一次，无法满足八条历史和恰好五分钟后的结果。Bluesky 含原始记录的接收台账未公开。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。已核实 Point Reyes 的标称 1.28 Hz 和 Oahu 的一秒记录。若 Point Reyes 半小时批次关闭后至少 180 秒才完成接收，结果上限为 70,176 条。Oahu 已核对开发期 17 个月的文件，接收台账仍待核实。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
