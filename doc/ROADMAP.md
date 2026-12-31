@@ -7,14 +7,14 @@ This page tracks current progress, priorities and the conditions for advancing. 
 The next milestone is one fresh independent delayed-outcome task with verified timing and enough contrasting histories. Track progress by the first unresolved condition in the [selection procedure](#independent-task-selection). Record the evidence that changed a decision and the exact missing item for any hold.
 
 1. 🟠 [Next] **Find a continuously recorded series with cutoff-ready original values and covered receipt evidence.** Check that the device UTC tag refers to completion and the record uses only observations through that tag. Favor streams spanning at least 270 UTC dates that retain fresh unchanged values, cutoff validity and first complete receipt under the same original ID. Require a development-only export before acquisition. [Selection procedure](#independent-task-selection)
-2. 🟢 [Done] **Check SKA RAL–CSCS and the AmLight alternative.** The July 2025 CSCS monitoring change and November RAL IPv6 dashboard date the public configuration evidence. Native clock and first-receipt coverage remain unverified. AmLight's documented reporting interval allows at most 44,626 cutoffs and 16 fit dates under the ideal model. [Source audit](R2_SKA_RAL_CSCS_AND_AMLIGHT_OWAMP_RECEIPT_FOLLOWUP.md) · [Earlier US ATLAS, Janet and SKA audit](R2_USATLAS_JANET_AND_SKA_OWAMP_RECEIPT_SCREEN.md)
+2. 🟢 [Done] **Screen RedIRIS, Sikt Microdep and KREONET.** The generously padded RedIRIS dates cap at 32 fit days. Sikt documents 24/7 monitoring and a short-retention integration; KREONET documents OWAMP operation. Their long native receiver journals, clock and development-only paired exports remain unverified. [Source audit](R2_REDIRIS_SIKT_AND_KREONET_OWAMP_RECEIPT_SCREEN.md) · [SKA and AmLight audit](R2_SKA_RAL_CSCS_AND_AMLIGHT_OWAMP_RECEIPT_FOLLOWUP.md)
 3. ⭕️ [Pending] **Qualify development support.** Once provenance, timing, lineage and an isolated export are documented, preregister the acquisition budget, exact labels, context and history mapping. Evaluate both splits before learning. Stop on any unmet support gate. Preserve earlier negatives, failed reproductions and every test seal, including 2026 onward. [Support requirements](#independent-task-selection)
 4. ⭕️ [Pending] **Test one mechanism.** After qualification, preregister the six-arm branch-local credit comparison with matched actual changed writes and state budgets. Require independent usefulness and a causal effect before considering a separate resource protocol. [Evidence and controls](#research-direction-review)
 5. ⭕️ [Pending] **Independent publisher pilot.** Resume on the operations track when an independent operator, endpoint, scope, trust material and revision schedule are confirmed. [Acceptance procedure](ROADMAP_NEXT_READINESS.md#live-pilot-acceptance-procedure)
 
-日本語　独立課題の成立確認を最優先とする。SKAは2025年7月のCSCS監視先変更と11月のRAL IPv6集計画面を確認した。実機のUTC時計、締切時の有効性、原記録IDでの初回完全受信と開発限定取得は未確認。AmLightの公開資料が示す期間の理想上限は44,626件・適合16日。既存条件・負の結果・テスト封印を維持する。
+日本語　独立課題の成立確認を最優先とする。RedIRISの公開収録期間は前後に各1日を加えても理想上限が適合32日。Siktでは24時間運用、KREONETではOWAMP運用を確認した。原記録ID、UTC締切時の有効性、初回完全受信、網羅範囲と開発限定取得は両候補で未確認。既存条件・負の結果・テスト封印を維持する。
 
-简体中文　优先确认独立任务。SKA 已核实2025年7月的 CSCS 监控目标变更及11月的 RAL IPv6 汇总面板。设备UTC时钟、截止时有效性、按原始ID关联的首次完整接收及仅开发期导出仍未核实。AmLight 已公布时段的理想上限为44,626条及16个拟合日。保留既有条件、阴性结果与测试封存。
+简体中文　优先确认独立任务。RedIRIS已公布时段前后各加一天，拟合期理想上限仍为32天。Sikt确认有全天监测，KREONET确认运行OWAMP。两者的原始ID、UTC截止时有效性、首次完整接收、台账覆盖范围及仅开发期导出仍待核实。保留既有条件、阴性结果与测试封存。
 
 ## Current progress
 
